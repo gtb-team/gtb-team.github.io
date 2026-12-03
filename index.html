@@ -44,6 +44,23 @@
   .stick { position: -webkit-sticky; position: sticky; top: 0; z-index: 10; background: var(--paper); border-bottom: 1px solid var(--line); }
   .preview { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 16px; background: #fff3d1; color: #5a3d00; font-size: 13px; font-weight: 700; }
   .preview .linkbtn { color: #5a3d00; font-size: 13px; }
+  .nband { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 16px; border: 0; border-top: 1px solid rgba(0,0,0,.06); background: #fdecee; color: #7a1f2b; text-align: left; font: inherit; cursor: pointer; }
+  .nband__ico { font-size: 20px; line-height: 1; }
+  .nband__txt { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .nband__txt b { font-size: 14px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .nband__txt small { font-size: 12px; opacity: .85; }
+  .nband__go { flex: none; padding: 5px 10px; border-radius: 999px; background: #7a1f2b; color: #fff; font-size: 12px; font-weight: 800; }
+  .nband--mine .nband__go { background: #1f7a45; }
+  @media (prefers-color-scheme: dark) { .nband { background: #3a1a1f; color: #ffd2d8; } .nband__go { background: #ffd2d8; color: #3a1a1f; } .nband--mine .nband__go { background: #bdf0cf; color: #10381f; } }
+  .nmedia { display: block; width: 100%; max-height: 44vh; object-fit: contain; margin: 4px 0 12px; border-radius: 10px; background: #000; }
+  .nview__info { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 0 0 10px; font-size: 15px; }
+  .nview__info dt { color: var(--ink-2); font-weight: 700; }
+  .nview__info dd { margin: 0; font-weight: 700; }
+  .modal p.nview__body { color: var(--ink); margin: 0 0 12px; }
+  .modal p.nview__cnt { margin: 6px 0 8px; color: var(--ink); }
+  .nview__me { color: #1f7a45; font-weight: 700; }
+  .chips { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; padding: 0; }
+  .chips li { padding: 4px 10px; border-radius: 999px; background: var(--line, #eee); font-size: 13px; font-weight: 600; }
   @media (prefers-color-scheme: dark) { .preview { background: #4a3a10; color: #ffe2a0; } .preview .linkbtn { color: #ffe2a0; } }
   .top { display: flex; align-items: center; gap: 10px; padding: 8px 16px; min-height: 56px; }
   .top__text { flex: 1; min-width: 0; }
@@ -1023,6 +1040,7 @@
       stick.appendChild(h('div', { class: 'preview' }, h('span', { text: '회원 화면 미리보기 중 (운영진 권한 없음)' }),
         h('button', { class: 'linkbtn', type: 'button', text: '운영진 화면으로', onclick: function () { S.asMember = false; S.scroll = { mode: 'anchor' }; load(); } })));
     }
+    if (d.notices && d.notices.length && !(d.me.isStaff && S.tab === 'admin')) d.notices.forEach(function (x) { stick.appendChild(noticeBand(x)); });
     var root = h('div', { class: 'sheet' }, stick);
     if (d.me.isStaff) {
       var n = d.admin ? d.admin.pending.length : 0;
@@ -1035,6 +1053,83 @@
     root.appendChild(h('button', { class: 'jump', type: 'button', id: 'jump', hidden: 'hidden', onclick: jumpToNext }));
     mount(root);
     afterRender();
+  }
+
+  /* ---------- 이벤트 공지(송별회·회식 등): 맨 위 띠 배너 → 눌러서 자세히·신청 ---------- */
+  var DOWS = ['일', '월', '화', '수', '목', '금', '토'];
+  function whenText(w) {                                        // "2026-12-22 19:00" → "12월 22일(화) 오후 7시"
+    var m = String(w || '').match(/^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2})/);
+    if (!m) return w || '';
+    var dt = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])), hh = Number(m[4]), mi = Number(m[5]);
+    var ap = hh < 12 ? '오전' : '오후', h12 = hh % 12 || 12;
+    return Number(m[2]) + '월 ' + Number(m[3]) + '일(' + DOWS[dt.getDay()] + ') ' + ap + ' ' + h12 + '시' + (mi ? ' ' + mi + '분' : '');
+  }
+  function mediaUrl(u) { return !u ? '' : /^https?:\/\//.test(u) ? u : 'https://gtb-team.github.io/' + String(u).replace(/^\/+/, ''); }
+  function noticeBand(x) {
+    return h('button', { class: 'nband' + (x.mine ? ' nband--mine' : ''), type: 'button', onclick: function () { openNotice(x.id); } },
+      h('span', { class: 'nband__ico', 'aria-hidden': 'true', text: '🎉' }),
+      h('span', { class: 'nband__txt' }, h('b', { text: x.title }), h('small', { text: whenText(x.when) + ' · 참석 ' + x.count + '명' })),
+      h('span', { class: 'nband__go', text: x.mine ? '✓ 신청함' : x.open ? '신청하기 ›' : '자세히 ›' }));
+  }
+  function openNotice(id) {
+    var x = ((S.data && S.data.notices) || []).concat((S.data && S.data.staff && S.data.staff.notices) || []).filter(function (n) { return n.id === id; })[0];
+    if (!x) return;
+    var media = x.video ? h('video', { class: 'nmedia', src: mediaUrl(x.video), poster: mediaUrl(x.image) || null, controls: 'controls', playsinline: 'playsinline', preload: 'metadata' })
+      : x.image ? h('img', { class: 'nmedia', src: mediaUrl(x.image), alt: x.title }) : null;
+    var body = h('div', { class: 'nview' }, media,
+      h('dl', { class: 'nview__info' },
+        h('dt', { text: '일시' }), h('dd', { text: whenText(x.when) }),
+        h('dt', { text: '장소' }), h('dd', { text: x.place || '추후 안내' })),
+      x.body ? h('p', { class: 'nview__body', text: x.body }) : null,
+      h('p', { class: 'nview__cnt' }, '참석 신청 ', h('b', { text: x.count + '명' }), x.mine ? h('span', { class: 'nview__me', text: ' · 나도 신청함' }) : null),
+      x.names.length ? h('ul', { class: 'chips' }, x.names.map(function (nm) { return h('li', { text: nm }); })) : h('p', { class: 'fine', text: '아직 신청한 사람이 없어요.' }),
+      x.open ? null : h('p', { class: 'fine', text: '신청이 마감됐어요.' }));
+    ask({ title: '🎉 ' + x.title, body: body, ok: x.open ? (x.mine ? '참석 취소' : '참석 신청') : false, danger: x.open && x.mine, cancel: '닫기' }).then(function (yes) {
+      if (yes) act('noticeApply', { id: x.id, on: !x.mine }, x.mine ? '참석을 취소했어요' : '참석 신청했어요');
+    });
+  }
+
+  /** 운영진: 이벤트 공지 만들기·고치기·닫기 */
+  function noticeAdminView(d) {
+    var list = (d.staff && d.staff.notices) || [];
+    var box = h('section', { class: 'panel' }, h('h2', { text: '이벤트 공지 (송별회·회식 등)' }),
+      h('p', { class: 'fine', style: 'margin:0 0 10px', text: '만들면 모든 회원 화면 맨 위에 띠 배너로 보이고, 눌러서 참석 신청·취소를 할 수 있어요(정산과 무관). 행사 날 밤까지 보이고, [닫기]를 누르면 바로 사라져요.' }));
+    function save(payload, msg) {
+      var keep = S.nform; S.nform = null;                       // 성공하면 빈 양식으로, 실패하면 쓰던 내용 그대로
+      act('noticeSave', payload, msg).then(function (ok) { if (!ok) { S.nform = keep; render(); } });
+    }
+    list.forEach(function (x) {
+      box.appendChild(h('div', { class: 'dep' },
+        h('div', { class: 'dep__top' }, h('span', { class: 'dep__who', text: x.title }), h('span', { class: 'dep__amt', text: x.status === '닫힘' ? '닫힘' : '참석 ' + x.count + '명' })),
+        h('p', { class: 'dep__sub', text: whenText(x.when) + (x.place ? ' · ' + x.place : '') }),
+        x.names.length ? h('p', { class: 'dep__sub', text: '신청: ' + x.names.join(', ') }) : null,
+        h('div', { class: 'dep__act' },
+          h('button', { class: 'btn btn--ghost', type: 'button', text: '보기', onclick: function () { openNotice(x.id); } }),
+          h('button', { class: 'btn btn--ghost', type: 'button', text: '고치기', onclick: function () {
+            S.nform = { id: x.id, title: x.title, date: x.when.slice(0, 10), time: x.when.slice(11, 16), place: x.place, body: x.body, image: x.image, video: x.video, status: x.status }; render();
+          } }),
+          h('button', { class: 'btn btn--ghost', type: 'button', text: x.status === '닫힘' ? '다시 열기' : '닫기', onclick: function () {
+            save({ id: x.id, onlyStatus: true, status: x.status === '닫힘' ? '진행' : '닫힘' }, x.status === '닫힘' ? '다시 열었어요' : '닫았어요(배너에서 사라짐)');
+          } }))));
+    });
+    var f = S.nform || (S.nform = { title: '', date: '', time: '19:00', place: '', body: '', image: '', video: '', status: '진행' });
+    var inp = function (k, attrs) { var el = h(attrs.tag || 'input', attrs); el.value = f[k] || ''; el.addEventListener('input', function () { f[k] = el.value; }); return el; };
+    box.appendChild(h('h3', { text: f.id ? '공지 고치기' : '새 이벤트 공지' }));
+    box.appendChild(h('label', { class: 'field' }, h('span', { text: '제목' }), inp('title', { type: 'text', maxlength: '60', placeholder: '예: 박성근(전 회장) 송별회 겸 연말회식' })));
+    box.appendChild(h('div', { class: 'row2' },
+      h('label', { class: 'field' }, h('span', { text: '날짜' }), inp('date', { type: 'date' })),
+      h('label', { class: 'field' }, h('span', { text: '시간' }), inp('time', { type: 'time' }))));
+    box.appendChild(h('label', { class: 'field' }, h('span', { text: '장소' }), inp('place', { type: 'text', maxlength: '80', placeholder: '비우면 "추후 안내"' })));
+    box.appendChild(h('label', { class: 'field' }, h('span', { text: '내용' }), inp('body', { tag: 'textarea', rows: '3', maxlength: '2000', placeholder: '안내 문구(선택)' })));
+    box.appendChild(h('label', { class: 'field' }, h('span', null, '이미지 주소 ', h('small', { text: '(선택, GitHub에 올린 파일: media/파일이름.jpg)' })), inp('image', { type: 'text', placeholder: 'media/farewell.jpg' })));
+    box.appendChild(h('label', { class: 'field' }, h('span', null, '영상 주소 ', h('small', { text: '(선택, mp4)' })), inp('video', { type: 'text', placeholder: 'media/farewell.mp4' })));
+    box.appendChild(h('div', { class: 'pair' },
+      h('button', { class: 'btn', type: 'button', text: f.id ? '고친 내용 저장' : '공지 만들기', onclick: function () {
+        var full = function (u) { u = String(u || '').trim(); return u ? mediaUrl(u) : ''; };
+        save({ id: f.id || '', title: f.title, date: f.date, time: f.time, place: f.place, body: f.body, image: full(f.image), video: full(f.video), status: f.status || '진행' }, f.id ? '저장했어요' : '공지를 만들었어요');
+      } }),
+      f.id ? h('button', { class: 'btn btn--ghost', type: 'button', text: '새로 쓰기', onclick: function () { S.nform = null; render(); } }) : null));
+    return box;
   }
 
   /** 위(지난 모임)·아래(다음 모임)로 더 불러오기 */
@@ -1728,7 +1823,7 @@
         return [i ? h('span', { class: 'admin-links__sep', 'aria-hidden': 'true', text: '|' }) : null,
           h('a', { href: l[1], target: '_blank', rel: 'noopener noreferrer', text: l[0] })];
       }));
-    return [links, pending, recentView(d), profileView(), guestAdminView(), depositView(), feeReviewView(), feeDaysView(), billView(d), fillView(), preview, create, help];
+    return [links, pending, noticeAdminView(d), recentView(d), profileView(), guestAdminView(), depositView(), feeReviewView(), feeDaysView(), billView(d), fillView(), preview, create, help];
   }
 
   /* ---------- 운영진: 출석 체크(지난 모임) ---------- */

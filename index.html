@@ -52,10 +52,13 @@
   .nband__go { flex: none; padding: 5px 10px; border-radius: 999px; background: #7a1f2b; color: #fff; font-size: 12px; font-weight: 800; }
   .nband--mine .nband__go { background: #1f7a45; }
   @media (prefers-color-scheme: dark) { .nband { background: #3a1a1f; color: #ffd2d8; } .nband__go { background: #ffd2d8; color: #3a1a1f; } .nband--mine .nband__go { background: #bdf0cf; color: #10381f; } }
-  .nmedia { display: block; width: 100%; max-height: 44vh; object-fit: contain; margin: 4px 0 12px; border-radius: 10px; background: #000; }
-  .nview__info { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 0 0 10px; font-size: 15px; }
-  .nview__info dt { color: var(--ink-2); font-weight: 700; }
-  .nview__info dd { margin: 0; font-weight: 700; }
+  .nmedia { display: block; margin: 0 auto 14px; border-radius: 12px; background: #000; object-fit: contain; height: auto; }
+  .nmedia--img { width: auto; max-width: 100%; background: none; }
+  .modal p.nview__when { margin: 0 0 12px; font-size: 15px; font-weight: 700; color: var(--ink); }
+  .modal.nmodal { padding-bottom: 0; }
+  .nfoot { position: sticky; bottom: 0; display: flex; gap: 8px; margin: 4px -16px 0; padding: 10px 16px 16px; background: var(--paper); border-top: 1px solid var(--line); }
+  .nfoot .btn { flex: 1; margin: 0; }
+  .modal .nfoot .btn + .btn { margin-top: 0; flex: 2; }
   .modal p.nview__body { color: var(--ink); margin: 0 0 12px; }
   .modal p.nview__cnt { margin: 6px 0 8px; color: var(--ink); }
   .nview__me { color: #1f7a45; font-weight: 700; }
@@ -1071,22 +1074,47 @@
       h('span', { class: 'nband__txt' }, h('b', { text: x.title }), h('small', { text: whenText(x.when) + ' · 참석 ' + x.count + '명' })),
       h('span', { class: 'nband__go', text: x.mine ? '✓ 신청함' : x.open ? '신청하기 ›' : '자세히 ›' }));
   }
+  /** 영상·사진을 원래 비율(세로 영상이면 세로) 그대로, 창 안에서 한눈에 들어오는 가장 큰 크기로 */
+  var MEDIA_H = 'calc(88vh - 190px)';
+  function fitMedia(el, r) {
+    if (!(r > 0)) return;
+    el.style.aspectRatio = String(r);
+    el.style.width = 'min(100%, calc((88vh - 190px) * ' + r.toFixed(4) + '))';
+  }
   function openNotice(id) {
     var x = ((S.data && S.data.notices) || []).concat((S.data && S.data.staff && S.data.staff.notices) || []).filter(function (n) { return n.id === id; })[0];
     if (!x) return;
-    var media = x.video ? h('video', { class: 'nmedia', src: mediaUrl(x.video), poster: mediaUrl(x.image) || null, controls: 'controls', playsinline: 'playsinline', preload: 'metadata' })
-      : x.image ? h('img', { class: 'nmedia', src: mediaUrl(x.image), alt: x.title }) : null;
-    var body = h('div', { class: 'nview' }, media,
-      h('dl', { class: 'nview__info' },
-        h('dt', { text: '일시' }), h('dd', { text: whenText(x.when) }),
-        h('dt', { text: '장소' }), h('dd', { text: x.place || '추후 안내' })),
-      x.body ? h('p', { class: 'nview__body', text: x.body }) : null,
-      h('p', { class: 'nview__cnt' }, '참석 신청 ', h('b', { text: x.count + '명' }), x.mine ? h('span', { class: 'nview__me', text: ' · 나도 신청함' }) : null),
-      x.names.length ? h('ul', { class: 'chips' }, x.names.map(function (nm) { return h('li', { text: nm }); })) : h('p', { class: 'fine', text: '아직 신청한 사람이 없어요.' }),
-      x.open ? null : h('p', { class: 'fine', text: '신청이 마감됐어요.' }));
-    ask({ title: '🎉 ' + x.title, body: body, ok: x.open ? (x.mine ? '참석 취소' : '참석 신청') : false, danger: x.open && x.mine, cancel: '닫기' }).then(function (yes) {
-      if (yes) act('noticeApply', { id: x.id, on: !x.mine }, x.mine ? '참석을 취소했어요' : '참석 신청했어요');
-    });
+    var oldToast = document.querySelector('.toast'); if (oldToast) oldToast.remove();
+    var media = null;
+    if (x.video) {
+      media = h('video', { class: 'nmedia', src: mediaUrl(x.video), poster: mediaUrl(x.image) || null, controls: 'controls', playsinline: 'playsinline', preload: 'metadata' });
+      var known = false;
+      fitMedia(media, 9 / 16);                                   // 휴대폰 세로 영상으로 먼저 잡고, 실제 비율을 알면 맞춘다
+      media.addEventListener('loadedmetadata', function () { if (media.videoWidth && media.videoHeight) { known = true; fitMedia(media, media.videoWidth / media.videoHeight); } });
+      if (x.image) { var pi = new Image(); pi.onload = function () { if (!known && pi.naturalWidth) fitMedia(media, pi.naturalWidth / pi.naturalHeight); }; pi.src = mediaUrl(x.image); }
+    } else if (x.image) {
+      media = h('img', { class: 'nmedia nmedia--img', src: mediaUrl(x.image), alt: x.title });
+      media.style.maxHeight = MEDIA_H;
+    }
+    var last = document.activeElement;
+    function close() { veil.remove(); if (last && last.focus) last.focus(); }
+    var go = x.open ? h('button', { class: 'btn' + (x.mine ? ' btn--danger' : ''), type: 'button', text: x.mine ? '참석 취소' : '참석 신청', onclick: function () {
+      close(); act('noticeApply', { id: x.id, on: !x.mine }, x.mine ? '참석을 취소했어요' : '참석 신청했어요');
+    } }) : null;
+    var veil = h('div', { class: 'veil', onclick: function (e) { if (e.target === veil) close(); } },
+      h('div', { class: 'modal nmodal', role: 'dialog', 'aria-modal': 'true', 'aria-label': x.title },
+        h('h3', { text: '🎉 ' + x.title }),
+        h('p', { class: 'nview__when', text: whenText(x.when) + ' · ' + (x.place || '장소 추후 안내') }),
+        media,
+        x.body ? h('p', { class: 'nview__body', text: x.body }) : null,
+        h('p', { class: 'nview__cnt' }, '참석 신청 ', h('b', { text: x.count + '명' }), x.mine ? h('span', { class: 'nview__me', text: ' · 나도 신청함' }) : null),
+        x.names.length ? h('ul', { class: 'chips' }, x.names.map(function (nm) { return h('li', { text: nm }); })) : h('p', { class: 'fine', text: '아직 신청한 사람이 없어요.' }),
+        x.open ? null : h('p', { class: 'fine', text: '신청이 마감됐어요.' }),
+        h('div', { class: 'nfoot' + (go ? '' : ' nfoot--one') },
+          h('button', { class: 'btn btn--ghost', type: 'button', text: '닫기', onclick: close }), go)));
+    veil.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+    document.body.appendChild(veil);
+    (go || veil.querySelector('.btn--ghost')).focus({ preventScroll: true });
   }
 
   /** 운영진: 이벤트 공지 만들기·고치기·닫기 */

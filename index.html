@@ -2745,7 +2745,7 @@
   /**
    * 화면을 열어 둔 동안 몇 초마다 새로 받아 온다(다른 사람의 픽이 보이도록). 화면을 막지 않고 뒤에서만 돈다.
    *  - 바뀐 것이 있을 때만 다시 그린다(열어 둔 창·고르던 값은 그대로).
-   *  - 화면이 가려지면 쉬고, 팀 구성이 끝나면 멈춘다.
+   *  - 화면이 가려지면 쉬고, 다시 보이면 바로 받아 온다. 팀 구성이 끝나도 10초마다 확인한다(운영진이 마지막 픽을 취소할 수 있으므로).
    *  - 2분 동안 변화가 없으면 8초 간격으로 늦추고, 여러 사람이 같은 순간에 몰리지 않도록 조금씩 어긋나게 한다.
    */
   document.addEventListener('visibilitychange', function () {
@@ -2758,12 +2758,12 @@
     stopDraftPolling();
     var idle = 0;
     var schedule = function () {
-      var base = idle >= 30 ? 8000 : 4000;
-      S.draftTimer = window.setTimeout(tick, base + Math.floor(Math.random() * 800));
+      var base = S.draft && S.draft.status === '완료' ? 10000 : idle >= 30 ? 6000 : 3000;
+      S.draftTimer = window.setTimeout(tick, base + Math.floor(Math.random() * 600));
     };
     var tick = function () {
+      S.draftTimer = null;
       if (S.view !== 'draft' || !S.draft) return;
-      if (S.draft.status === '완료') return;
       if (document.hidden || document.body.classList.contains('is-busy')) { schedule(); return; }
       call('draftState', { eventId: S.draft.eventId }).then(function (r) {
         if (S.view !== 'draft') return;
@@ -2776,12 +2776,32 @@
     schedule();
   }
   function stopDraftPolling() { if (S.draftTimer) { window.clearTimeout(S.draftTimer); S.draftTimer = null; } }
+  document.addEventListener('visibilitychange', function () {          // 팀장전 화면으로 돌아오면 바로 최신으로
+    if (!document.hidden && S.view === 'draft' && S.draft) refreshDraft();
+  });
+  /** 팀장전 화면을 지금 바로 새로 받아 온다 */
+  function refreshDraft(then, direct) {
+    if (!S.draft) return;
+    var ask_ = direct && REMOTE ? post('draftState', S.token, { eventId: S.draft.eventId }) : call('draftState', { eventId: S.draft.eventId });   // direct: 빠른 서버를 거치지 않고 원본에서
+    ask_.then(function (r) {
+      if (S.view !== 'draft') return;
+      S.draft = r; render(); if (then) then();
+    }, function () { if (then) then(); });
+  }
 
   function draftCall(action, payload, doneMsg) {
     if (document.body.classList.contains('is-busy')) return;
     setBusy(true);
     call(action, payload).then(function (r) { setBusy(false); S.draft = r; render(); if (doneMsg) toast(doneMsg); },
-      function (err) { setBusy(false); if (!handleAuth(err)) toast(err.message || '처리하지 못했어요.'); });
+      function (err) {
+        setBusy(false);
+        if (handleAuth(err)) return;
+        if (err.code === 'STALE' || err.code === 'DUP' || err.code === 'GONE' || err.code === 'FORBIDDEN' || err.code === 'DONE') {   // 그 사이 바뀜: 최신 화면을 받아 오고 알려 준다
+          refreshDraft(function () { toast(err.message || '그 사이 바뀌었어요. 다시 확인해 주세요.'); }, true);
+          return;
+        }
+        toast(err.message || '처리하지 못했어요.');
+      });
   }
 
   function renderDraft() {
@@ -2850,7 +2870,10 @@
         var label = p.name + (p.guest ? ' (게스트)' : '');
         return h('li', null, r.canPick
           ? h('button', { type: 'button', onclick: function () {
-              ask({ title: r.turn.team + ' 팀이 ' + p.name + ' 님을 뽑을까요?', ok: '뽑기' }).then(function (yes) { if (yes) draftCall('draftPick', { eventId: r.eventId, ref: p.ref }, p.name + ' 님을 ' + r.turn.team + ' 팀으로'); });
+              var seen = r.picks.length, team = r.turn.team;               // 누를 때 본 상태: 그 사이 바뀌었으면 서버가 받지 않는다
+              ask({ title: team + ' 팀이 ' + p.name + ' 님을 뽑을까요?', ok: '뽑기' }).then(function (yes) {
+                if (yes) draftCall('draftPick', { eventId: r.eventId, ref: p.ref, expect: seen, team: team }, p.name + ' 님을 ' + team + ' 팀으로');
+              });
             } }, label, posTag(r.pos, p.ref))
           : h('span', null, label, posTag(r.pos, p.ref)));
       })));
@@ -2858,7 +2881,12 @@
     }
     if (r.canManage) {
       panel.appendChild(h('div', { class: 'act', style: 'margin-top:14px' },
-        r.picks && r.picks.length ? h('button', { class: 'btn btn--ghost', type: 'button', text: '마지막 픽 취소', onclick: function () { draftCall('draftUndo', { eventId: r.eventId }, '마지막 픽을 취소했어요'); } }) : null,
+        r.picks && r.picks.length ? h('button', { class: 'btn btn--ghost', type: 'button', text: '마지막 픽 취소', onclick: function () {
+          var last = r.picks[r.picks.length - 1], seen = r.picks.length;
+          ask({ title: '마지막 픽을 취소할까요?', text: last.team + ' 팀 ' + last.name + ' 님(' + seen + '번째 픽)을 취소해요. 이 사람은 다시 남은 사람으로 돌아가요.', ok: '픽 취소', danger: true }).then(function (yes) {
+            if (yes) draftCall('draftUndo', { eventId: r.eventId, expect: seen, ref: last.ref }, last.name + ' 님 픽을 취소했어요');
+          });
+        } }) : null,
         h('button', { class: 'btn btn--ghost', type: 'button', text: '팀장전 초기화', onclick: function () {
           ask({ title: '팀장전을 처음부터 다시 할까요?', text: '팀장과 픽 기록이 모두 지워져요.', ok: '초기화', danger: true }).then(function (yes) { if (yes) draftCall('draftReset', { eventId: r.eventId }, '초기화했어요'); });
         } })));

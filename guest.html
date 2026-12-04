@@ -346,7 +346,7 @@
     if (!e) return h('div', { class: 'card' }, h('h2', { text: '내일은 모임이 없어요' }), h('p', { class: 'muted', text: '게스트 신청은 내일 모임만 받아요. 모임이 있는 날 전날에 다시 열어 주세요.' }));
     var mineHere = (d.apps || []).some(function (a) { return a.eventId === e.id && (a.status === '입금대기' || a.status === '확정'); });
     if (mineHere) return null;
-    var count = '회원 ' + e.members + '명 · 게스트 ' + e.guests + '명' + (e.capacity ? ' / 정원 ' + e.capacity + '명' : '');
+    var count = '회원 ' + e.members + '명 · 게스트 ' + e.guests + '명' + (e.capacity ? ' / 정원 ' + e.capacity + '명' + (e.extra ? '(+게스트 ' + e.extra + ')' : '') : '');
     return h('div', { class: 'card' },
       h('div', { class: 'row' }, h('h2', { text: dayLabel(e.date) + ' ' + (e.time || '05:30') }), h('span', { class: 'pill ' + (e.open ? 'pill--open' : 'pill--closed'), text: e.open ? '신청 가능' : '지금은 마감' })),
       h('p', { class: 'muted', style: 'margin:0', text: e.title + ' · ' + count }),

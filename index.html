@@ -83,6 +83,12 @@
     background: var(--ink); color: var(--paper); font-size: 13px; font-weight: 700; box-shadow: 0 2px 10px rgba(0, 0, 0, .25); }
   .jump[hidden] { display: none; }
   .linkbtn { background: none; border: 0; padding: 8px 4px; font-size: 14px; color: var(--sat); text-decoration: underline; text-underline-offset: 3px; }
+  .sharebar { display: flex; justify-content: flex-end; align-items: center; gap: 10px; margin: 0 0 8px; }
+  .sharebar a { font-size: 12.5px; color: var(--ink-2); }
+  .sharebtn { display: inline-flex; align-items: center; gap: 4px; padding: 4px 11px; border: 1px solid var(--line); border-radius: 999px; background: var(--paper); color: var(--ink-2); font: inherit; font-size: 12.5px; font-weight: 700; line-height: 1.4; cursor: pointer; }
+  .sharebtn:active { background: var(--line); }
+  .leaf__link { display: block; width: 100%; padding: 5px 2px 6px; border: 0; border-top: 1px solid var(--line); background: none; font-family: inherit; font-size: 10.5px; color: var(--ink-2); cursor: pointer; }
+  .day--flash .leaf, .day--flash .day__events { outline: 2px solid var(--sat); outline-offset: 2px; border-radius: 6px; transition: outline-color 1.2s; }
 
   .tabs { display: flex; border-top: 1px solid var(--line); padding: 0 8px; }
   .tabs button { flex: none; background: none; border: 0; padding: 9px 10px 7px; min-height: 40px; font-size: 14.5px; font-weight: 700; color: var(--ink-2); border-bottom: 3px solid transparent; margin-bottom: -1px; }
@@ -580,6 +586,21 @@
     } else fallback();
   }
 
+  /* ---------- 페이지 주소(공유 링크) ----------
+   * ?notice=공지ID · ?rank=YYYY-MM&tab=mvp|came|noshow|ft · ?day=YYYY-MM-DD(모임) · ?draft=날짜 · ?teams=날짜 · ?fee=1 · ?bill=YYYY-MM(운영진)
+   * 로그인이 필요하면 카카오 로그인을 거쳐 돌아와서 그 화면을 연다. */
+  function pageLink(qs) { return REMOTE && selfUrl ? selfUrl + '?' + qs : ''; }
+  function shareBtn(qs, extra) {
+    var url = pageLink(qs);
+    if (!url) return null;
+    return h('button', { class: 'sharebtn', type: 'button', title: url, 'aria-label': '이 화면 링크 복사', onclick: function (e) { e.stopPropagation(); copyText(url, '링크를 복사했어요. 단톡방에 붙여 넣으세요.'); } },
+      '🔗 링크 복사');
+  }
+  function shareBar(qs, extra) {
+    var b = shareBtn(qs);
+    return b ? h('div', { class: 'sharebar' }, extra || null, b) : null;
+  }
+
   /* ---------- 서버 호출 ---------- */
   function call(action, payload) {
     payload = payload || {};
@@ -972,6 +993,7 @@
         h('div', { class: 'top__text' }, h('h1', { text: '이달의 순위' }), h('p', { text: r.month.replace('-', '.') + ' · 모임 ' + r.events + '회' })), back)));
     var panel = h('section', { class: 'panel' });
     root.appendChild(panel);
+    panel.appendChild(shareBar('rank=' + r.month + '&tab=' + tab));
     panel.appendChild(h('div', { class: 'rank-month' },
       h('button', { class: 'iconbtn', type: 'button', 'aria-label': '이전 달', disabled: !older, onclick: function () { if (older) openRank(older); } }, '‹'),
       h('b', { text: r.month.slice(0, 4) + '년 ' + mm + '월' }),
@@ -1150,6 +1172,7 @@
         media,
         h('h3', { text: w.icon + ' ' + x.title }),
         h('p', { class: 'nview__when', text: w.apply ? w.whenLabel + ' ' + w.when + (x.place ? ' · ' + x.place : '') : w.when + ' · ' + (x.place || '장소 추후 안내') }),
+        shareBar('notice=' + encodeURIComponent(x.id)),
         x.body ? h('p', { class: 'nview__body', text: x.body }) : null,
         h('p', { class: 'nview__cnt' }, w.cnt + ' ', h('b', { text: x.count + '명' }),
           x.qty && x.qtySum ? ' · ' + w.qtyName + ' ' + x.qtySum + w.unit : '',
@@ -1334,7 +1357,7 @@
       var bdayNote = celebrants.length ? h('p', { class: 'bday-note', role: 'note' }, '🎂 ',
         mine ? [h('b', { text: withYear(d.me.nickname) }), ' 님, 생일 축하드려요!' + (celebrants.length > 1 ? ' (' + celebrants.filter(function (n) { return n !== d.me.nickname; }).map(withYear).join(', ') + ' 님도 생일)' : '')]
              : [(isToday ? '오늘은 ' : ''), h('b', { text: celebrants.map(withYear).join(', ') }), ' 님 생일이에요. 축하해 주세요!']) : null;
-      out.push(h('section', { class: 'day' + (done ? ' day--past' : '') + (next ? ' day--next' : '') },
+      out.push(h('section', { class: 'day' + (done ? ' day--past' : '') + (next ? ' day--next' : ''), id: 'day-' + date },
         h('h2', { class: 'vh', text: dayLabel(date) + (rel ? ', ' + rel : '') }),
         h('div', { class: cls },
           // 날짜 글씨는 위의 숨긴 제목이 읽어 주므로 보조기기에는 감춘다(아래의 팀장전·꼴찌 버튼은 읽혀야 하므로 감싸지 않는다)
@@ -1362,7 +1385,9 @@
             return h('button', { class: 'leaf__mvp' + (e.mvp.mine ? '' : ' leaf__mvp--todo'), type: 'button', 'aria-label': 'MVP 투표: ' + e.title, onclick: function () { openMvp(e); } },
               '🏆 MVP', h('b', { text: e.mvp.mine ? '내 표: ' + e.mvp.mine : '투표하기' }), e.mvp.total ? h('i', { text: e.mvp.total + '표' }) : null);
           }),
-          null),
+          pageLink('day=' + date) ? h('button', { class: 'leaf__link', type: 'button', 'aria-label': dayLabel(date) + ' 모임 링크 복사', onclick: function () {
+            copyText(pageLink('day=' + date), dayLabel(date) + ' 모임 링크를 복사했어요.');
+          } }, '🔗 링크') : null),
         h('div', { class: 'day__events' }, bdayNote, byDate[date].map(function (ev) { return eventBlock(ev, d); }))));
     });
     out.push(d.hasFuture
@@ -2413,6 +2438,7 @@
       h('div', { class: 'stick', id: 'stick' }, h('header', { class: 'top' }, h('div', { class: 'top__text' }, h('h1', { text: m.title + ' 공지' }), h('p', { text: m.sub })), back)));
     var panel = h('section', { class: 'panel' });
     root.appendChild(panel);
+    panel.appendChild(shareBar('bill=' + r.month));                // 운영진만 열 수 있는 링크
     panel.appendChild(h('p', { class: 'note', text: '"' + r.sheet + '" 시트 기준' + (r.madeAt ? ' (정산 만든 시각 ' + r.madeAt + ')' : '') + '. 시트에서 손으로 고친 금액이 그대로 들어가요. 시트를 고쳤으면 이 화면을 다시 열어 주세요.' }));
     if (r.warningCount) panel.appendChild(h('p', { class: 'note note--warn', text: '확인이 필요한 항목이 ' + r.warningCount + '건 있어요. 공지 전에 "' + r.sheet + '" 시트 아래쪽 경고를 확인하세요.' }));
     panel.appendChild(h('label', { class: 'pick' }, h('input', { type: 'checkbox', checked: S.bnAll, onchange: function (e) { S.bnAll = e.target.checked; render(); } }),
@@ -2548,6 +2574,7 @@
           h('button', { class: 'linkbtn', type: 'button', text: '참석신청으로 돌아가기', onclick: closeTeams }))));
     var panel = h('section', { class: 'panel' });
     root.appendChild(panel);
+    panel.appendChild(shareBar('teams=' + r.date));
     var dot = function (c) { return h('span', { class: 'team__dot team__dot--' + c, 'aria-hidden': 'true' }); };
     var assigned = {};
     colors.forEach(function (c) { T.teams[c].forEach(function (x) { if (x.ref) assigned[x.ref] = c; }); });
@@ -2590,8 +2617,6 @@
               function (err) { setBusy(false); if (!handleAuth(err)) toast(err.message || '지우지 못했어요.'); });
           });
         } }) : null));
-      var link = teamsLink(r.date);
-      if (link) panel.appendChild(h('p', { class: 'fine', style: 'margin:10px 0 0; word-break: break-all' }, '이 화면 주소: ', h('a', { href: link, text: link, target: '_top' })));
       mount(root); return;
     }
 
@@ -2769,15 +2794,40 @@
   }
 
   /* ---------- 팀장전(팀장 픽) ---------- */
-  /** 직접 링크(?draft=날짜)로 들어온 경우: 목록이 준비되면 그날 팀장전을 바로 연다 */
+  /** 직접 링크(?notice= · ?rank= · ?day= · ?draft= · ?teams= · ?fee= · ?bill=)로 들어온 경우: 목록이 준비되면 그 화면을 바로 연다 */
   function openDeepLink() {
     var deep = session('gtb.deep');
     if (!deep || S.view !== 'main' || !S.data || S.data.stage !== 'ready') return;
     session('gtb.deep', '');
-    var m = /^draft=(\d{4}-\d{2}-\d{2})$/.exec(deep);
-    if (m) openDraft({ date: m[1] });
-    var t = /^teams=(\d{4}-\d{2}-\d{2})$/.exec(deep);
-    if (t) openTeams({ date: t[1] });
+    var p = {};
+    deep.split('&').forEach(function (kv) { var i = kv.indexOf('='); if (i > 0) { try { p[kv.slice(0, i)] = decodeURIComponent(kv.slice(i + 1)); } catch (e) { /* 깨진 값 */ } } });
+    var D = /^\d{4}-\d{2}-\d{2}$/, M = /^\d{4}-\d{2}$/, d = S.data;
+    if (D.test(p.draft || '')) openDraft({ date: p.draft });
+    else if (D.test(p.teams || '')) openTeams({ date: p.teams });
+    else if (p.notice) {
+      var hit = (d.notices || []).concat((d.staff && d.staff.notices) || []).some(function (n) { return n.id === p.notice; });
+      if (hit) openNotice(p.notice); else toast('끝났거나 닫힌 공지예요.');
+    } else if (p.rank !== undefined) {
+      var tab = RANK_TABS.some(function (t) { return t.k === p.tab; }) ? p.tab : '';
+      openRank(M.test(p.rank) ? p.rank : '', tab);
+    } else if (p.fee !== undefined) openFee();
+    else if (M.test(p.bill || '')) { if (d.me.isStaff) openBillNotice(p.bill); else toast('운영진만 볼 수 있는 화면이에요.'); }
+    else if (D.test(p.day || '')) goToDay(p.day, false);
+  }
+  /** 그날 모임으로 이동. 불러온 구간 밖이면 그 날짜까지 넓혀서 다시 받아 온다 */
+  function goToDay(date, retried) {
+    if (S.tab !== 'events') { S.tab = 'events'; render(); }
+    var el = document.getElementById('day-' + date);
+    if (el) {
+      window.scrollTo(0, Math.max(0, Math.round(scrollTop_() + el.getBoundingClientRect().top - stickHeight_() - 8)));
+      S.scroll = { mode: 'keep', y: scrollTop_() };
+      el.classList.add('day--flash'); window.setTimeout(function () { el.classList.remove('day--flash'); }, 1600);
+      return;
+    }
+    if (retried) { toast(date.slice(5).replace('-', '/') + '에는 모임이 없어요.'); return; }
+    var r = S.range || { from: S.data.from, to: S.data.to };
+    S.range = { from: r.from && r.from < date ? r.from : date, to: r.to && r.to > date ? r.to : date };
+    load().then(function () { goToDay(date, true); });
   }
 
   /** 팀장전 화면의 주소(카톡 방에 올리거나 다른 브라우저에서 열 때) */
@@ -2863,12 +2913,9 @@
     var panel = h('section', { class: 'panel' });
     root.appendChild(panel);
     var dot = function (t) { return h('span', { class: 'team__dot team__dot--' + t, 'aria-hidden': 'true' }); };
-    var link = draftLink(r.date);
-    if (link) {
-      root.appendChild(h('p', { class: 'fine', style: 'margin:8px 16px 0; word-break: break-all' },
-        '이 화면 주소: ', h('a', { href: link, text: link, target: '_top' }),
-        /KAKAOTALK/i.test(navigator.userAgent) ? [' · ', h('a', { href: 'kakaotalk://web/openExternal?url=' + encodeURIComponent(link), text: '다른 브라우저로 열기' })] : null));
-    }
+    var link = pageLink('draft=' + r.date);
+    if (link) panel.appendChild(shareBar('draft=' + r.date,
+      /KAKAOTALK/i.test(navigator.userAgent) ? h('a', { href: 'kakaotalk://web/openExternal?url=' + encodeURIComponent(link), text: '다른 브라우저로 열기' }) : null));
 
     if (r.status === '없음') {
       panel.appendChild(h('p', { class: 'note', text: '참석 확정이 정원(' + r.capacity + '명)만큼 차면 팀장전을 시작할 수 있어요. 지금 ' + r.confirmedCount + '명이에요.' }));
@@ -2985,6 +3032,7 @@
         h('header', { class: 'top' }, h('div', { class: 'top__text' }, h('h1', { text: '월회비 신청' }), h('p', null, h('b', { text: f.nickname }), ' 님 이름으로 신청돼요')), back)));
     var panel = h('section', { class: 'panel' });
     root.appendChild(panel);
+    panel.appendChild(shareBar('fee=1'));
 
     if (f.legacy) {
       panel.appendChild(h('p', { class: 'note', text: '아직 예전 구글 설문으로 회비 신청을 받는 상태예요. 운영진이 새 양식으로 전환하면 여기서 신청할 수 있어요.' }));
@@ -3105,9 +3153,10 @@
   var q = {};
   window.location.search.replace(/[?&]([^=&#]+)=([^&#]*)/g, function (_, k, v) { q[k] = decodeURIComponent(v.replace(/\+/g, ' ')); });
   CAME_BACK = !!(q.code || q.error);
-  if (q.draft) session('gtb.deep', 'draft=' + q.draft);                          // 팀장전 직접 링크: 로그인을 거쳐 돌아와도 열리도록 기억해 둔다
-  if (q.teams) session('gtb.deep', 'teams=' + q.teams);                          // 팀 구성 직접 링크
-  if ((CAME_BACK || q.draft || q.teams) && window.history && window.history.replaceState) window.history.replaceState(null, '', window.location.pathname);   // 주소창의 인가 코드·값은 바로 지운다
+  var deepQs = ['draft', 'teams', 'notice', 'rank', 'tab', 'fee', 'bill', 'day'].filter(function (k) { return q[k] !== undefined; })
+    .map(function (k) { return k + '=' + encodeURIComponent(q[k]); }).join('&');
+  if (deepQs) session('gtb.deep', deepQs);                                         // 페이지 직접 링크: 로그인을 거쳐 돌아와도 열리도록 기억해 둔다
+  if ((CAME_BACK || deepQs) && window.history && window.history.replaceState) window.history.replaceState(null, '', window.location.pathname);   // 주소창의 인가 코드·값은 바로 지운다
   selfUrl = window.location.origin + window.location.pathname.replace(/\/index\.html$/, '/');
 
   function boot() {

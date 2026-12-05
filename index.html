@@ -590,8 +590,10 @@
    * ?notice=공지ID · ?rank=YYYY-MM&tab=mvp|came|noshow|ft · ?day=YYYY-MM-DD(모임) · ?draft=날짜 · ?teams=날짜 · ?fee=1 · ?bill=YYYY-MM(운영진)
    * 로그인이 필요하면 카카오 로그인을 거쳐 돌아와서 그 화면을 연다. */
   function pageLink(qs) { return REMOTE && selfUrl ? selfUrl + '?' + qs : ''; }
+  /** 단톡방에 붙일 링크: 빠른 서버의 /s 주소(카톡이 그 화면의 제목·요약·대표 이미지로 미리보기를 보여 주고, 누르면 이 화면으로 넘어온다) */
+  function shareLink(qs) { var f = fastUrl(); return f && pageLink(qs) ? f + '/s?' + qs : pageLink(qs); }
   function shareBtn(qs, extra) {
-    var url = pageLink(qs);
+    var url = shareLink(qs);
     if (!url) return null;
     return h('button', { class: 'sharebtn', type: 'button', title: url, 'aria-label': '이 화면 링크 복사', onclick: function (e) { e.stopPropagation(); copyText(url, '링크를 복사했어요. 단톡방에 붙여 넣으세요.'); } },
       '🔗 링크 복사');
@@ -1386,7 +1388,7 @@
               '🏆 MVP', h('b', { text: e.mvp.mine ? '내 표: ' + e.mvp.mine : '투표하기' }), e.mvp.total ? h('i', { text: e.mvp.total + '표' }) : null);
           }),
           pageLink('day=' + date) ? h('button', { class: 'leaf__link', type: 'button', 'aria-label': dayLabel(date) + ' 모임 링크 복사', onclick: function () {
-            copyText(pageLink('day=' + date), dayLabel(date) + ' 모임 링크를 복사했어요.');
+            copyText(shareLink('day=' + date), dayLabel(date) + ' 모임 링크를 복사했어요.');
           } }, '🔗 링크') : null),
         h('div', { class: 'day__events' }, bdayNote, byDate[date].map(function (ev) { return eventBlock(ev, d); }))));
     });

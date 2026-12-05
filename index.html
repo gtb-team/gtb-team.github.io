@@ -1098,8 +1098,9 @@
     var m = /^(.*?)\s*\(([^)]+)\)\s*$/.exec(x.qty || '');                // "추가 구매(장)" → 이름 "추가 구매", 단위 "장"
     return { apply: apply, icon: apply ? '📢' : '🎉', verb: apply ? '신청' : '참석', whenLabel: apply ? '마감' : '일시',
       when: apply ? whenText(x.when) + '까지' : whenText(x.when),
-      join: apply ? '신청하기' : '참석 신청', joined: apply ? '신청했어요' : '참석 신청했어요', cancel: apply ? '신청 취소' : '참석 취소', cancelled: apply ? '신청을 취소했어요' : '참석을 취소했어요',
-      cnt: apply ? '신청' : '참석 신청', qtyName: m ? m[1] : (x.qty || ''), unit: m ? m[2] : '' };
+      join: x.btn || (apply ? '신청' : '참석 신청'), joined: (x.btn || (apply ? '신청' : '참석 신청')) + ' 완료!',           // 버튼 이름은 운영진이 정할 수 있다
+      cancel: (x.btn || (apply ? '신청' : '참석')) + ' 취소', cancelled: '취소했어요',
+      pill: x.btn || '신청', cnt: apply ? '신청' : '참석 신청', qtyName: m ? m[1] : (x.qty || ''), unit: m ? m[2] : '' };
   }
   function noticeBand(x) {
     var w = noticeWords(x);
@@ -1108,7 +1109,7 @@
     return h('button', { class: 'nband' + (w.apply ? ' nband--apply' : '') + (x.mine ? ' nband--mine' : ''), type: 'button', onclick: function () { openNotice(x.id); } },
       h('span', { class: 'nband__ico', 'aria-hidden': 'true', text: w.icon }),
       h('span', { class: 'nband__txt' }, h('b', { text: x.title }), h('small', { text: sub })),
-      h('span', { class: 'nband__go', text: x.mine ? '✓ 신청함' : x.open ? '신청 ›' : '자세히 ›' }));
+      h('span', { class: 'nband__go', text: x.mine ? '✓ 신청함' : x.open ? w.pill + ' ›' : '자세히 ›' }));
   }
   /** 영상·사진: 화면 폭을 꽉 채우고(좌우 여백 없음), 원래 비율 그대로(세로 영상이면 세로로 길게) */
   function fitMedia(el, r) { if (r > 0) el.style.aspectRatio = String(r); }
@@ -1181,26 +1182,31 @@
         h('div', { class: 'dep__act' },
           h('button', { class: 'btn btn--ghost', type: 'button', text: '보기', onclick: function () { openNotice(x.id); } }),
           h('button', { class: 'btn btn--ghost', type: 'button', text: '고치기', onclick: function () {
-            S.nform = { id: x.id, title: x.title, date: x.when.slice(0, 10), time: x.when.slice(11, 16), place: x.place, body: x.body, image: x.image, video: x.video, status: x.status, kind: x.kind || '행사', qty: x.qty || '' }; render();
+            S.nform = { id: x.id, title: x.title, date: x.when.slice(0, 10), time: x.when.slice(11, 16), place: x.place, body: x.body, image: x.image, video: x.video, status: x.status, kind: x.kind || '행사', qty: x.qty || '', btn: x.btn || '' }; S.nformJump = true; render();
           } }),
           h('button', { class: 'btn btn--ghost', type: 'button', text: x.status === '닫힘' ? '다시 열기' : '닫기', onclick: function () {
             save({ id: x.id, onlyStatus: true, status: x.status === '닫힘' ? '진행' : '닫힘' }, x.status === '닫힘' ? '다시 열었어요' : '닫았어요(배너에서 사라짐)');
           } }))));
     });
-    var f = S.nform || (S.nform = { title: '', date: '', time: '19:00', place: '', body: '', image: '', video: '', status: '진행', kind: '행사', qty: '' });
+    var f = S.nform || (S.nform = { title: '', date: '', time: '19:00', place: '', body: '', image: '', video: '', status: '진행', kind: '행사', qty: '', btn: '' });
     var inp = function (k, attrs) { var el = h(attrs.tag || 'input', attrs); el.value = f[k] || ''; el.addEventListener('input', function () { f[k] = el.value; }); return el; };
     var apply = f.kind === '신청';
-    box.appendChild(h('h3', { text: f.id ? '공지 고치기' : '새 이벤트 공지' }));
-    box.appendChild(h('div', { class: 'field' }, h('span', { text: '종류' }),
+    var formHead = h('h3', { text: f.id ? '공지 고치기 — ' + f.title : '새 이벤트 공지' });
+    box.appendChild(formHead);
+    if (S.nformJump) { S.nformJump = false; setTimeout(function () { if (formHead.isConnected) window.scrollTo(0, Math.max(0, formHead.getBoundingClientRect().top + window.pageYOffset - 130)); }, 80); }   // [고치기]를 누르면 양식으로 바로 이동
+    box.appendChild(h('div', { class: 'field' }, h('span', { text: '① 종류를 먼저 고르세요' }),
       h('div', { class: 'pair' },
-        h('button', { class: 'btn' + (apply ? ' btn--ghost' : ''), type: 'button', text: '🎉 행사(참석)', onclick: function () { f.kind = '행사'; render(); } }),
-        h('button', { class: 'btn' + (apply ? '' : ' btn--ghost'), type: 'button', text: '📢 신청 받기(마감일)', onclick: function () { f.kind = '신청'; render(); } }))));
+        h('button', { class: 'btn' + (apply ? ' btn--ghost' : ''), type: 'button', text: '🎉 행사 참석', onclick: function () { f.kind = '행사'; render(); } }),
+        h('button', { class: 'btn' + (apply ? '' : ' btn--ghost'), type: 'button', text: '📢 신청 받기', onclick: function () { f.kind = '신청'; render(); } })),
+      h('small', { class: 'fine', text: apply ? '단체 주문·접수처럼 마감일까지 신청을 받아요. 버튼 기본 이름은 "신청".' : '송별회·회식처럼 날짜·시간에 모이는 행사예요. 버튼 기본 이름은 "참석 신청".' })));
     box.appendChild(h('label', { class: 'field' }, h('span', { text: '제목 (배너에 그대로 보여요)' }), inp('title', { type: 'text', maxlength: '60', placeholder: apply ? '예: GTB 타월 제작 1인 1장 무료, 추가 구매 1만원/장' : '예: 박성근(전 회장) 송별회 겸 연말회식' })));
     box.appendChild(h('div', { class: 'row2' },
       h('label', { class: 'field' }, h('span', { text: apply ? '마감 날짜' : '날짜' }), inp('date', { type: 'date' })),
       h('label', { class: 'field' }, h('span', { text: apply ? '마감 시간' : '시간' }), inp('time', { type: 'time' }))));
-    box.appendChild(h('label', { class: 'field' }, h('span', null, '수량 묻기 ', h('small', { text: '(선택. 적으면 신청할 때 0~20 중에서 고르게 해요)' })),
-      inp('qty', { type: 'text', maxlength: '30', placeholder: '예: 추가 구매(장)' })));
+    box.appendChild(h('div', { class: 'row2' },
+      h('label', { class: 'field' }, h('span', null, '버튼 이름 ', h('small', { text: '(선택)' })), inp('btn', { type: 'text', maxlength: '10', placeholder: apply ? '신청' : '참석 신청' })),
+      h('label', { class: 'field' }, h('span', null, '수량 고르기 ', h('small', { text: '(선택)' })), inp('qty', { type: 'text', maxlength: '30', placeholder: '예: 추가 구매(장)' }))));
+    box.appendChild(h('p', { class: 'fine', style: 'margin:-4px 0 12px', text: '수량 고르기에 "추가 구매(장)"처럼 적으면, 신청 창에 [− 0장 +]가 생겨 장수를 고를 수 있어요(괄호 안은 단위). 비우면 수량 없이 신청만 받아요.' }));
     box.appendChild(h('label', { class: 'field' }, h('span', { text: '장소' }), inp('place', { type: 'text', maxlength: '80', placeholder: apply ? '(선택) 예: 체육관에서 나눠 드림' : '비우면 "추후 안내"' })));
     box.appendChild(h('label', { class: 'field' }, h('span', { text: '내용' }), inp('body', { tag: 'textarea', rows: '3', maxlength: '2000', placeholder: '안내 문구(선택)' })));
     box.appendChild(h('label', { class: 'field' }, h('span', null, '이미지 주소 ', h('small', { text: '(선택, GitHub에 올린 파일: media/파일이름.jpg)' })), inp('image', { type: 'text', placeholder: 'media/farewell.jpg' })));

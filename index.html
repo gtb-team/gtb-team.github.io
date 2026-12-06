@@ -1391,7 +1391,9 @@
               '🏆 MVP', h('b', { text: e.mvp.mine ? '내 표: ' + e.mvp.mine : '투표하기' }), e.mvp.total ? h('i', { text: e.mvp.total + '표' }) : null);
           }),
           pageLink('day=' + date) ? h('button', { class: 'leaf__link', type: 'button', 'aria-label': dayLabel(date) + ' 모임 링크 복사', onclick: function () {
-            copyText(shareLink('day=' + date), dayLabel(date) + ' 모임 링크를 복사했어요.');
+            // t=지금 시각: 카톡이 미리보기(참석·연습·대기 인원)를 새로 받아 가게 한다
+            var t = new Date(Date.now() + (window.__clockSkew || 0) + 9 * 3600e3).toISOString().slice(5, 16).replace(/[-T:]/g, '');
+            copyText(shareLink('day=' + date + '&t=' + t), dayLabel(date) + ' 모임 링크를 복사했어요.');
           } }, '🔗 링크') : null),
         h('div', { class: 'day__events' }, bdayNote, byDate[date].map(function (ev) { return eventBlock(ev, d); }))));
     });

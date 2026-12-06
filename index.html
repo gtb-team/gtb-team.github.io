@@ -51,6 +51,27 @@
   .nband__txt b { font-size: 14px; font-weight: 800; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; word-break: keep-all; overflow-wrap: anywhere; }
   .nband + .nband { border-top: 1px solid rgba(122,31,43,.15); }
   .nband--apply { background: #eaf2fd; color: #18406e; }
+  .nband--rp { background: #f3ecfd; color: #4b2a7a; }
+  .nband--rp .nband__go { background: #4b2a7a; }
+  .rp-photo { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; width: 100%; min-height: 150px; margin: 0 0 12px; padding: 14px; border: 2px dashed var(--line); border-radius: 14px; background: none; color: var(--ink-2); font: inherit; font-weight: 700; cursor: pointer; }
+  .rp-photo img { display: block; max-width: 100%; max-height: 46vh; border-radius: 10px; }
+  .rp-photo--has { border-style: solid; padding: 6px; }
+  .rp-acts { display: flex; justify-content: center; gap: 14px; margin: -4px 0 10px; }
+  .rp-albums { margin: -2px 0 14px; padding: 10px 12px; border-radius: 12px; background: #f6f3fb; }
+  .rp-albums summary { cursor: pointer; font-weight: 700; font-size: 14px; color: #4b2a7a; }
+  .rp-albums p { margin: 8px 0; font-size: 13px; color: var(--ink-2); white-space: normal; }
+  .rp-albums ul { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; }
+  .rp-albums a { display: inline-block; padding: 6px 12px; border-radius: 999px; background: var(--paper); border: 1px solid var(--line); color: var(--ink); font-size: 13px; font-weight: 700; text-decoration: none; }
+  @media (prefers-color-scheme: dark) { .rp-albums { background: #241a33; } .rp-albums summary { color: #e3d2ff; } }
+  .rp-text { width: 100%; min-height: 140px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; font: inherit; font-size: 16px; line-height: 1.55; resize: vertical; background: var(--paper); color: var(--ink); }
+  .rp-count { text-align: right; font-size: 12px; color: var(--ink-2); margin: 2px 0 8px; }
+  .rp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+  .rp-card { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--paper); }
+  .rp-card img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; background: #eee; }
+  .rp-card__noimg { display: flex; align-items: center; justify-content: center; aspect-ratio: 1; font-size: 36px; background: #f3ecfd; }
+  .rp-card p { margin: 0; padding: 8px 10px 2px; font-size: 13px; line-height: 1.45; white-space: pre-wrap; word-break: break-word; }
+  .rp-card b { display: block; padding: 2px 10px 10px; font-size: 12px; color: var(--ink-2); }
+  @media (prefers-color-scheme: dark) { .nband--rp { background: #2a1d3d; color: #e3d2ff; } .nband--rp .nband__go { background: #e3d2ff; color: #2a1d3d; } .rp-card__noimg { background: #2a1d3d; } }
   .nband--apply .nband__go { background: #18406e; }
   .qty { display: flex; align-items: center; gap: 10px; margin: 4px 0 12px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; }
   .qty__label { flex: 1; font-weight: 700; }
@@ -1093,6 +1114,7 @@
       stick.appendChild(h('div', { class: 'preview' }, h('span', { text: '회원 화면 미리보기 중 (운영진 권한 없음)' }),
         h('button', { class: 'linkbtn', type: 'button', text: '운영진 화면으로', onclick: function () { S.asMember = false; S.scroll = { mode: 'anchor' }; load(); } })));
     }
+    if (d.rp && !(d.me.isStaff && S.tab === 'admin')) stick.appendChild(rpBand(d.rp));
     if (d.notices && d.notices.length && !(d.me.isStaff && S.tab === 'admin')) d.notices.forEach(function (x) { stick.appendChild(noticeBand(x)); });
     var root = h('div', { class: 'sheet' }, stick);
     if (d.me.isStaff) {
@@ -1118,6 +1140,170 @@
     return Number(m[2]) + '월 ' + Number(m[3]) + '일(' + DOWS[dt.getDay()] + ') ' + ap + ' ' + h12 + '시' + (mi ? ' ' + mi + '분' : '');
   }
   function mediaUrl(u) { return !u ? '' : /^https?:\/\//.test(u) ? u : 'https://gtb-team.github.io/' + String(u).replace(/^\/+/, ''); }
+  /* ---------- 롤링페이퍼(떠나는 분께 사진 + 메시지). 받는 분 본인에게는 서버가 아예 내려 주지 않는다 ---------- */
+  function rpBand(rp) {
+    return h('button', { class: 'nband nband--rp' + (rp.mine ? ' nband--mine' : ''), type: 'button', onclick: function () { openRpForm(); } },
+      h('span', { class: 'nband__ico', 'aria-hidden': 'true', text: '💌' }),
+      h('span', { class: 'nband__txt' }, h('b', { text: rp.target + ' 회장님께 롤링페이퍼' }),
+        h('small', { text: '사진 한 장 + 메시지 · ' + rp.count + '명 참여 · ~' + whenText(rp.until) })),
+      h('span', { class: 'nband__go', text: rp.mine ? '✓ 남김' : '남기기 ›' }));
+  }
+  /** 안내 팝업: 앱을 열 때 하루 한 번, 월회비 신청 화면에 들어올 때 한 번(아직 안 남긴 사람만) */
+  function maybeRpIntro(where) {
+    var d = S.data, rp = d && d.rp;
+    if (!rp || rp.mine || document.querySelector('.veil')) return;
+    if (where === 'main') {
+      if (S.view !== 'main' || d.stage !== 'ready') return;
+      var day = kstToday();
+      try { if (localStorage.getItem('gtb.rp.day') === day) return; localStorage.setItem('gtb.rp.day', day); } catch (e) { /* 저장 못 해도 괜찮다 */ }
+    } else {
+      if (S.rpFeeShown) return;
+      S.rpFeeShown = true;
+    }
+    ask({ title: '💌 ' + rp.target + ' 회장님께 롤링페이퍼',
+      text: rp.target + ' 회장님이 뉴질랜드로 떠나세요.\n함께한 사진 한 장과 마음을 남겨 주세요. 모아서 포토카드 앨범으로 전해 드려요.\n\n· 회장님께는 보이지 않아요\n· ' + whenText(rp.until) + '까지 쓰고 고칠 수 있어요'
+        + (rp.albums && rp.albums.length ? '\n· 사진이 없으면 모임 앨범(시합·새벽농구·야유회 등)에서 골라도 돼요' : '') + '\n· 지금 ' + rp.count + '명이 남겼어요',
+      ok: '남기러 가기', cancel: '나중에' }).then(function (yes) { if (yes) openRpForm(); });
+  }
+  /** 사진 원본을 그대로 base64 로(인쇄용 고화질: 줄이지 않는다) */
+  function readOriginal(file, done) {
+    var fr = new FileReader();
+    fr.onload = function () { var u = String(fr.result || ''); done(u.slice(u.indexOf(',') + 1)); };
+    fr.onerror = function () { done(null); };
+    fr.readAsDataURL(file);
+  }
+  function openRpForm() {
+    if (document.body.classList.contains('is-busy')) return;
+    setBusy(true);
+    call('rpGet').then(function (r) { setBusy(false); rpForm(r); }, function (err) { setBusy(false); if (!handleAuth(err)) toast(err.message || '불러오지 못했어요.'); });
+  }
+  function rpForm(r) {
+    var mine = r.mine, photo = mine && mine.photo ? mine.photo : '', newPhoto = null, newFile = null, removed = false;   // newPhoto: 미리보기 주소, newFile: 원본 파일
+    var last = document.activeElement;
+    function close() { veil.remove(); if (last && last.focus) last.focus(); }
+    var picker = h('input', { type: 'file', accept: 'image/*', style: 'display:none' });
+    var box = h('button', { class: 'rp-photo', type: 'button', onclick: function () { if (r.open) picker.click(); } });
+    var acts = h('div', { class: 'rp-acts' });
+    function paintPhoto() {
+      var src = newFile ? (newPhoto || '') : (removed ? '' : photo);
+      box.textContent = ''; acts.textContent = '';
+      box.className = 'rp-photo' + (src ? ' rp-photo--has' : '');
+      if (src) {
+        box.appendChild(h('img', { src: src, alt: '고른 사진', onerror: function () { this.replaceWith(h('span', { text: '📷 ' + (newFile ? newFile.name : '사진') + ' (미리보기를 못 보여 주지만 원본 그대로 올라가요)' })); } }));
+        if (r.open) {
+          acts.appendChild(h('button', { class: 'linkbtn', type: 'button', text: '사진 바꾸기', onclick: function () { picker.click(); } }));
+          acts.appendChild(h('button', { class: 'linkbtn', type: 'button', text: '사진 빼기', onclick: function () { newPhoto = null; newFile = null; removed = true; paintPhoto(); } }));
+        }
+      } else {
+        box.appendChild(h('span', { style: 'font-size:34px', text: '📷' }));
+        box.appendChild(h('span', { text: '사진 한 장 고르기' }));
+        box.appendChild(h('small', { style: 'font-weight:500', text: '함께 찍은 사진, 추억이 담긴 사진' }));
+      }
+    }
+    picker.addEventListener('change', function () {
+      var f = picker.files && picker.files[0];
+      picker.value = '';
+      if (!f) return;
+      if (!/^image\//.test(f.type || 'image/') && !/\.(heic|heif)$/i.test(f.name || '')) { toast('사진 파일만 올릴 수 있어요.'); return; }
+      if (f.size > 20 * 1024 * 1024) { toast('20MB보다 큰 사진은 올릴 수 없어요. 다른 사진을 골라 주세요.'); return; }
+      newFile = f; removed = false;                                              // 원본 그대로 보낸다(인쇄용)
+      try { newPhoto = URL.createObjectURL(f); } catch (e) { newPhoto = ''; }
+      paintPhoto();
+    });
+    var inKakao = /KAKAOTALK/i.test(navigator.userAgent);
+    var albums = r.open && r.albums && r.albums.length ? h('details', { class: 'rp-albums' },
+      h('summary', { text: '📁 사진이 없나요? 모임 앨범에서 골라 보세요' }),
+      h('p', { text: '앨범에서 마음에 드는 사진을 열고 저장(⋮ → 다운로드, 또는 길게 눌러 저장)한 뒤, 위 [사진 한 장 고르기]로 올려 주세요.' }),
+      h('ul', null, r.albums.map(function (a) {
+        return h('li', null, h('a', { href: inKakao ? 'kakaotalk://web/openExternal?url=' + encodeURIComponent(a.url) : a.url, target: '_blank', rel: 'noopener', text: a.name }));
+      }))) : null;
+    var text = h('textarea', { class: 'rp-text', maxlength: '600', placeholder: r.target + ' 회장님께 전하고 싶은 말을 적어 주세요.' });
+    text.value = mine ? mine.message : '';
+    if (!r.open) text.readOnly = true;
+    var count = h('div', { class: 'rp-count', text: text.value.length + ' / 600' });
+    text.addEventListener('input', function () { count.textContent = text.value.length + ' / 600'; });
+    paintPhoto();
+    var sendLabel = mine ? '고친 내용 저장' : '보내기 💌';
+    var send = r.open ? h('button', { class: 'btn', type: 'button', text: sendLabel, onclick: function () {
+      var msg = text.value.trim();
+      if (msg.length < 2) { toast('메시지를 적어 주세요.'); text.focus(); return; }
+      if (!newFile && (removed || !photo) && !mine) {
+        ask({ title: '사진 없이 보낼까요?', text: '사진이 있으면 포토카드로 더 예쁘게 만들어 드려요.', ok: '사진 없이 보내기', cancel: '사진 고르기' }).then(function (yes) { if (yes) go(); else picker.click(); });
+        return;
+      }
+      go();
+      function go() {
+        if (document.body.classList.contains('is-busy')) return;
+        var data = { message: msg, removePhoto: removed && !newFile };
+        // 올리는 동안 창을 그대로 두어, 실패해도 쓴 글이 남아 있게 한다(원본 사진이라 몇 초~수십 초 걸릴 수 있음)
+        send.disabled = true; send.textContent = newFile ? '사진 올리는 중…' : '보내는 중…';
+        setBusy(true);
+        var fail = function (err) {
+          setBusy(false); send.disabled = false; send.textContent = sendLabel;
+          if (!handleAuth(err)) toast((err && err.message) || '보내지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.');
+        };
+        var post_ = function () {
+          call('rpSave', data).then(function (st) {
+            setBusy(false); close(); if (newPhoto) { try { URL.revokeObjectURL(newPhoto); } catch (e) { /* 무시 */ } }
+            S.data = st; render(); toast(mine ? '고친 내용을 저장했어요 💌' : '롤링페이퍼를 남겼어요. 고마워요 💌');
+          }, fail);
+        };
+        if (!newFile) { post_(); return; }
+        readOriginal(newFile, function (b64) {
+          if (!b64) { fail({ message: '이 사진은 읽지 못했어요. 다른 사진을 골라 주세요.' }); return; }
+          var t = (newFile.type || '').toLowerCase() || (/\.heif$/i.test(newFile.name) ? 'image/heif' : /\.heic$/i.test(newFile.name) ? 'image/heic' : 'image/jpeg');
+          data.image = { b64: b64, type: t, name: newFile.name };
+          post_();
+        });
+      }
+    } }) : null;
+    var veil = h('div', { class: 'veil', onclick: function (e) { if (e.target === veil) close(); } },
+      h('div', { class: 'modal nmodal', role: 'dialog', 'aria-modal': 'true', 'aria-label': '롤링페이퍼' },
+        h('h3', { text: '💌 ' + r.target + ' 회장님께' }),
+        h('p', { class: 'fine', style: 'margin:0 0 12px', text: '보내는 사람: ' + r.nickname + ' · 회장님께는 보이지 않아요 · ' + (r.open ? whenText(r.until) + '까지 고칠 수 있어요' : '마감됐어요') }),
+        box, acts, albums, text, count,
+        mine && r.open ? h('p', { style: 'text-align:right;margin:0 0 8px' }, h('button', { class: 'linkbtn', type: 'button', text: '내 롤링페이퍼 지우기', onclick: function () {
+          ask({ title: '내 롤링페이퍼를 지울까요?', text: '사진과 메시지가 모두 지워져요.', ok: '지우기', danger: true }).then(function (yes) {
+            if (yes) { close(); act('rpDelete', {}, '지웠어요'); }
+          });
+        } })) : null,
+        h('div', { class: 'nfoot' + (send ? '' : ' nfoot--one') }, h('button', { class: 'btn btn--ghost', type: 'button', text: '닫기', onclick: close }), send)));
+    veil.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+    document.body.appendChild(veil);
+    veil.appendChild(picker);
+    (send || veil.querySelector('.btn--ghost')).focus({ preventScroll: true });
+  }
+  /** 운영진: 롤링페이퍼 모아보기(받는 분 본인에게는 서버가 내려 주지 않는다) */
+  function rpAdminView(d) {
+    var rp = d.staff && d.staff.rp;
+    if (!rp) return null;
+    return h('section', { class: 'panel' }, h('h2', { text: '💌 롤링페이퍼 (' + rp.target + ' 회장님)' }),
+      h('p', { class: 'fine', style: 'margin:0 0 10px', text: rp.count + '명 참여 · 사진 ' + rp.photos + '장 · ' + (rp.open ? whenText(rp.until) + ' 마감' : '마감됨') + ' · ' + rp.target + ' 님 화면에는 배너·팝업·이 메뉴가 보이지 않아요.' }),
+      h('button', { class: 'btn btn--ghost', type: 'button', text: '모아보기', onclick: function () {
+        if (document.body.classList.contains('is-busy')) return;
+        setBusy(true);
+        call('rpList').then(function (r) { setBusy(false); rpAlbum(r); }, function (err) { setBusy(false); if (!handleAuth(err)) toast(err.message || '불러오지 못했어요.'); });
+      } }));
+  }
+  function rpAlbum(r) {
+    var last = document.activeElement;
+    function close() { veil.remove(); if (last && last.focus) last.focus(); }
+    var grid = h('div', { class: 'rp-grid' }, r.items.map(function (x) {
+      return h('div', { class: 'rp-card' },
+        x.photo ? h('a', { href: x.file || x.photo, target: '_blank', rel: 'noopener', title: '원본 보기' }, h('img', { src: x.photo, alt: x.name + ' 사진', loading: 'lazy' })) : h('div', { class: 'rp-card__noimg', text: '💌' }),
+        h('p', { text: x.message }), h('b', { text: '— ' + x.name }));
+    }));
+    var veil = h('div', { class: 'veil', onclick: function (e) { if (e.target === veil) close(); } },
+      h('div', { class: 'modal nmodal', role: 'dialog', 'aria-modal': 'true', 'aria-label': '롤링페이퍼 모아보기' },
+        h('h3', { text: '💌 ' + r.target + ' 회장님께 (' + r.items.length + '명)' }),
+        h('p', { class: 'fine', style: 'margin:0 0 12px' }, r.folder ? h('a', { href: r.folder, target: '_blank', rel: 'noopener', text: '사진 폴더(구글 드라이브)' }) : null,
+          r.folder && r.sheet ? ' · ' : '', r.sheet ? h('a', { href: r.sheet, target: '_blank', rel: 'noopener', text: '시트에서 보기' }) : null),
+        r.items.length ? grid : h('p', { class: 'fine', text: '아직 남긴 사람이 없어요.' }),
+        h('div', { class: 'nfoot nfoot--one' }, h('button', { class: 'btn btn--ghost', type: 'button', text: '닫기', onclick: close }))));
+    veil.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+    document.body.appendChild(veil);
+  }
+
   /* 공지 종류: 행사(참석 신청, 일시) / 신청(마감까지 접수, 예: 타월 제작) */
   function noticeWords(x) {
     var apply = x.kind === '신청';
@@ -1944,7 +2130,7 @@
         return [i ? h('span', { class: 'admin-links__sep', 'aria-hidden': 'true', text: '|' }) : null,
           h('a', { href: l[1], target: '_blank', rel: 'noopener noreferrer', text: l[0] })];
       }));
-    return [links, pending, noticeAdminView(d), recentView(d), profileView(), guestAdminView(), depositView(), feeReviewView(), feeDaysView(), billView(d), fillView(), preview, create, help];
+    return [links, pending, rpAdminView(d), noticeAdminView(d), recentView(d), profileView(), guestAdminView(), depositView(), feeReviewView(), feeDaysView(), billView(d), fillView(), preview, create, help];
   }
 
   /* ---------- 운영진: 출석 체크(지난 모임) ---------- */
@@ -3003,7 +3189,7 @@
     if (document.body.classList.contains('is-busy')) return;
     S.scroll = { mode: 'top' };
     setBusy(true);
-    call('feeState').then(function (r) { setBusy(false); S.fee = r; S.feePick = S.feePick || { month: r.months[0].month, days: {}, paid: null }; S.view = 'fee'; render(); window.scrollTo(0, 0); },
+    call('feeState').then(function (r) { setBusy(false); S.fee = r; S.feePick = S.feePick || { month: r.months[0].month, days: {}, paid: null }; S.view = 'fee'; render(); window.scrollTo(0, 0); maybeRpIntro('fee'); },
       function (err) { setBusy(false); if (!handleAuth(err)) toast(err.message || '불러오지 못했어요.'); });
   }
 
@@ -3145,8 +3331,8 @@
     if (!S.token) { renderLogin(BOOT.error); return; }
     if (!BOOT.token) tellWrapper('token', { token: S.token });   // 이쪽 저장소에만 남아 있던 경우: 껍데기에도 맡긴다
     tellWrapper('ready');
-    if (BOOT.state && BOOT.token) { keepRange(BOOT.state); render(); openDeepLink(); }   // 서버가 첫 화면 내용을 함께 보내 준 경우
-    else load().then(openDeepLink);
+    if (BOOT.state && BOOT.token) { keepRange(BOOT.state); render(); openDeepLink(); maybeRpIntro('main'); }   // 서버가 첫 화면 내용을 함께 보내 준 경우
+    else load().then(function () { openDeepLink(); maybeRpIntro('main'); });
   }
 
   if (!REMOTE) { start(); return; }

@@ -1161,7 +1161,7 @@
       S.rpFeeShown = true;
     }
     ask({ title: '💌 ' + rp.target + ' 회장님께 롤링페이퍼',
-      text: rp.target + ' 회장님이 뉴질랜드로 떠나세요.\n함께한 사진 한 장과 마음을 남겨 주세요. 모아서 포토카드 앨범으로 전해 드려요.\n\n· 회장님께는 보이지 않아요\n· ' + whenText(rp.until) + '까지 쓰고 고칠 수 있어요'
+      text: rp.target + ' 전회장이 뉴질랜드로 떠납니다.\n함께한 사진 한 장과 마음을 남겨 주세요. 모아서 포토카드 앨범으로 전해 드려요.\n\n· ' + rp.target + ' 전회장에게는 보이지 않아요.\n· ' + whenText(rp.until) + '까지 쓰고 고칠 수 있어요'
         + (rp.albums && rp.albums.length ? '\n· 사진이 없으면 모임 앨범(시합·새벽농구·야유회 등)에서 골라도 돼요' : '') + '\n· 지금 ' + rp.count + '명이 남겼어요',
       ok: '남기러 가기', cancel: '나중에' }).then(function (yes) { if (yes) openRpForm(); });
   }
@@ -1260,7 +1260,7 @@
     var veil = h('div', { class: 'veil', onclick: function (e) { if (e.target === veil) close(); } },
       h('div', { class: 'modal nmodal', role: 'dialog', 'aria-modal': 'true', 'aria-label': '롤링페이퍼' },
         h('h3', { text: '💌 ' + r.target + ' 회장님께' }),
-        h('p', { class: 'fine', style: 'margin:0 0 12px', text: '보내는 사람: ' + r.nickname + ' · 회장님께는 보이지 않아요 · ' + (r.open ? whenText(r.until) + '까지 고칠 수 있어요' : '마감됐어요') }),
+        h('p', { class: 'fine', style: 'margin:0 0 12px', text: '보내는 사람: ' + r.nickname + ' · ' + r.target + ' 전회장에게는 보이지 않아요. · ' + (r.open ? whenText(r.until) + '까지 고칠 수 있어요' : '마감됐어요') }),
         box, acts, albums, text, count,
         mine && r.open ? h('p', { style: 'text-align:right;margin:0 0 8px' }, h('button', { class: 'linkbtn', type: 'button', text: '내 롤링페이퍼 지우기', onclick: function () {
           ask({ title: '내 롤링페이퍼를 지울까요?', text: '사진과 메시지가 모두 지워져요.', ok: '지우기', danger: true }).then(function (yes) {

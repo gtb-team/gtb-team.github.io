@@ -1240,7 +1240,10 @@
         setBusy(true);
         var fail = function (err) {
           setBusy(false); send.disabled = false; send.textContent = sendLabel;
-          if (!handleAuth(err)) toast((err && err.message) || '보내지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.');
+          if (handleAuth(err)) return;
+          var m = (err && err.message) || '보내지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.';
+          if (err && err.code === 'BADRESPONSE') m = '사진이 너무 크거나 연결이 끊겨 서버가 받지 못했어요. 다른 사진으로 해 보거나 와이파이에서 다시 눌러 주세요.';
+          toast(m);
         };
         var post_ = function () {
           call('rpSave', data).then(function (st) {
@@ -1296,6 +1299,8 @@
     var veil = h('div', { class: 'veil', onclick: function (e) { if (e.target === veil) close(); } },
       h('div', { class: 'modal nmodal', role: 'dialog', 'aria-modal': 'true', 'aria-label': '롤링페이퍼 모아보기' },
         h('h3', { text: '💌 ' + r.target + ' 회장님께 (' + r.items.length + '명)' }),
+        r.driveOk === false ? h('p', { style: 'margin:0 0 10px;padding:10px 12px;border-radius:10px;background:#fdecee;color:#7a1f2b;font-weight:700',
+          text: '⚠ 사진을 드라이브에 저장할 권한이 아직 없어요. 회원이 사진을 올리면 실패해요. Apps Script 편집기에서 rollingPaperSetup 을 실행하고 권한을 허용해 주세요.' }) : null,
         h('p', { class: 'fine', style: 'margin:0 0 12px' }, r.folder ? h('a', { href: r.folder, target: '_blank', rel: 'noopener', text: '사진 폴더(구글 드라이브)' }) : null,
           r.folder && r.sheet ? ' · ' : '', r.sheet ? h('a', { href: r.sheet, target: '_blank', rel: 'noopener', text: '시트에서 보기' }) : null),
         r.items.length ? grid : h('p', { class: 'fine', text: '아직 남긴 사람이 없어요.' }),

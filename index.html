@@ -221,6 +221,18 @@
   .rate-tbl__name small { color: var(--ink-2); font-weight: 500; }
   .rate-tbl__r.is-used b { color: var(--go); }
   .rate-tbl__r.is-gap { background: #FFF4E5; }
+  .rate-tbl__btn { width: 100%; border: 0; border-top: 1px solid var(--line); background: none; font: inherit; color: inherit; cursor: pointer; }
+  .rate-tbl__btn.is-open { background: var(--note-bg); }
+  .rate-tbl__r .is-adj { color: var(--sat); font-weight: 800; }
+  .rate-det { padding: 8px 10px 12px; border-top: 1px dashed var(--line); background: var(--note-bg); }
+  .rate-det__t { margin: 6px 0 4px; font-size: 13px; font-weight: 800; }
+  .rate-det__by { list-style: none; margin: 0 0 4px; padding: 0; font-size: 13px; }
+  .rate-det__by li { display: flex; justify-content: space-between; gap: 8px; padding: 2px 0; }
+  .rate-det__adj { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 2px 0 4px; }
+  .rate-det__adj label { display: flex; flex-direction: column; gap: 3px; font-size: 12.5px; font-weight: 700; }
+  .rate-det__adj input { width: 100%; min-height: 40px; padding: 4px 6px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); color: var(--ink); font: 700 16px/1 var(--num); text-align: center; }
+  .rate-det__acts { display: flex; gap: 8px; }
+  .rate-det__acts .btn { flex: 1; margin: 0; }
   .warn { color: var(--sun); font-size: 13px; font-weight: 700; }
   .rank-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 0 0 14px; }
   .rank-tabs button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 60px; padding: 6px 0; border: 1px solid var(--line); border-radius: 10px; background: none; font-size: 13px; font-weight: 700; color: var(--ink-2); }
@@ -1267,7 +1279,7 @@
         h('li', { text: '공격 · 수비 · 활동량을 1~10으로 (5 = 우리 모임 평균)' }),
         h('li', { text: '잘 모르는 회원은 "모름"으로 넘기면 돼요' }),
         h('li', { text: '고르면 바로 저장돼요. 출석 많은 회원부터, 몇 명씩 나눠서 해도 괜찮아요' }),
-        h('li', { text: '매긴 점수는 다른 평가위원과 회원에게 보이지 않아요' })),
+        h('li', { text: '매긴 점수는 운영진만 볼 수 있어요(다른 평가위원·회원에게는 안 보여요)' })),
       h('div', { class: 'rate-intro__where' },
         h('span', { class: 'iconbtn iconbtn--rate', 'aria-hidden': 'true' }, rateIcon()),
         h('span', null, '맨 위 이 아이콘을 누르면 ', h('b', { text: '언제든 이어서' }), ' 할 수 있어요.')),
@@ -1301,7 +1313,7 @@
         h('li', { text: '잘 모르는 회원은 [모름]을 누르고 넘어가면 돼요.' }),
         h('li', { text: '저장 버튼은 없어요. 고르면 자동으로 저장되고(맨 위에 저장 상태), 저장되는 동안에도 다음 회원을 계속 매기면 돼요. 몇 명씩 나눠서 해도 되고, [매긴 사람]에서 고칠 수 있어요.' }),
         h('li', { text: '출석이 많은 회원(1순위)부터 보여 줘요.' }),
-        h('li', { text: '내가 매긴 점수는 다른 평가위원과 회원에게 보이지 않아요. 평가위원 ' + r.min + '명 이상의 평균이 팀 나누기에 쓰여요.' })));
+        h('li', { text: '내가 매긴 점수는 운영진만 볼 수 있어요(다른 평가위원·회원에게는 안 보여요). 평가위원 ' + r.min + '명 이상의 평균이 팀 나누기에 쓰이고, 운영진이 보정할 수 있어요.' })));
   }
   function renderRate() {
     var R = S.rate, r = R.r, Q = rateQueue();
@@ -1491,13 +1503,13 @@
   function loadRateAdm(msg) {
     if (document.body.classList.contains('is-busy')) return;
     setBusy(true);
-    call('rateStaff').then(function (r) { setBusy(false); r.sort = (S.rateAdm && S.rateAdm.sort) || 'name'; r.showAll = !!(S.rateAdm && S.rateAdm.showAll); S.rateAdm = r; render(); if (msg) toast(msg); },
+    call('rateStaff').then(function (r) { setBusy(false); r.sort = (S.rateAdm && S.rateAdm.sort) || 'name'; r.showAll = !!(S.rateAdm && S.rateAdm.showAll); r.q = (S.rateAdm && S.rateAdm.q) || ''; r.open = (S.rateAdm && S.rateAdm.open) || ''; S.rateAdm = r; render(); if (msg) toast(msg); },
       function (err) { setBusy(false); if (!handleAuth(err)) toast(err.message || '불러오지 못했어요.'); });
   }
   function rateAdminView() {
     var box = h('section', { class: 'panel' }, h('h2', { text: '선수 평가' }));
     if (!S.rateAdm) {
-      box.appendChild(h('p', { text: '농구를 잘 아는 평가위원 몇 분이 회원을 공격·수비·활동량(1~10)으로 매기고, 그 평균으로 팀을 나눠요. 평가위원은 자기 점수만, 운영진은 합친 값만 봐요.' }));
+      box.appendChild(h('p', { text: '농구를 잘 아는 평가위원 몇 분이 회원을 공격·수비·활동량(1~10)으로 매기고, 그 평균으로 팀을 나눠요. 평가위원은 자기 점수만 보고, 운영진은 평가위원별 점수를 모두 보고 보정할 수 있어요.' }));
       box.appendChild(h('button', { class: 'btn btn--ghost', type: 'button', text: '평가 현황 불러오기', onclick: function () { loadRateAdm(); } }));
       return box;
     }
@@ -1507,7 +1519,7 @@
     box.appendChild(h('button', { class: 'btn', type: 'button', text: '평가위원 저장', onclick: function () {
       if (document.body.classList.contains('is-busy')) return;
       setBusy(true);
-      call('ratersSave', { text: input.value }).then(function (r) { setBusy(false); r.sort = A.sort; r.showAll = A.showAll; S.rateAdm = r; render(); toast('평가위원을 저장했어요. 그분들 화면 맨 위에 평가 아이콘이 생겨요.'); },
+      call('ratersSave', { text: input.value }).then(function (r) { setBusy(false); r.sort = A.sort; r.showAll = A.showAll; r.q = A.q; r.open = A.open; S.rateAdm = r; render(); toast('평가위원을 저장했어요. 그분들 화면 맨 위에 평가 아이콘이 생겨요.'); },
         function (err) { setBusy(false); if (!handleAuth(err)) toast(err.message || '저장하지 못했어요.'); });
     } }));
     if (A.unknown && A.unknown.length) box.appendChild(h('p', { class: 'warn', text: '⚠ 회원 목록에서 찾지 못한 이름: ' + A.unknown.join(', ') + ' (대화명이 정확한지 확인해 주세요)' }));
@@ -1521,30 +1533,76 @@
           h('span', { text: x.done + '/' + x.total }));
       })));
     } else box.appendChild(h('p', { class: 'fine', text: '아직 평가위원이 없어요. 위에 대화명을 적고 저장하세요.' }));
-    var rated = A.rows.filter(function (x) { return x.n; });
-    box.appendChild(h('h3', { text: '합친 점수 (' + rated.length + '명 평가됨)' }));
+    var rated = A.rows.filter(function (x) { return x.n || x.adj; });
+    box.appendChild(h('h3', { text: '점수 (' + rated.length + '명 평가·보정됨)' }));
     var SORTS = [{ k: 'name', t: '이름순' }, { k: 'gap', t: '의견 차 큰 순' }, { k: 'few', t: '평가 적은 순' }];
     box.appendChild(h('div', { class: 'rate-filter', role: 'tablist' }, SORTS.map(function (o) {
       return h('button', { type: 'button', role: 'tab', 'aria-selected': String(A.sort === o.k), text: o.t, onclick: function () { A.sort = o.k; render(); } });
     })));
-    var pool = A.showAll ? A.rows : rated;
-    var rows = pool.slice().sort(function (p, q) {
-      if (A.sort === 'gap') return (q.gap - p.gap) || p.name.localeCompare(q.name, 'ko');
-      if (A.sort === 'few') return (p.n - q.n) || p.name.localeCompare(q.name, 'ko');
-      return p.name.localeCompare(q.name, 'ko');
-    });
+    var search = h('input', { type: 'search', class: 'rate-search', placeholder: '이름으로 찾기(평가 없는 회원도 나와요)', value: A.q || '', 'aria-label': '이름으로 찾기' });
+    box.appendChild(search);
+    var tbl = h('div', { class: 'rate-tbl' });
+    box.appendChild(tbl);
     var f = function (n) { return n ? String(n) : '–'; };
-    box.appendChild(h('div', { class: 'rate-tbl' },
-      h('div', { class: 'rate-tbl__r rate-tbl__h' }, h('span', { text: '이름' }), h('span', { text: '공격' }), h('span', { text: '수비' }), h('span', { text: '활동' }), h('span', { text: '종합' }), h('span', { text: '평가' })),
-      rows.map(function (x) {
-        return h('div', { class: 'rate-tbl__r' + (x.used ? ' is-used' : '') + (x.gap >= 3 ? ' is-gap' : '') },
-          h('span', { class: 'rate-tbl__name' }, x.name, x.skill ? h('small', { text: ' 기존 ' + x.skill }) : null),
-          h('span', { text: f(x.a) }), h('span', { text: f(x.d) }), h('span', { text: f(x.c) }), h('b', { text: f(x.s) }),
-          h('span', { text: (x.n ? x.n + '명' : '–') + (x.used ? ' ✓' : '') + (x.gap >= 3 ? ' ⚠' : '') + (x.n && !x.used ? ' 대기' : '') }));
+    function detail(x) {
+      var d = h('div', { class: 'rate-det' });
+      if (x.by.length) {
+        d.appendChild(h('p', { class: 'rate-det__t', text: '평가위원별 점수' }));
+        d.appendChild(h('ul', { class: 'rate-det__by' }, x.by.map(function (b) {
+          return h('li', null, h('b', { text: b.name }), h('span', { text: b.unk ? '모름' : '공격 ' + f(b.a) + ' · 수비 ' + f(b.d) + ' · 활동량 ' + f(b.c) }));
+        })));
+        if (x.avg) d.appendChild(h('p', { class: 'fine', text: '평균: 공격 ' + f(x.avg.a) + ' · 수비 ' + f(x.avg.d) + ' · 활동량 ' + f(x.avg.c) + (x.by.length >= 4 ? ' (가장 높은·낮은 점수 하나씩 빼고)' : '') }));
+      } else d.appendChild(h('p', { class: 'fine', text: '아직 평가위원 점수가 없어요.' }));
+      d.appendChild(h('p', { class: 'rate-det__t', text: '운영진 보정' + (x.adjBy ? ' · ' + x.adjBy.by + ' ' + String(x.adjBy.at || '').slice(5, 16) : '') }));
+      var cur = x.adj || {}, inputs = {};
+      d.appendChild(h('div', { class: 'rate-det__adj' }, (A.items || []).map(function (it) {
+        inputs[it.k] = h('input', { type: 'number', inputmode: 'numeric', min: '1', max: '10', step: '1', value: cur[it.k] ? String(cur[it.k]) : '', placeholder: x.avg && x.avg[it.k] ? String(x.avg[it.k]) : '–' });
+        return h('label', null, h('span', { text: it.label }), inputs[it.k]);
       })));
-    if (!rated.length && !A.showAll) box.appendChild(h('p', { class: 'fine', text: '아직 평가가 모인 회원이 없어요.' }));
+      d.appendChild(h('p', { class: 'fine', text: '넣은 항목은 평가위원 평균 대신 이 값을 써요(팀 나누기에 바로 반영). 비운 항목은 평균 그대로. 모두 비우고 저장하면 보정이 지워져요.' }));
+      function send(vals, msg) {
+        if (document.body.classList.contains('is-busy')) return;
+        setBusy(true);
+        call('rateAdjust', { id: x.id, a: vals.a, d: vals.d, c: vals.c }).then(function (r) { setBusy(false); r.sort = A.sort; r.showAll = A.showAll; r.q = A.q; r.open = x.id; S.rateAdm = r; render(); toast(msg); },
+          function (err) { setBusy(false); if (!handleAuth(err)) toast(err.message || '저장하지 못했어요.'); });
+      }
+      d.appendChild(h('div', { class: 'rate-det__acts' },
+        h('button', { class: 'btn', type: 'button', text: '보정 저장', onclick: function () {
+          var v = {}, bad = '';
+          (A.items || []).forEach(function (it) { var t = String(inputs[it.k].value || '').trim(); if (t && !(/^\d+$/.test(t) && +t >= 1 && +t <= 10)) bad = it.label; v[it.k] = t; });
+          if (bad) { toast(bad + ': 1~10 사이 숫자로 적어 주세요.'); return; }
+          send(v, v.a || v.d || v.c ? x.name + ' 보정을 저장했어요.' : x.name + ' 보정을 지웠어요.');
+        } }),
+        x.adj ? h('button', { class: 'btn btn--ghost', type: 'button', text: '보정 지우기', onclick: function () { send({ a: '', d: '', c: '' }, x.name + ' 보정을 지웠어요.'); } }) : null));
+      return d;
+    }
+    function paintTbl() {
+      tbl.textContent = '';
+      var q = String(A.q || '').replace(/\s+/g, '');
+      var pool = q ? A.rows.filter(function (x) { return x.name.replace(/\s+/g, '').indexOf(q) >= 0; }) : (A.showAll ? A.rows : rated);
+      var rows = pool.slice().sort(function (p, r2) {
+        if (A.sort === 'gap') return (r2.gap - p.gap) || p.name.localeCompare(r2.name, 'ko');
+        if (A.sort === 'few') return (p.n - r2.n) || p.name.localeCompare(r2.name, 'ko');
+        return p.name.localeCompare(r2.name, 'ko');
+      });
+      tbl.appendChild(h('div', { class: 'rate-tbl__r rate-tbl__h' }, h('span', { text: '이름' }), h('span', { text: '공격' }), h('span', { text: '수비' }), h('span', { text: '활동' }), h('span', { text: '종합' }), h('span', { text: '평가' })));
+      rows.forEach(function (x) {
+        var open = A.open === x.id;
+        var adj = x.adj || {};
+        var cell = function (k) { return h('span', { class: adj[k] ? 'is-adj' : '', text: f(x[k]) }); };
+        tbl.appendChild(h('button', { type: 'button', class: 'rate-tbl__r rate-tbl__btn' + (x.used ? ' is-used' : '') + (x.gap >= 3 ? ' is-gap' : '') + (open ? ' is-open' : ''), 'aria-expanded': String(open),
+          onclick: function () { A.open = open ? '' : x.id; paintTbl(); } },
+          h('span', { class: 'rate-tbl__name' }, x.name, x.skill ? h('small', { text: ' 기존 ' + x.skill }) : null),
+          cell('a'), cell('d'), cell('c'), h('b', { text: f(x.s) }),
+          h('span', { text: (x.n ? x.n + '명' : '–') + (x.adj ? ' 보정' : '') + (x.used ? ' ✓' : '') + (x.gap >= 3 ? ' ⚠' : '') })));
+        if (open) tbl.appendChild(detail(x));
+      });
+      if (!rows.length) tbl.appendChild(h('p', { class: 'fine', text: q ? '찾는 회원이 없어요.' : '아직 평가가 모인 회원이 없어요. 이름으로 찾으면 바로 보정할 수 있어요.' }));
+    }
+    search.addEventListener('input', function () { A.q = search.value; paintTbl(); });
+    paintTbl();
     if (A.rows.length > rated.length) box.appendChild(h('button', { class: 'linkbtn', type: 'button', text: A.showAll ? '평가된 회원만 보기' : '평가 없는 회원 ' + (A.rows.length - rated.length) + '명도 보기', onclick: function () { A.showAll = !A.showAll; render(); } }));
-    box.appendChild(h('p', { class: 'fine', style: 'margin-top:8px', text: '✓ = 평가위원 ' + A.min + '명 이상이 매겨 팀 나누기에 반영 중(그 전에는 기존 실력 점수). 대기 = 아직 1명만 매김(누가 몇 점 줬는지 드러나지 않게 ' + A.min + '명부터 점수를 보여 줘요). ⚠ = 같은 항목에서 평가위원끼리 3점 이상 차이 — 한번 맞춰 보세요. ' }));
+    box.appendChild(h('p', { class: 'fine', style: 'margin-top:8px', text: '줄을 누르면 평가위원별 점수와 보정 칸이 열려요. ✓ = 팀 나누기에 반영 중(평가위원 ' + A.min + '명 이상 또는 운영진 보정). 그 전에는 기존 실력 점수를 써요. 파란 숫자 = 운영진 보정값. ⚠ = 같은 항목에서 평가위원끼리 3점 이상 차이.' }));
     box.appendChild(h('button', { class: 'btn btn--ghost', type: 'button', style: 'margin-top:10px', text: '새로고침', onclick: function () { loadRateAdm('새로 불러왔어요'); } }));
     return box;
   }

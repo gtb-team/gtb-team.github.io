@@ -157,6 +157,67 @@
   .rank-month b { font-size: 18px; font-weight: 800; }
   .rank-month .iconbtn { font-size: 22px; line-height: 1; }
   .rank-month .iconbtn:disabled { opacity: .3; }
+  /* 선수 평가 */
+  .iconbtn--rate { position: relative; color: var(--sat); border-color: var(--sat); }
+  .iconbtn__badge { position: absolute; top: -5px; right: -6px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--sun); color: #fff; font: 800 11px/18px var(--body); text-align: center; }
+  .rate-intro ul { margin: 6px 0 10px; padding-left: 18px; }
+  .rate-intro li { margin: 3px 0; }
+  .rate-intro__where { display: flex; align-items: center; gap: 10px; margin: 8px 0 4px; padding: 10px 12px; border-radius: 12px; background: var(--note-bg); }
+  .rate-intro__where .iconbtn { flex: none; }
+  .rate-guide { margin: 0 0 14px; padding: 14px 14px 10px; border: 1px solid var(--line); border-radius: 14px; background: var(--note-bg); }
+  .rate-guide h2 { margin: 0 0 8px; font-size: 17px; }
+  .rate-guide__items { list-style: none; margin: 0 0 10px; padding: 0; }
+  .rate-guide__items li { display: flex; gap: 8px; padding: 3px 0; font-size: 14px; }
+  .rate-guide__items b { flex: none; min-width: 3.2em; }
+  .rate-guide__items span { color: var(--ink-2); }
+  .rate-guide__lead { margin: 0 0 6px; font-size: 14px; }
+  .rate-scale { list-style: none; display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin: 0 0 10px; padding: 0; }
+  .rate-scale li { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 2px; border-radius: 8px; background: var(--paper); border: 1px solid var(--line); text-align: center; }
+  .rate-scale li.is-mid { border-color: var(--sat); }
+  .rate-scale b { font: 800 16px/1 var(--num); }
+  .rate-scale span { font-size: 11px; color: var(--ink-2); line-height: 1.25; }
+  .rate-guide__tips { margin: 0; padding-left: 18px; font-size: 13px; color: var(--ink-2); }
+  .rate-guide__tips li { margin: 2px 0; }
+  .rate-prog { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; font-size: 13px; font-weight: 700; color: var(--ink-2); }
+  .rate-prog__bar { flex: 1; height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; }
+  .rate-prog__bar i { display: block; height: 100%; background: var(--sat); border-radius: 4px; }
+  .rate-filter { display: flex; gap: 6px; margin: 0 0 10px; }
+  .rate-filter button { flex: 1; min-height: 40px; border: 1px solid var(--line); border-radius: 10px; background: none; font-size: 14px; font-weight: 700; color: var(--ink-2); }
+  .rate-filter button[aria-selected="true"] { border-color: var(--ink); color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+  .rate-search { width: 100%; min-height: 40px; margin: 0 0 6px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 10px; font: inherit; background: var(--paper); color: var(--ink); }
+  .rate-tier { margin: 16px 0 4px; font-size: 14px; color: var(--sat); }
+  .rate-tier small { color: var(--ink-2); font-weight: 600; }
+  .rate-row { margin: 8px 0 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); }
+  .rate-row--done { border-color: var(--go); }
+  .rate-row--unk { background: var(--note-bg); }
+  .rate-row__head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 0 0 4px; }
+  .rate-row__head b { font-size: 16px; }
+  .rate-row__head small { color: var(--ink-2); font-size: 12px; text-align: right; }
+  .rate-it { display: flex; align-items: center; justify-content: space-between; padding: 3px 0; }
+  .rate-it__label { font-size: 14px; font-weight: 700; }
+  .rate-step { display: flex; align-items: center; gap: 8px; }
+  .rate-step button { width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--line); background: var(--paper); color: var(--ink); font-size: 20px; font-weight: 800; line-height: 1; }
+  .rate-step button:disabled { opacity: .3; }
+  .rate-num { min-width: 2em; text-align: center; font: 800 20px/1 var(--num); }
+  .rate-num.is-empty { color: var(--line); }
+  .top__acts--more { gap: 8px; }
+  .rate-row__foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 6px; }
+  .rate-row__st { font-size: 12px; color: var(--ink-2); }
+  .rate-row__st.is-ok { color: var(--go); font-weight: 700; }
+  .rate-row__st.is-err { color: var(--sun); font-weight: 700; }
+  .rate-unk { min-height: 34px; padding: 4px 14px; border: 1px solid var(--line); border-radius: 999px; background: none; font-size: 13px; font-weight: 700; color: var(--ink-2); }
+  .rate-unk[aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: var(--paper); }
+  .rate-empty { margin: 18px 0; padding: 16px; border-radius: 12px; background: var(--go-bg); color: var(--go); font-weight: 700; text-align: center; }
+  .rate-raters { list-style: none; margin: 0 0 12px; padding: 0; }
+  .rate-raters li { display: grid; grid-template-columns: 6em 1fr auto; align-items: center; gap: 10px; padding: 5px 0; font-size: 14px; }
+  .rate-tbl { font-size: 13px; }
+  .rate-tbl__r { display: grid; grid-template-columns: 1fr 34px 34px 34px 38px 56px; gap: 4px; align-items: center; padding: 6px 0; border-top: 1px solid var(--line); text-align: center; }
+  .rate-tbl__h { border-top: 0; font-weight: 800; color: var(--ink-2); }
+  .rate-tbl__name { text-align: left; font-weight: 700; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .rate-tbl__name small { color: var(--ink-2); font-weight: 500; }
+  .rate-tbl__r.is-used b { color: var(--go); }
+  .rate-tbl__r.is-gap { background: #FFF4E5; }
+  .warn { color: var(--sun); font-size: 13px; font-weight: 700; }
   .rank-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 0 0 14px; }
   .rank-tabs button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 60px; padding: 6px 0; border: 1px solid var(--line); border-radius: 10px; background: none; font-size: 13px; font-weight: 700; color: var(--ink-2); }
   .rank-tabs button[aria-selected="true"] { border-color: var(--ink); color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
@@ -449,7 +510,7 @@
   var KEY = REMOTE ? 'gtb.token' : 'moim.session.v1';
   var TRIED = 'gtb.autoTried';                 // 이번 접속에서 카카오 자동 로그인을 이미 시도했는지(반복 방지)
   var FASTKEY = 'gtb.fast';                    // 빠른 읽기(Cloudflare Worker) 주소. Apps Script 가 알려 주면 기억해 둔다
-  var READ_FAST = { state: 1, moreEvents: 1, draftState: 1, teamsState: 1, mvpState: 1, freethrowRank: 1, rankState: 1, contactOne: 1, contacts: 1 };
+  var READ_FAST = { state: 1, moreEvents: 1, draftState: 1, teamsState: 1, mvpState: 1, freethrowRank: 1, rankState: 1, contactOne: 1, contacts: 1, rateList: 1 };
   function fastUrl() { try { return REMOTE ? (window.localStorage.getItem(FASTKEY) || '') : ''; } catch (e) { return ''; } }
   function rememberFast(u) {
     if (!REMOTE || typeof u !== 'string') return;
@@ -1106,7 +1167,8 @@
       h('header', { class: 'top' },
         h('div', { class: 'top__text' }, h('h1', { text: d.clubName }),
           h('p', null, h('b', { text: d.me.nickname }), ' 님 이름으로 신청돼요')),
-        h('div', { class: 'top__acts' },
+        h('div', { class: 'top__acts' + (d.rate ? ' top__acts--more' : '') },
+          d.rate ? rateBtn(d.rate) : null,
           h('button', { class: 'iconbtn', type: 'button', 'aria-label': '이달의 순위', title: '이달의 순위', onclick: function () { openRank(); } }, trophyIcon()),
           h('button', { class: 'iconbtn', type: 'button', 'aria-label': '새로고침', title: '새로고침', onclick: function () { load().then(function () { toast('최신 상태예요.'); }); } }, refreshIcon()),
           h('button', { class: 'feelink', type: 'button', text: '월회비 신청', onclick: openFee }))));
@@ -1151,19 +1213,268 @@
   /** 안내 팝업: 앱을 열 때 하루 한 번, 월회비 신청 화면에 들어올 때 한 번(아직 안 남긴 사람만) */
   function maybeRpIntro(where) {
     var d = S.data, rp = d && d.rp;
-    if (!rp || rp.mine || document.querySelector('.veil')) return;
+    if (!rp || rp.mine || document.querySelector('.veil')) return null;
     if (where === 'main') {
-      if (S.view !== 'main' || d.stage !== 'ready') return;
+      if (S.view !== 'main' || d.stage !== 'ready') return null;
       var day = kstToday();
-      try { if (localStorage.getItem('gtb.rp.day') === day) return; localStorage.setItem('gtb.rp.day', day); } catch (e) { /* 저장 못 해도 괜찮다 */ }
+      try { if (localStorage.getItem('gtb.rp.day') === day) return null; localStorage.setItem('gtb.rp.day', day); } catch (e) { /* 저장 못 해도 괜찮다 */ }
     } else {
-      if (S.rpFeeShown) return;
+      if (S.rpFeeShown) return null;
       S.rpFeeShown = true;
     }
-    ask({ title: '💌 ' + rp.target + ' 회장님께 롤링페이퍼',
+    return ask({ title: '💌 ' + rp.target + ' 회장님께 롤링페이퍼',
       text: rp.target + ' 전회장이 뉴질랜드로 떠납니다.\n함께한 사진 한 장과 마음을 남겨 주세요. 모아서 포토카드 앨범으로 전해 드려요.\n\n· ' + rp.target + ' 전회장에게는 보이지 않아요.\n· ' + whenText(rp.until) + '까지 쓰고 고칠 수 있어요'
         + (rp.albums && rp.albums.length ? '\n· 사진이 없으면 모임 앨범(시합·새벽농구·야유회 등)에서 골라도 돼요' : '') + '\n· 지금 ' + rp.count + '명이 남겼어요',
-      ok: '남기러 가기', cancel: '나중에' }).then(function (yes) { if (yes) openRpForm(); });
+      ok: '남기러 가기', cancel: '나중에' }).then(function (yes) { if (yes) openRpForm(); return yes; });
+  }
+  /** 첫 화면의 안내 팝업들: 롤링페이퍼 → (닫으면) 선수 평가 */
+  function startIntros() {
+    var p = maybeRpIntro('main');
+    if (p && p.then) p.then(function (yes) { if (!yes) window.setTimeout(maybeRateIntro, 250); });
+    else maybeRateIntro();
+  }
+  /* ---------- 선수 평가(평가위원만): 맨 위 아이콘 → 평가 화면. 처음 두 번(서로 다른 날) 안내 팝업 ---------- */
+  function rateIcon() {
+    var ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('width', '20'); svg.setAttribute('height', '20'); svg.setAttribute('viewBox', '0 0 20 20'); svg.setAttribute('aria-hidden', 'true');
+    ['M7.5 3h5v2.5h-5z', 'M7.5 4.2H5.5a1.2 1.2 0 0 0-1.2 1.2v11a1.2 1.2 0 0 0 1.2 1.2h9a1.2 1.2 0 0 0 1.2-1.2v-11a1.2 1.2 0 0 0-1.2-1.2h-2', 'M7 11.3l2.1 2.1 4-4.3'].forEach(function (d) {
+      var p = document.createElementNS(ns, 'path');
+      p.setAttribute('d', d); p.setAttribute('fill', 'none'); p.setAttribute('stroke', 'currentColor');
+      p.setAttribute('stroke-width', '1.8'); p.setAttribute('stroke-linecap', 'round'); p.setAttribute('stroke-linejoin', 'round');
+      svg.appendChild(p);
+    });
+    return svg;
+  }
+  function rateBtn(rate) {
+    return h('button', { class: 'iconbtn iconbtn--rate', type: 'button', title: '선수 평가', 'aria-label': '선수 평가' + (rate.todo ? ', 남은 ' + rate.todo + '명' : ''), onclick: function () { openRate(); } },
+      rateIcon(), rate.todo ? h('span', { class: 'iconbtn__badge', 'aria-hidden': 'true', text: rate.todo > 99 ? '99+' : String(rate.todo) }) : null);
+  }
+  /** 평가위원 안내 팝업: 아직 평가할 회원이 남아 있으면, 서로 다른 날 두 번까지 */
+  function maybeRateIntro() {
+    var d = S.data, r = d && d.rate;
+    if (!r || !r.todo || S.view !== 'main' || !d || d.stage !== 'ready' || document.querySelector('.veil')) return;
+    var day = kstToday(), seen = {};
+    try { seen = JSON.parse(localStorage.getItem('gtb.rate.intro') || '{}') || {}; } catch (e) { seen = {}; }
+    if ((seen.n || 0) >= 2 || seen.day === day) return;
+    try { localStorage.setItem('gtb.rate.intro', JSON.stringify({ n: (seen.n || 0) + 1, day: day })); } catch (e) { /* 저장 못 해도 괜찮다 */ }
+    var body = h('div', { class: 'rate-intro' },
+      h('p', { text: '팀을 더 고르게 나누려고, 농구를 잘 아는 몇 분께 회원 평가를 부탁드려요.' }),
+      h('ul', null,
+        h('li', { text: '공격 · 수비 · 활동량을 1~10으로 (5 = 우리 모임 평균)' }),
+        h('li', { text: '잘 모르는 회원은 "모름"으로 넘기면 돼요' }),
+        h('li', { text: '고르면 바로 저장돼요. 출석 많은 회원부터, 몇 명씩 나눠서 해도 괜찮아요' }),
+        h('li', { text: '매긴 점수는 다른 평가위원과 회원에게 보이지 않아요' })),
+      h('div', { class: 'rate-intro__where' },
+        h('span', { class: 'iconbtn iconbtn--rate', 'aria-hidden': 'true' }, rateIcon()),
+        h('span', null, '맨 위 이 아이콘을 누르면 ', h('b', { text: '언제든 이어서' }), ' 할 수 있어요.')),
+      h('p', { class: 'fine', text: '평가할 회원 ' + r.total + '명 중 ' + r.done + '명 했어요' }));
+    ask({ title: '📋 선수 평가를 부탁드려요', body: body, ok: '지금 평가하기', cancel: '나중에 할게요' }).then(function (yes) { if (yes) openRate(); });
+  }
+  function openRate() {
+    if (document.body.classList.contains('is-busy')) return;
+    setBusy(true);
+    call('rateList').then(function (r) {
+      setBusy(false);
+      var anyTodo = r.rows.some(function (x) { return !x.mine; });
+      S.rate = { r: r, filter: anyTodo ? 'todo' : 'done', q: '' };          // 열 때마다 안 매긴 사람부터
+      S.view = 'rate'; S.scroll = { mode: 'top' }; render(); window.scrollTo(0, 0);
+    }, function (err) { setBusy(false); if (!handleAuth(err)) toast(err.message || '불러오지 못했어요.'); });
+  }
+  var RATE_TIERS = { 1: '1순위 · 출석 2번 이상', 2: '2순위 · 출석 1번', 3: '3순위 · 나머지 회원' };
+  function rateGuide(r) {
+    return h('div', { class: 'rate-guide' },
+      h('h2', { text: '점수 매기는 방법' }),
+      h('ul', { class: 'rate-guide__items' }, r.items.map(function (it) { return h('li', null, h('b', { text: it.label }), h('span', { text: it.help })); })),
+      h('p', { class: 'rate-guide__lead' }, '항목마다 ', h('b', { text: '1~10' }), ' 중에서 골라요. 기준은 ', h('b', { text: '우리 모임 안에서, 최근 모습' }), '이에요.'),
+      h('ol', { class: 'rate-scale' },
+        h('li', null, h('b', { text: '9~10' }), h('span', { text: '모임 최상위' })),
+        h('li', null, h('b', { text: '7~8' }), h('span', { text: '확실히 잘함' })),
+        h('li', { class: 'is-mid' }, h('b', { text: '5~6' }), h('span', { text: '모임 평균' })),
+        h('li', null, h('b', { text: '3~4' }), h('span', { text: '평균보다 아래' })),
+        h('li', null, h('b', { text: '1~2' }), h('span', { text: '이제 막 시작' }))),
+      h('ul', { class: 'rate-guide__tips' },
+        h('li', { text: '처음 +나 −를 누르면 5(평균)에서 시작해요.' }),
+        h('li', { text: '잘 모르는 회원은 [모름]을 누르고 넘어가면 돼요.' }),
+        h('li', { text: '고르면 바로 저장돼요. 몇 명씩 나눠서 해도 되고, 나중에 [매긴 사람]에서 고칠 수 있어요.' }),
+        h('li', { text: '출석이 많은 회원(1순위)부터 보여 줘요.' }),
+        h('li', { text: '내가 매긴 점수는 다른 평가위원과 회원에게 보이지 않아요. 평가위원 ' + r.min + '명 이상의 평균이 팀 나누기에 쓰여요.' })));
+  }
+  function renderRate() {
+    var R = S.rate, r = R.r;
+    var back = h('button', { class: 'linkbtn', type: 'button', text: '참석신청으로', onclick: function () { S.view = 'main'; S.scroll = { mode: 'anchor' }; load(); } });
+    var root = h('div', { class: 'sheet' },
+      h('div', { class: 'stick', id: 'stick' }, h('header', { class: 'top' },
+        h('div', { class: 'top__text' }, h('h1', { text: '선수 평가' }), h('p', { text: '평가위원만 보는 화면이에요' })), back)));
+    var panel = h('section', { class: 'panel' });
+    root.appendChild(panel);
+    panel.appendChild(rateGuide(r));
+    var prog = h('div', { class: 'rate-prog' });
+    panel.appendChild(prog);
+    var tabs = {};
+    panel.appendChild(h('div', { class: 'rate-filter', role: 'tablist' }, [{ k: 'todo', t: '안 매긴 사람' }, { k: 'done', t: '매긴 사람' }].map(function (f) {
+      tabs[f.k] = h('button', { type: 'button', role: 'tab', 'aria-selected': String(R.filter === f.k), text: f.t, onclick: function () { R.filter = f.k; R.q = ''; render(); } });
+      return tabs[f.k];
+    })));
+    function paintProg() {
+      prog.textContent = '';
+      var pct = r.total ? Math.round(r.done * 100 / r.total) : 0;
+      prog.appendChild(h('div', { class: 'rate-prog__bar', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': String(r.total), 'aria-valuenow': String(r.done) }, h('i', { style: 'width:' + pct + '%' })));
+      prog.appendChild(h('span', { text: r.done + ' / ' + r.total + '명' }));
+      tabs.todo.textContent = '안 매긴 사람 ' + Math.max(0, r.total - r.done);
+      tabs.done.textContent = '매긴 사람 ' + r.done;
+      if (S.data && S.data.rate) { S.data.rate.done = r.done; S.data.rate.total = r.total; S.data.rate.todo = Math.max(0, r.total - r.done); }
+    }
+    var search = h('input', { type: 'search', class: 'rate-search', placeholder: '이름으로 찾기', value: R.q || '', 'aria-label': '이름으로 찾기' });
+    panel.appendChild(search);
+    var list = h('div', { class: 'rate-list' });
+    panel.appendChild(list);
+    // 탭은 이 화면을 연(또는 탭을 바꾼) 순간의 상태로 나눈다: 매기는 도중에 줄이 사라지지 않게
+    var snapDone = {};
+    r.rows.forEach(function (x) { if (x.mine) snapDone[x.id] = true; });
+    function rows() {
+      var q = String(R.q || '').replace(/\s+/g, '');
+      return r.rows.filter(function (x) {
+        if (q) return x.name.replace(/\s+/g, '').indexOf(q) >= 0;
+        return R.filter === 'done' ? snapDone[x.id] : !snapDone[x.id];
+      });
+    }
+    function paintList() {
+      list.textContent = '';
+      var xs = rows();
+      if (!xs.length) {
+        list.appendChild(h('p', { class: 'rate-empty', text: R.q ? '찾는 회원이 없어요.' : R.filter === 'todo' ? '모든 회원을 매겼어요. 고마워요! 🙏 [매긴 사람]에서 언제든 고칠 수 있어요.' : '아직 매긴 회원이 없어요.' }));
+        return;
+      }
+      var lastTier = 0;
+      xs.forEach(function (x) {
+        if (R.filter === 'todo' && !R.q && x.tier !== lastTier) {
+          lastTier = x.tier;
+          var n = xs.filter(function (y) { return y.tier === x.tier; }).length;
+          list.appendChild(h('h3', { class: 'rate-tier' }, RATE_TIERS[x.tier], h('small', { text: ' ' + n + '명' })));
+        }
+        list.appendChild(rateRow(x));
+      });
+    }
+    search.addEventListener('input', function () { R.q = search.value; paintList(); });
+    function md(ymd) { return ymd ? Number(ymd.slice(5, 7)) + '/' + Number(ymd.slice(8, 10)) : ''; }
+    function rateRow(x) {
+      var v = x.mine ? { a: x.mine.a || 0, d: x.mine.d || 0, c: x.mine.c || 0, unk: !!x.mine.unk } : { a: 0, d: 0, c: 0, unk: false };
+      var row = h('div', { class: 'rate-row' });
+      var st = h('span', { class: 'rate-row__st', 'aria-live': 'polite' });
+      var timer = null, busy = false, again = false;
+      var nums = {}, steps = [];
+      function filled() { return ['a', 'd', 'c'].filter(function (k) { return v[k]; }).length; }
+      function paint() {
+        row.className = 'rate-row' + (x.mine ? ' rate-row--done' : '') + (v.unk ? ' rate-row--unk' : '');
+        r.items.forEach(function (it) { nums[it.k].textContent = v.unk ? '·' : (v[it.k] ? String(v[it.k]) : '?'); nums[it.k].className = 'rate-num' + (v[it.k] ? '' : ' is-empty'); });
+        steps.forEach(function (b) { b.disabled = v.unk; });
+        unk.setAttribute('aria-pressed', String(v.unk));
+      }
+      function status(t, cls) { st.textContent = t; st.className = 'rate-row__st' + (cls ? ' ' + cls : ''); }
+      function save() {
+        timer = null;
+        if (busy) { again = true; return; }
+        busy = true;
+        status('저장 중…');
+        call('rateSave', { id: x.id, a: v.a || '', d: v.d || '', c: v.c || '', unk: v.unk }).then(function (res) {
+          busy = false;
+          x.mine = res.mine; r.done = res.done; r.total = res.total; paintProg(); paint();
+          var n = filled();
+          status(v.unk ? '모름으로 저장' : n === 3 ? '✓ 저장됨' : n ? '✓ 저장됨 · ' + n + '/3 항목' : '지웠어요', v.unk || n ? 'is-ok' : '');
+          if (again) { again = false; save(); }
+        }, function (err) {
+          busy = false; again = false;
+          if (handleAuth(err)) return;
+          status('저장 못 함 · 다시 눌러 주세요', 'is-err');
+          toast(err.message || '저장하지 못했어요.');
+        });
+      }
+      function changed() { status('…'); paint(); if (timer) window.clearTimeout(timer); timer = window.setTimeout(save, 700); }
+      function stepper(it) {
+        var minus = h('button', { type: 'button', 'aria-label': it.label + ' 내리기', text: '−', onclick: function () { v[it.k] = v[it.k] ? Math.max(1, v[it.k] - 1) : 5; changed(); } });
+        var plus = h('button', { type: 'button', 'aria-label': it.label + ' 올리기', text: '+', onclick: function () { v[it.k] = v[it.k] ? Math.min(10, v[it.k] + 1) : 5; changed(); } });
+        nums[it.k] = h('b', { class: 'rate-num' });
+        steps.push(minus, plus);
+        return h('div', { class: 'rate-it' }, h('span', { class: 'rate-it__label', text: it.label }),
+          h('div', { class: 'rate-step' }, minus, nums[it.k], plus));
+      }
+      var unk = h('button', { type: 'button', class: 'rate-unk', text: '모름', onclick: function () {
+        v.unk = !v.unk;
+        if (v.unk) { v.a = 0; v.d = 0; v.c = 0; }
+        changed();
+      } });
+      row.appendChild(h('div', { class: 'rate-row__head' }, h('b', { text: x.name }),
+        h('small', { text: ['출석 ' + (x.came || 0) + '회', x.pos ? '포지션 ' + x.pos : '', x.last ? '최근 ' + md(x.last) : ''].filter(String).join(' · ') })));
+      r.items.forEach(function (it) { row.appendChild(stepper(it)); });
+      row.appendChild(h('div', { class: 'rate-row__foot' }, st, unk));
+      paint();
+      if (x.mine) status(v.unk ? '모름' : '✓ 매김' + (filled() < 3 ? ' · ' + filled() + '/3 항목' : ''), 'is-ok');
+      return row;
+    }
+    paintProg();
+    paintList();
+    mount(root);
+  }
+  /** 운영진: 평가위원 명단, 평가위원별 진행률, 합친 점수(누가 몇 점 줬는지는 안 보임) */
+  function loadRateAdm(msg) {
+    if (document.body.classList.contains('is-busy')) return;
+    setBusy(true);
+    call('rateStaff').then(function (r) { setBusy(false); r.sort = (S.rateAdm && S.rateAdm.sort) || 'name'; r.showAll = !!(S.rateAdm && S.rateAdm.showAll); S.rateAdm = r; render(); if (msg) toast(msg); },
+      function (err) { setBusy(false); if (!handleAuth(err)) toast(err.message || '불러오지 못했어요.'); });
+  }
+  function rateAdminView() {
+    var box = h('section', { class: 'panel' }, h('h2', { text: '선수 평가' }));
+    if (!S.rateAdm) {
+      box.appendChild(h('p', { text: '농구를 잘 아는 평가위원 몇 분이 회원을 공격·수비·활동량(1~10)으로 매기고, 그 평균으로 팀을 나눠요. 평가위원은 자기 점수만, 운영진은 합친 값만 봐요.' }));
+      box.appendChild(h('button', { class: 'btn btn--ghost', type: 'button', text: '평가 현황 불러오기', onclick: function () { loadRateAdm(); } }));
+      return box;
+    }
+    var A = S.rateAdm;
+    var input = h('input', { type: 'text', value: A.text || '', placeholder: '예: 김재천, 홍길동, 김철수', maxlength: '300' });
+    box.appendChild(h('label', { class: 'field' }, h('span', { text: '평가위원 (대화명, 쉼표로 구분)' }), input));
+    box.appendChild(h('button', { class: 'btn', type: 'button', text: '평가위원 저장', onclick: function () {
+      if (document.body.classList.contains('is-busy')) return;
+      setBusy(true);
+      call('ratersSave', { text: input.value }).then(function (r) { setBusy(false); r.sort = A.sort; r.showAll = A.showAll; S.rateAdm = r; render(); toast('평가위원을 저장했어요. 그분들 화면 맨 위에 평가 아이콘이 생겨요.'); },
+        function (err) { setBusy(false); if (!handleAuth(err)) toast(err.message || '저장하지 못했어요.'); });
+    } }));
+    if (A.unknown && A.unknown.length) box.appendChild(h('p', { class: 'warn', text: '⚠ 회원 목록에서 찾지 못한 이름: ' + A.unknown.join(', ') + ' (대화명이 정확한지 확인해 주세요)' }));
+    var sb = shareBar('rate=1', h('span', { class: 'fine', text: '평가위원에게 보낼 평가 화면 링크' }));
+    if (sb) box.appendChild(sb);
+    if (A.raters.length) {
+      box.appendChild(h('h3', { text: '평가위원 진행률' }));
+      box.appendChild(h('ul', { class: 'rate-raters' }, A.raters.map(function (x) {
+        var pct = x.total ? Math.round(x.done * 100 / x.total) : 0;
+        return h('li', null, h('b', { text: x.name }), h('div', { class: 'rate-prog__bar' }, h('i', { style: 'width:' + pct + '%' })),
+          h('span', { text: x.done + '/' + x.total }));
+      })));
+    } else box.appendChild(h('p', { class: 'fine', text: '아직 평가위원이 없어요. 위에 대화명을 적고 저장하세요.' }));
+    var rated = A.rows.filter(function (x) { return x.n; });
+    box.appendChild(h('h3', { text: '합친 점수 (' + rated.length + '명 평가됨)' }));
+    var SORTS = [{ k: 'name', t: '이름순' }, { k: 'gap', t: '의견 차 큰 순' }, { k: 'few', t: '평가 적은 순' }];
+    box.appendChild(h('div', { class: 'rate-filter', role: 'tablist' }, SORTS.map(function (o) {
+      return h('button', { type: 'button', role: 'tab', 'aria-selected': String(A.sort === o.k), text: o.t, onclick: function () { A.sort = o.k; render(); } });
+    })));
+    var pool = A.showAll ? A.rows : rated;
+    var rows = pool.slice().sort(function (p, q) {
+      if (A.sort === 'gap') return (q.gap - p.gap) || p.name.localeCompare(q.name, 'ko');
+      if (A.sort === 'few') return (p.n - q.n) || p.name.localeCompare(q.name, 'ko');
+      return p.name.localeCompare(q.name, 'ko');
+    });
+    var f = function (n) { return n ? String(n) : '–'; };
+    box.appendChild(h('div', { class: 'rate-tbl' },
+      h('div', { class: 'rate-tbl__r rate-tbl__h' }, h('span', { text: '이름' }), h('span', { text: '공격' }), h('span', { text: '수비' }), h('span', { text: '활동' }), h('span', { text: '종합' }), h('span', { text: '평가' })),
+      rows.map(function (x) {
+        return h('div', { class: 'rate-tbl__r' + (x.used ? ' is-used' : '') + (x.gap >= 3 ? ' is-gap' : '') },
+          h('span', { class: 'rate-tbl__name' }, x.name, x.skill ? h('small', { text: ' 기존 ' + x.skill }) : null),
+          h('span', { text: f(x.a) }), h('span', { text: f(x.d) }), h('span', { text: f(x.c) }), h('b', { text: f(x.s) }),
+          h('span', { text: (x.n ? x.n + '명' : '–') + (x.used ? ' ✓' : '') + (x.gap >= 3 ? ' ⚠' : '') + (x.n && !x.used ? ' 대기' : '') }));
+      })));
+    if (!rated.length && !A.showAll) box.appendChild(h('p', { class: 'fine', text: '아직 평가가 모인 회원이 없어요.' }));
+    if (A.rows.length > rated.length) box.appendChild(h('button', { class: 'linkbtn', type: 'button', text: A.showAll ? '평가된 회원만 보기' : '평가 없는 회원 ' + (A.rows.length - rated.length) + '명도 보기', onclick: function () { A.showAll = !A.showAll; render(); } }));
+    box.appendChild(h('p', { class: 'fine', style: 'margin-top:8px', text: '✓ = 평가위원 ' + A.min + '명 이상이 매겨 팀 나누기에 반영 중(그 전에는 기존 실력 점수). 대기 = 아직 1명만 매김(누가 몇 점 줬는지 드러나지 않게 ' + A.min + '명부터 점수를 보여 줘요). ⚠ = 같은 항목에서 평가위원끼리 3점 이상 차이 — 한번 맞춰 보세요. ' }));
+    box.appendChild(h('button', { class: 'btn btn--ghost', type: 'button', style: 'margin-top:10px', text: '새로고침', onclick: function () { loadRateAdm('새로 불러왔어요'); } }));
+    return box;
   }
   /** 사진 원본을 그대로 base64 로(인쇄용 고화질: 줄이지 않는다) */
   function readOriginal(file, done) {
@@ -2135,7 +2446,7 @@
         return [i ? h('span', { class: 'admin-links__sep', 'aria-hidden': 'true', text: '|' }) : null,
           h('a', { href: l[1], target: '_blank', rel: 'noopener noreferrer', text: l[0] })];
       }));
-    return [links, pending, rpAdminView(d), noticeAdminView(d), recentView(d), profileView(), guestAdminView(), depositView(), feeReviewView(), feeDaysView(), billView(d), fillView(), preview, create, help];
+    return [links, pending, rpAdminView(d), noticeAdminView(d), recentView(d), rateAdminView(), profileView(), guestAdminView(), depositView(), feeReviewView(), feeDaysView(), billView(d), fillView(), preview, create, help];
   }
 
   /* ---------- 운영진: 출석 체크(지난 모임) ---------- */
@@ -2187,7 +2498,7 @@
   function profileView() {
     var box = h('section', { class: 'panel' }, h('h2', { text: '선수 정보 (팀 나누기용)' }));
     if (!S.prof) {
-      box.appendChild(h('p', { text: '회원별 포지션(1~5)·실력(1~10)·키를 한눈에 보고 고쳐요. 운영진만 볼 수 있고 회원에게는 보이지 않아요. 팀 구성의 [자동 배정]이 이 값을 씁니다.' }));
+      box.appendChild(h('p', { text: '회원별 포지션(1~5)·실력(1~10)·키를 한눈에 보고 고쳐요. 운영진만 볼 수 있고 회원에게는 보이지 않아요. 팀 구성의 [자동 배정]이 이 값을 씁니다(평가위원 2명 이상이 매긴 회원은 실력 대신 그 평균).' }));
       box.appendChild(h('button', { class: 'btn btn--ghost', type: 'button', text: '선수 정보 불러오기', onclick: function () {
         if (document.body.classList.contains('is-busy')) return;
         setBusy(true);
@@ -2876,7 +3187,7 @@
         h('button', { class: 'btn btn--ghost', type: 'button', text: '다음 구성', disabled: !(T.hist && T.histIdx < T.hist.length - 1), onclick: function () { T.histIdx++; applyAuto(T.hist[T.histIdx]); } }));
       panel.appendChild(nav);
       var noInfo = r.staff ? r.players.filter(function (p) { return p.ref && T.sel[p.ref] && !info[p.ref]; }).length : (T.noInfo || 0);
-      panel.appendChild(h('p', { class: 'fine', style: 'margin:0 0 8px', text: '[자동 구성]은 팀 평균 실력과 포지션이 고르게, 그다음 평균 키가 비슷하게 나눠요. [다시 섞기]로 다른 구성, 이전·다음으로 골라서 [저장].' + (noInfo ? ' 선수 정보가 없는 ' + noInfo + '명(게스트 등)은 평균으로 보고 계산해요.' : '') + (T.hist && T.hist.length ? ' (' + (T.histIdx + 1) + '/' + T.hist.length + ')' : '') }));
+      panel.appendChild(h('p', { class: 'fine', style: 'margin:0 0 8px', text: '[자동 구성]은 팀 평균 실력(평가위원 평가가 모인 회원은 그 평균)과 공격·수비, 포지션이 고르게, 그다음 평균 키가 비슷하게 나눠요. [다시 섞기]로 다른 구성, 이전·다음으로 골라서 [저장].' + (noInfo ? ' 선수 정보가 없는 ' + noInfo + '명(게스트 등)은 평균으로 보고 계산해요.' : '') + (T.hist && T.hist.length ? ' (' + (T.histIdx + 1) + '/' + T.hist.length + ')' : '') }));
     }
     panel.appendChild(h('div', { class: 'teams' + (T.mode === 2 ? ' teams--2' : '') }, colors.map(function (c) {
       return h('div', { class: 'team' + (T.active === c ? ' team--active' : ''), role: 'button', tabindex: '0', 'aria-label': c + ' 팀 고르기', 'aria-pressed': T.active === c ? 'true' : 'false',
@@ -3009,6 +3320,7 @@
       var tab = RANK_TABS.some(function (t) { return t.k === p.tab; }) ? p.tab : '';
       openRank(M.test(p.rank) ? p.rank : '', tab);
     } else if (p.fee !== undefined) openFee();
+    else if (p.rate !== undefined) { if (d.rate) openRate(); else toast('선수 평가는 평가위원만 볼 수 있어요.'); }
     else if (M.test(p.bill || '')) { if (d.me.isStaff) openBillNotice(p.bill); else toast('운영진만 볼 수 있는 화면이에요.'); }
     else if (D.test(p.day || '')) goToDay(p.day, false);
   }
@@ -3319,6 +3631,7 @@
     if (S.view === 'fee' && S.fee && d.stage === 'ready') return renderFee();
     if (S.view === 'billNotice' && S.bn && d.stage === 'ready') return renderBillNotice();
     if (S.view === 'rank' && S.rank && d.stage === 'ready') return renderRank();
+    if (S.view === 'rate' && S.rate && d.stage === 'ready') return renderRate();
     if (S.view === 'draft' && S.draft && d.stage === 'ready') return renderDraft();
     if (S.view === 'teams' && S.team && d.stage === 'ready') return renderTeams();
     if (d.stage === 'register' || S.editName) return renderRegister(d);
@@ -3336,8 +3649,8 @@
     if (!S.token) { renderLogin(BOOT.error); return; }
     if (!BOOT.token) tellWrapper('token', { token: S.token });   // 이쪽 저장소에만 남아 있던 경우: 껍데기에도 맡긴다
     tellWrapper('ready');
-    if (BOOT.state && BOOT.token) { keepRange(BOOT.state); render(); openDeepLink(); maybeRpIntro('main'); }   // 서버가 첫 화면 내용을 함께 보내 준 경우
-    else load().then(function () { openDeepLink(); maybeRpIntro('main'); });
+    if (BOOT.state && BOOT.token) { keepRange(BOOT.state); render(); openDeepLink(); startIntros(); }   // 서버가 첫 화면 내용을 함께 보내 준 경우
+    else load().then(function () { openDeepLink(); startIntros(); });
   }
 
   if (!REMOTE) { start(); return; }
@@ -3351,7 +3664,7 @@
   var q = {};
   window.location.search.replace(/[?&]([^=&#]+)=([^&#]*)/g, function (_, k, v) { q[k] = decodeURIComponent(v.replace(/\+/g, ' ')); });
   CAME_BACK = !!(q.code || q.error);
-  var deepQs = ['draft', 'teams', 'notice', 'rank', 'tab', 'fee', 'bill', 'day'].filter(function (k) { return q[k] !== undefined; })
+  var deepQs = ['draft', 'teams', 'notice', 'rank', 'tab', 'fee', 'bill', 'day', 'rate'].filter(function (k) { return q[k] !== undefined; })
     .map(function (k) { return k + '=' + encodeURIComponent(q[k]); }).join('&');
   if (deepQs) session('gtb.deep', deepQs);                                         // 페이지 직접 링크: 로그인을 거쳐 돌아와도 열리도록 기억해 둔다
   if ((CAME_BACK || deepQs) && window.history && window.history.replaceState) window.history.replaceState(null, '', window.location.pathname);   // 주소창의 인가 코드·값은 바로 지운다

@@ -203,6 +203,10 @@
   .top__acts--more { gap: 8px; }
   .rate-row__foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 6px; }
   .rate-row__st { font-size: 12px; color: var(--ink-2); }
+  .rate-sync { margin: 2px 0 0; font-size: 12.5px; color: var(--ink-2); }
+  .rate-sync.is-ok { color: var(--go); }
+  .rate-sync.is-busy { color: var(--sat); }
+  .rate-sync.is-err { color: var(--sun); font-weight: 700; }
   .rate-row__st.is-ok { color: var(--go); font-weight: 700; }
   .rate-row__st.is-err { color: var(--sun); font-weight: 700; }
   .rate-unk { min-height: 34px; padding: 4px 14px; border: 1px solid var(--line); border-radius: 999px; background: none; font-size: 13px; font-weight: 700; color: var(--ink-2); }
@@ -1295,16 +1299,27 @@
       h('ul', { class: 'rate-guide__tips' },
         h('li', { text: '처음 +나 −를 누르면 5(평균)에서 시작해요.' }),
         h('li', { text: '잘 모르는 회원은 [모름]을 누르고 넘어가면 돼요.' }),
-        h('li', { text: '고르면 바로 저장돼요. 몇 명씩 나눠서 해도 되고, 나중에 [매긴 사람]에서 고칠 수 있어요.' }),
+        h('li', { text: '저장 버튼은 없어요. 고르면 자동으로 저장되고(맨 위에 저장 상태), 저장되는 동안에도 다음 회원을 계속 매기면 돼요. 몇 명씩 나눠서 해도 되고, [매긴 사람]에서 고칠 수 있어요.' }),
         h('li', { text: '출석이 많은 회원(1순위)부터 보여 줘요.' }),
         h('li', { text: '내가 매긴 점수는 다른 평가위원과 회원에게 보이지 않아요. 평가위원 ' + r.min + '명 이상의 평균이 팀 나누기에 쓰여요.' })));
   }
   function renderRate() {
-    var R = S.rate, r = R.r;
-    var back = h('button', { class: 'linkbtn', type: 'button', text: '참석신청으로', onclick: function () { S.view = 'main'; S.scroll = { mode: 'anchor' }; load(); } });
+    var R = S.rate, r = R.r, Q = rateQueue();
+    var back = h('button', { class: 'linkbtn', type: 'button', text: '참석신청으로', onclick: function () {
+      rateFlushAll(function (ok) {
+        if (!ok && !window.confirm('저장하지 못한 점수가 있어요. 그래도 나갈까요?')) return;
+        S.view = 'main'; S.scroll = { mode: 'anchor' }; load();
+      });
+    } });
+    var sync = h('p', { class: 'rate-sync', 'aria-live': 'polite' });
+    Q.paintSync = function () {
+      var n = Object.keys(Q.pend).length + (Q.inflight ? Q.inflight : 0);
+      sync.className = 'rate-sync' + (Q.failed ? ' is-err' : n ? ' is-busy' : ' is-ok');
+      sync.textContent = Q.failed ? '⚠ 저장하지 못한 점수가 있어요. 연결을 확인하면 다시 저장해요.' : n ? '저장 중… (' + n + '명)' : (r.done ? '✓ 모두 저장됨 · 고르면 자동으로 저장돼요' : '고르면 자동으로 저장돼요');
+    };
     var root = h('div', { class: 'sheet' },
       h('div', { class: 'stick', id: 'stick' }, h('header', { class: 'top' },
-        h('div', { class: 'top__text' }, h('h1', { text: '선수 평가' }), h('p', { text: '평가위원만 보는 화면이에요' })), back)));
+        h('div', { class: 'top__text' }, h('h1', { text: '선수 평가' }), sync), back)));
     var panel = h('section', { class: 'panel' });
     root.appendChild(panel);
     panel.appendChild(rateGuide(r));
@@ -1324,6 +1339,7 @@
       tabs.done.textContent = '매긴 사람 ' + r.done;
       if (S.data && S.data.rate) { S.data.rate.done = r.done; S.data.rate.total = r.total; S.data.rate.todo = Math.max(0, r.total - r.done); }
     }
+    Q.paintProg = paintProg;
     var search = h('input', { type: 'search', class: 'rate-search', placeholder: '이름으로 찾기', value: R.q || '', 'aria-label': '이름으로 찾기' });
     panel.appendChild(search);
     var list = h('div', { class: 'rate-list' });
@@ -1358,10 +1374,10 @@
     search.addEventListener('input', function () { R.q = search.value; paintList(); });
     function md(ymd) { return ymd ? Number(ymd.slice(5, 7)) + '/' + Number(ymd.slice(8, 10)) : ''; }
     function rateRow(x) {
-      var v = x.mine ? { a: x.mine.a || 0, d: x.mine.d || 0, c: x.mine.c || 0, unk: !!x.mine.unk } : { a: 0, d: 0, c: 0, unk: false };
+      var base = x.draft || x.mine;                                  // 아직 저장 중인 값이 있으면 그 값으로 그린다(탭을 바꿔도 안 사라지게)
+      var v = base ? { a: base.a || 0, d: base.d || 0, c: base.c || 0, unk: !!base.unk } : { a: 0, d: 0, c: 0, unk: false };
       var row = h('div', { class: 'rate-row' });
       var st = h('span', { class: 'rate-row__st', 'aria-live': 'polite' });
-      var timer = null, busy = false, again = false;
       var nums = {}, steps = [];
       function filled() { return ['a', 'd', 'c'].filter(function (k) { return v[k]; }).length; }
       function paint() {
@@ -1371,25 +1387,17 @@
         unk.setAttribute('aria-pressed', String(v.unk));
       }
       function status(t, cls) { st.textContent = t; st.className = 'rate-row__st' + (cls ? ' ' + cls : ''); }
-      function save() {
-        timer = null;
-        if (busy) { again = true; return; }
-        busy = true;
-        status('저장 중…');
-        call('rateSave', { id: x.id, a: v.a || '', d: v.d || '', c: v.c || '', unk: v.unk }).then(function (res) {
-          busy = false;
-          x.mine = res.mine; r.done = res.done; r.total = res.total; paintProg(); paint();
-          var n = filled();
-          status(v.unk ? '모름으로 저장' : n === 3 ? '✓ 저장됨' : n ? '✓ 저장됨 · ' + n + '/3 항목' : '지웠어요', v.unk || n ? 'is-ok' : '');
-          if (again) { again = false; save(); }
-        }, function (err) {
-          busy = false; again = false;
-          if (handleAuth(err)) return;
-          status('저장 못 함 · 다시 눌러 주세요', 'is-err');
-          toast(err.message || '저장하지 못했어요.');
-        });
+      Q.rows[x.id] = {                                                 // 저장 결과를 이 줄에 알려 줄 곳
+        sending: function () { status('저장 중…'); },
+        saved: function () { paint(); var n = filled(); status(v.unk ? '모름으로 저장' : n === 3 ? '✓ 저장됨' : n ? '✓ 저장됨 · ' + n + '/3 항목' : '지웠어요', v.unk || n ? 'is-ok' : ''); },
+        failed: function () { status('저장 못 함 · 다시 시도할게요', 'is-err'); }
+      };
+      function changed() {
+        paint();
+        x.draft = { a: v.a, d: v.d, c: v.c, unk: v.unk };
+        status('…');
+        rateEnqueue(x);
       }
-      function changed() { status('…'); paint(); if (timer) window.clearTimeout(timer); timer = window.setTimeout(save, 700); }
       function stepper(it) {
         var minus = h('button', { type: 'button', 'aria-label': it.label + ' 내리기', text: '−', onclick: function () { v[it.k] = v[it.k] ? Math.max(1, v[it.k] - 1) : 5; changed(); } });
         var plus = h('button', { type: 'button', 'aria-label': it.label + ' 올리기', text: '+', onclick: function () { v[it.k] = v[it.k] ? Math.min(10, v[it.k] + 1) : 5; changed(); } });
@@ -1408,13 +1416,77 @@
       r.items.forEach(function (it) { row.appendChild(stepper(it)); });
       row.appendChild(h('div', { class: 'rate-row__foot' }, st, unk));
       paint();
-      if (x.mine) status(v.unk ? '모름' : '✓ 매김' + (filled() < 3 ? ' · ' + filled() + '/3 항목' : ''), 'is-ok');
+      if (Q.pend[x.id]) status('…');
+      else if (x.mine) status(v.unk ? '모름' : '✓ 매김' + (filled() < 3 ? ' · ' + filled() + '/3 항목' : ''), 'is-ok');
       return row;
     }
     paintProg();
     paintList();
+    Q.paintSync();
     mount(root);
   }
+  /* 평가 저장 대기열: 고른 점수를 1.2초 동안 모았다가 한 번에 보낸다. 저장 중에도 계속 매길 수 있고, 화면을 나갈 때 남은 것을 마저 보낸다 */
+  function rateQueue() {
+    if (!S.rateQ) S.rateQ = { pend: {}, rows: {}, inflight: 0, timer: null, failed: false, waiters: [], paintSync: function () {}, paintProg: function () {} };
+    S.rateQ.rows = {};
+    return S.rateQ;
+  }
+  function rateEnqueue(x) {
+    var Q = S.rateQ;
+    if (!Q) return;
+    Q.pend[x.id] = x;
+    Q.paintSync();
+    if (Q.timer) window.clearTimeout(Q.timer);
+    Q.timer = window.setTimeout(rateFlush, 1200);
+  }
+  function rateFlush() {
+    var Q = S.rateQ;
+    if (!Q) return;
+    if (Q.timer) { window.clearTimeout(Q.timer); Q.timer = null; }
+    if (Q.inflight) return;                                            // 보내는 중이면 끝난 뒤에 이어서
+    var ids = Object.keys(Q.pend);
+    if (!ids.length) { var w = Q.waiters; Q.waiters = []; w.forEach(function (f) { f(!Q.failed); }); Q.paintSync(); return; }
+    var batch = ids.slice(0, 40).map(function (id) { return Q.pend[id]; });
+    batch.forEach(function (x) { delete Q.pend[x.id]; if (Q.rows[x.id]) Q.rows[x.id].sending(); });
+    Q.inflight = batch.length;
+    Q.paintSync();
+    call('rateSave', { rows: batch.map(function (x) { var d = x.draft || {}; return { id: x.id, a: d.a || '', d: d.d || '', c: d.c || '', unk: !!d.unk }; }) }).then(function (res) {
+      Q.inflight = 0; Q.failed = false;
+      var R = S.rate && S.rate.r;
+      (res.saved || []).forEach(function (sv) {
+        var x = batch.filter(function (y) { return y.id === sv.id; })[0];
+        if (!x) return;
+        x.mine = sv.mine;
+        if (!Q.pend[x.id]) delete x.draft;                             // 보내는 사이에 또 고쳤으면 그 값은 다음에 보낸다
+        if (Q.rows[x.id] && !Q.pend[x.id]) Q.rows[x.id].saved();
+      });
+      if (R) { R.done = res.done; R.total = res.total; }
+      Q.paintProg(); Q.paintSync();
+      rateFlush();
+    }, function (err) {
+      Q.inflight = 0;
+      batch.forEach(function (x) { if (!Q.pend[x.id]) Q.pend[x.id] = x; if (Q.rows[x.id]) Q.rows[x.id].failed(); });
+      if (handleAuth(err)) return;
+      Q.failed = true; Q.paintSync();
+      if (err && err.code && err.code !== 'NETWORK' && err.code !== 'BUSY' && err.code !== 'BADRESPONSE') {   // 다시 보내도 안 되는 오류(예: 권한)는 알리고 멈춘다
+        toast(err.message || '저장하지 못했어요.');
+        batch.forEach(function (x) { delete Q.pend[x.id]; });
+        var w = Q.waiters; Q.waiters = []; w.forEach(function (f) { f(false); });
+        return;
+      }
+      Q.timer = window.setTimeout(rateFlush, 4000);                    // 연결 문제면 잠시 뒤 다시
+      var w2 = Q.waiters; Q.waiters = []; w2.forEach(function (f) { f(false); });
+    });
+  }
+  /** 남은 점수를 지금 보내고, 다 끝나면 done(성공 여부) */
+  function rateFlushAll(done) {
+    var Q = S.rateQ;
+    if (!Q || (!Q.inflight && !Object.keys(Q.pend).length)) { done(true); return; }
+    toast('저장 중이에요…');
+    Q.waiters.push(done);
+    rateFlush();
+  }
+  document.addEventListener('visibilitychange', function () { if (document.hidden && S.rateQ && Object.keys(S.rateQ.pend).length) rateFlush(); });
   /** 운영진: 평가위원 명단, 평가위원별 진행률, 합친 점수(누가 몇 점 줬는지는 안 보임) */
   function loadRateAdm(msg) {
     if (document.body.classList.contains('is-busy')) return;

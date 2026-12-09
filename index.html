@@ -1117,7 +1117,7 @@
       panel.appendChild(h('p', { class: 'fine', style: 'margin:0 0 4px', text: mm + '월 모임에서 MVP 투표로 받은 표를 모두 더했어요.' }));
       panel.appendChild(rankList(r.votes, function (x) { return h('i', { text: x.v + '표' }); }, me));
       panel.appendChild(h('h2', { text: 'MVP 점수' }));
-      panel.appendChild(h('p', { class: 'fine', style: 'margin:0 0 4px', text: 'MVP로 뽑힌 점수: 단독 1점, 공동 2명 0.5점, 3명 0.3점, 4명 0.2점. 출결이 확정된 모임만 세요(' + r.mvpEvents + '회).' }));
+      panel.appendChild(h('p', { class: 'fine', style: 'margin:0 0 4px', text: 'MVP로 뽑힌 점수: 단독 1점, 공동 2명 0.5점, 3명 0.3점, 4명 0.2점. 투표가 끝난(당일 낮 12시 마감) 모임만 세요(' + r.mvpEvents + '회).' }));
       panel.appendChild(rankList(r.mvp, function (x) { return h('i', null, num(x.v) + '점', h('small', { text: ' ' + x.n + '회' })); }, me));
     } else if (tab === 'came') {
       panel.appendChild(h('h2', { text: '참석 횟수' }));
@@ -2396,7 +2396,7 @@
       });
     } else if (where !== 'waiting' || a.mark === '참석') {
       var mvWhy = !ev.started ? (ev.isPast ? '지난 모임이에요' : '모임 당일 ' + (d.noShowFrom || '05:30') + '부터 나온 사람끼리 투표해요')
-        : !ev.mvpOpen ? '투표가 끝났어요(출결 확정)' + (ev.mvp && ev.mvp.name ? ' · MVP: ' + ev.mvp.name : '')
+        : !ev.mvpOpen ? '투표가 끝났어요(당일 ' + (d.mvpClose || '12:00') + ' 마감)' + (ev.mvp && ev.mvp.name ? ' · MVP: ' + ev.mvp.name : '')
         : a.me ? '자기 자신에게는 투표할 수 없어요'
         : !ev.mvpVoter ? '그날 나온 회원만 투표할 수 있어요'
         : '나온 사람에게만 투표할 수 있어요';
@@ -2499,7 +2499,7 @@
         text: dayLabel(ev.date) + '  ' + ev.title + '\n노쇼 ' + noshow.length + '명' + (noshow.length ? ': ' + noshow.join(', ') : '') + '\n대기참 ' + came.length + '명' + (came.length ? ': ' + came.join(', ') : '')
           + '\n🏆 MVP: ' + mvpLine + (tally.length > 1 ? ' · 다음 ' + tally.slice(1, 4).map(function (t) { return t.name + ' ' + t.votes + '표'; }).join(', ') : '')
           + '\n🥤 자유투 꼴찌: ' + (ev.freethrow && ev.freethrow.length ? ev.freethrow.map(function (f) { return f.name; }).join(', ') : '없음')
-          + '\n\n확정하면 MVP와 꼴찌가 함께 기록되고, 회원들은 더 고칠 수 없어요.' })
+          + '\n\n확정하면 출결과 꼴찌가 굳어지고 MVP가 기록돼요. MVP 투표는 확정과 상관없이 당일 ' + (S.data.mvpClose || '12:00') + '까지 열려 있고, 그 사이 표가 바뀌면 기록도 따라 바뀌어요.' })
         .then(function (yes) { if (yes) staffCall('attendConfirm', { eventId: ev.id }, '출결을 확정했어요'); });
     }, function (err) { setBusy(false); if (!handleAuth(err)) toast(err.message || '불러오지 못했어요.'); });
   }
@@ -3431,7 +3431,7 @@
     if (!r.canVote) { toast('이 모임에 나온 회원만 투표할 수 있어요(노쇼로 표시됐거나 대기였다면 운영진에게 알려 주세요).'); return; }
     var name = 'mvp-' + r.eventId, radios = [];
     var body = h('div', null,
-      h('p', { class: 'fine', style: 'margin:0 0 6px', text: '오늘 가장 잘한 한 명을 고르세요. 운영진이 출결을 확정하기 전까지 바꿀 수 있어요.' }),
+      h('p', { class: 'fine', style: 'margin:0 0 6px', text: '오늘 가장 잘한 한 명을 고르세요. 오늘 ' + (r.close || '12:00') + '까지 바꿀 수 있고, 그때 투표가 끝나요.' }),
       r.candidates.map(function (c) {
         var rb = h('input', { type: 'radio', name: name, checked: r.mine === c.ref });
         radios.push({ ref: c.ref, box: rb });

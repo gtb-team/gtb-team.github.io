@@ -171,7 +171,7 @@
   .rate-guide__items b { flex: none; min-width: 3.2em; }
   .rate-guide__items span { color: var(--ink-2); }
   .rate-guide__lead { margin: 0 0 6px; font-size: 14px; }
-  .rate-scale { list-style: none; display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin: 0 0 10px; padding: 0; }
+  .rate-scale { list-style: none; display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; margin: 0 0 10px; padding: 0; }
   .rate-scale li { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 2px; border-radius: 8px; background: var(--paper); border: 1px solid var(--line); text-align: center; }
   .rate-scale li.is-mid { border-color: var(--sat); }
   .rate-scale b { font: 800 16px/1 var(--num); }
@@ -200,6 +200,12 @@
   .rate-step button:disabled { opacity: .3; }
   .rate-num { min-width: 2em; text-align: center; font: 800 20px/1 var(--num); }
   .rate-num.is-empty { color: var(--line); }
+  .rate-it--pick { gap: 8px; }
+  .rate-it--pick .rate-it__label { flex: 0 0 3.2em; }
+  .rate-pick { flex: 1; display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; max-width: 300px; }
+  .rate-pick button { height: 38px; min-width: 0; border: 1px solid var(--line); border-radius: 9px; background: var(--paper); color: var(--ink); font: 800 17px/1 var(--num); padding: 0; }
+  .rate-pick button[aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: var(--paper); }
+  .rate-pick button:disabled { opacity: .3; }
   .top__acts--more { gap: 8px; }
   .rate-row__foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 6px; }
   .rate-row__st { font-size: 12px; color: var(--ink-2); }
@@ -445,6 +451,9 @@
   .seg { display: flex; gap: 6px; margin-bottom: 14px; }
   .seg button { flex: 1; min-height: 42px; border: 1px solid var(--line); border-radius: 8px; background: none; font-size: 15px; font-weight: 700; color: var(--ink-2); }
   .seg button[aria-pressed="true"] { border-color: var(--ink); color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+  .seg--months { overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .seg--months::-webkit-scrollbar { display: none; }
+  .seg--months button { flex: 1 0 auto; min-width: 62px; padding: 0 10px; white-space: nowrap; }
 
   .more { display: block; width: calc(100% - 32px); margin: 10px 16px; min-height: 44px; padding: 10px; border: 1px dashed var(--line); border-radius: 8px; background: none; font-size: 14px; font-weight: 700; color: var(--ink-2); }
   .edge { padding: 14px 16px; text-align: center; font-size: 13px; color: var(--ink-2); }
@@ -1282,12 +1291,12 @@
     if ((seen.n || 0) >= 2 || seen.day === day) return;
     try { localStorage.setItem('gtb.rate.intro', JSON.stringify({ n: (seen.n || 0) + 1, day: day })); } catch (e) { /* 저장 못 해도 괜찮다 */ }
     var body = h('div', { class: 'rate-intro' },
-      h('p', { text: '팀을 더 고르게 나누려고, 농구를 잘 아는 몇 분께 회원 평가를 부탁드려요.' }),
+      h('p', { text: '팀을 더 고르게 나누려고, 운영진과 평가위원께 회원 평가를 부탁드려요.' }),
       h('ul', null,
-        h('li', { text: '공격 · 수비 · 활동량을 1~10으로 (5 = 우리 모임 평균)' }),
+        h('li', { text: '공격 · 수비 · 활동량을 0~5로 (3 = 우리 모임 평균)' }),
         h('li', { text: '잘 모르는 회원은 "모름"으로 넘기면 돼요' }),
         h('li', { text: '고르면 바로 저장돼요. 출석 많은 회원부터, 몇 명씩 나눠서 해도 괜찮아요' }),
-        h('li', { text: '매긴 점수는 운영진만 볼 수 있어요(다른 평가위원·회원에게는 안 보여요)' })),
+        h('li', { text: '매긴 점수는 운영진만 볼 수 있어요(회원에게는 안 보여요)' })),
       h('div', { class: 'rate-intro__where' },
         h('span', { class: 'iconbtn iconbtn--rate', 'aria-hidden': 'true' }, rateIcon()),
         h('span', null, '맨 위 이 아이콘을 누르면 ', h('b', { text: '언제든 이어서' }), ' 할 수 있어요.')),
@@ -1309,19 +1318,20 @@
     return h('div', { class: 'rate-guide' },
       h('h2', { text: '점수 매기는 방법' }),
       h('ul', { class: 'rate-guide__items' }, r.items.map(function (it) { return h('li', null, h('b', { text: it.label }), h('span', { text: it.help })); })),
-      h('p', { class: 'rate-guide__lead' }, '항목마다 ', h('b', { text: '1~10' }), ' 중에서 골라요. 기준은 ', h('b', { text: '우리 모임 안에서, 최근 모습' }), '이에요.'),
+      h('p', { class: 'rate-guide__lead' }, '항목마다 ', h('b', { text: '0~5' }), ' 중 하나를 눌러요. 기준은 ', h('b', { text: '우리 모임 안에서, 최근 모습' }), '이에요.'),
       h('ol', { class: 'rate-scale' },
-        h('li', null, h('b', { text: '9~10' }), h('span', { text: '모임 최상위' })),
-        h('li', null, h('b', { text: '7~8' }), h('span', { text: '확실히 잘함' })),
-        h('li', { class: 'is-mid' }, h('b', { text: '5~6' }), h('span', { text: '모임 평균' })),
-        h('li', null, h('b', { text: '3~4' }), h('span', { text: '평균보다 아래' })),
-        h('li', null, h('b', { text: '1~2' }), h('span', { text: '이제 막 시작' }))),
+        h('li', null, h('b', { text: '5' }), h('span', { text: '모임 최상위' })),
+        h('li', null, h('b', { text: '4' }), h('span', { text: '확실히 잘함' })),
+        h('li', { class: 'is-mid' }, h('b', { text: '3' }), h('span', { text: '모임 평균' })),
+        h('li', null, h('b', { text: '2' }), h('span', { text: '평균보다 조금 아래' })),
+        h('li', null, h('b', { text: '1' }), h('span', { text: '많이 부족' })),
+        h('li', null, h('b', { text: '0' }), h('span', { text: '이제 막 시작' }))),
       h('ul', { class: 'rate-guide__tips' },
-        h('li', { text: '처음 +나 −를 누르면 5(평균)에서 시작해요.' }),
+        h('li', { text: '숫자를 누르면 그 점수로 정해져요. 같은 숫자를 한 번 더 누르면 지워져요.' }),
         h('li', { text: '잘 모르는 회원은 [모름]을 누르고 넘어가면 돼요.' }),
         h('li', { text: '저장 버튼은 없어요. 고르면 자동으로 저장되고(맨 위에 저장 상태), 저장되는 동안에도 다음 회원을 계속 매기면 돼요. 몇 명씩 나눠서 해도 되고, [매긴 사람]에서 고칠 수 있어요.' }),
         h('li', { text: '출석이 많은 회원(1순위)부터 보여 줘요.' }),
-        h('li', { text: '내가 매긴 점수는 운영진만 볼 수 있어요(다른 평가위원·회원에게는 안 보여요). 평가위원 ' + r.min + '명 이상의 평균이 팀 나누기에 쓰이고, 운영진이 보정할 수 있어요.' })));
+        h('li', { text: '내가 매긴 점수는 운영진만 볼 수 있어요(회원에게는 안 보여요). 매긴 사람들 점수의 평균이 팀 나누기에 쓰이고(한 명만 매겨도 반영), 운영진이 평균을 ±0.1씩 보정할 수 있어요.' })));
   }
   function renderRate() {
     var R = S.rate, r = R.r, Q = rateQueue();
@@ -1395,14 +1405,16 @@
     function md(ymd) { return ymd ? Number(ymd.slice(5, 7)) + '/' + Number(ymd.slice(8, 10)) : ''; }
     function rateRow(x) {
       var base = x.draft || x.mine;                                  // 아직 저장 중인 값이 있으면 그 값으로 그린다(탭을 바꿔도 안 사라지게)
-      var v = base ? { a: base.a || 0, d: base.d || 0, c: base.c || 0, unk: !!base.unk } : { a: 0, d: 0, c: 0, unk: false };
+      var nv = function (y) { return y == null || y === '' ? null : Number(y); };
+      var v = base ? { a: nv(base.a), d: nv(base.d), c: nv(base.c), unk: !!base.unk } : { a: null, d: null, c: null, unk: false };
+      var top = r.top || 5;
       var row = h('div', { class: 'rate-row' });
       var st = h('span', { class: 'rate-row__st', 'aria-live': 'polite' });
-      var nums = {}, steps = [];
-      function filled() { return ['a', 'd', 'c'].filter(function (k) { return v[k]; }).length; }
+      var picks = {}, steps = [];
+      function filled() { return ['a', 'd', 'c'].filter(function (k) { return v[k] != null; }).length; }
       function paint() {
         row.className = 'rate-row' + (x.mine ? ' rate-row--done' : '') + (v.unk ? ' rate-row--unk' : '');
-        r.items.forEach(function (it) { nums[it.k].textContent = v.unk ? '·' : (v[it.k] ? String(v[it.k]) : '?'); nums[it.k].className = 'rate-num' + (v[it.k] ? '' : ' is-empty'); });
+        r.items.forEach(function (it) { picks[it.k].forEach(function (b, n) { b.setAttribute('aria-pressed', String(!v.unk && v[it.k] === n)); }); });
         steps.forEach(function (b) { b.disabled = v.unk; });
         unk.setAttribute('aria-pressed', String(v.unk));
       }
@@ -1418,17 +1430,21 @@
         status('…');
         rateEnqueue(x);
       }
-      function stepper(it) {
-        var minus = h('button', { type: 'button', 'aria-label': it.label + ' 내리기', text: '−', onclick: function () { v[it.k] = v[it.k] ? Math.max(1, v[it.k] - 1) : 5; changed(); } });
-        var plus = h('button', { type: 'button', 'aria-label': it.label + ' 올리기', text: '+', onclick: function () { v[it.k] = v[it.k] ? Math.min(10, v[it.k] + 1) : 5; changed(); } });
-        nums[it.k] = h('b', { class: 'rate-num' });
-        steps.push(minus, plus);
-        return h('div', { class: 'rate-it' }, h('span', { class: 'rate-it__label', text: it.label }),
-          h('div', { class: 'rate-step' }, minus, nums[it.k], plus));
+      function stepper(it) {                                           // 0~5 숫자 버튼: 누르면 그 점수, 같은 숫자를 다시 누르면 지움
+        picks[it.k] = [];
+        for (var n = 0; n <= top; n++) {
+          (function (n) {
+            var b = h('button', { type: 'button', 'aria-label': it.label + ' ' + n + '점', text: String(n),
+              onclick: function () { v[it.k] = v[it.k] === n ? null : n; changed(); } });
+            picks[it.k].push(b); steps.push(b);
+          })(n);
+        }
+        return h('div', { class: 'rate-it rate-it--pick' }, h('span', { class: 'rate-it__label', text: it.label }),
+          h('div', { class: 'rate-pick', role: 'group', 'aria-label': it.label }, picks[it.k]));
       }
       var unk = h('button', { type: 'button', class: 'rate-unk', text: '모름', onclick: function () {
         v.unk = !v.unk;
-        if (v.unk) { v.a = 0; v.d = 0; v.c = 0; }
+        if (v.unk) { v.a = null; v.d = null; v.c = null; }
         changed();
       } });
       row.appendChild(h('div', { class: 'rate-row__head' }, h('b', { text: x.name }),
@@ -1470,7 +1486,8 @@
     batch.forEach(function (x) { delete Q.pend[x.id]; if (Q.rows[x.id]) Q.rows[x.id].sending(); });
     Q.inflight = batch.length;
     Q.paintSync();
-    call('rateSave', { rows: batch.map(function (x) { var d = x.draft || {}; return { id: x.id, a: d.a || '', d: d.d || '', c: d.c || '', unk: !!d.unk }; }) }).then(function (res) {
+    var sv = function (y) { return y == null ? '' : y; };
+    call('rateSave', { rows: batch.map(function (x) { var d = x.draft || {}; return { id: x.id, a: sv(d.a), d: sv(d.d), c: sv(d.c), unk: !!d.unk }; }) }).then(function (res) {
       Q.inflight = 0; Q.failed = false;
       var R = S.rate && S.rate.r;
       (res.saved || []).forEach(function (sv) {
@@ -1517,30 +1534,31 @@
   function rateAdminView() {
     var box = h('section', { class: 'panel' }, h('h2', { text: '선수 평가' }));
     if (!S.rateAdm) {
-      box.appendChild(h('p', { text: '농구를 잘 아는 평가위원 몇 분이 회원을 공격·수비·활동량(1~10)으로 매기고, 그 평균으로 팀을 나눠요. 평가위원은 자기 점수만 보고, 운영진은 평가위원별 점수를 모두 보고 보정할 수 있어요.' }));
+      box.appendChild(h('p', { text: '운영진 전원(과 따로 정한 평가위원)이 회원을 공격·수비·활동량 0~5점으로 매기고, 매긴 사람들 점수의 평균으로 팀을 나눠요. 평가하는 사람은 자기 점수만 보고, 운영진은 사람별 점수를 모두 보고 평균을 ±0.1씩 보정할 수 있어요.' }));
       box.appendChild(h('button', { class: 'btn btn--ghost', type: 'button', text: '평가 현황 불러오기', onclick: function () { loadRateAdm(); } }));
       return box;
     }
     var A = S.rateAdm;
-    var input = h('input', { type: 'text', value: A.text || '', placeholder: '예: 김재천, 홍길동, 김철수', maxlength: '300' });
-    box.appendChild(h('label', { class: 'field' }, h('span', { text: '평가위원 (대화명, 쉼표로 구분)' }), input));
+    var input = h('input', { type: 'text', value: A.text || '', placeholder: '운영진이 아닌 분만. 예: 홍길동, 김철수', maxlength: '300' });
+    box.appendChild(h('p', { class: 'fine', text: '운영진은 따로 적지 않아도 모두 평가할 수 있어요(맨 위 평가 아이콘).' }));
+    box.appendChild(h('label', { class: 'field' }, h('span', { text: '평가위원 추가 (운영진 아닌 분, 대화명을 쉼표로 구분)' }), input));
     box.appendChild(h('button', { class: 'btn', type: 'button', text: '평가위원 저장', onclick: function () {
       if (document.body.classList.contains('is-busy')) return;
       setBusy(true);
-      call('ratersSave', { text: input.value }).then(function (r) { setBusy(false); r.sort = A.sort; r.showAll = A.showAll; r.q = A.q; r.open = A.open; S.rateAdm = r; render(); toast('평가위원을 저장했어요. 그분들 화면 맨 위에 평가 아이콘이 생겨요.'); },
+      call('ratersSave', { text: input.value }).then(function (r) { setBusy(false); r.sort = A.sort; r.showAll = A.showAll; r.q = A.q; r.open = A.open; S.rateAdm = r; render(); toast('평가위원을 저장했어요. 그분들 화면 맨 위에도 평가 아이콘이 생겨요.'); },
         function (err) { setBusy(false); if (!handleAuth(err)) toast(err.message || '저장하지 못했어요.'); });
     } }));
     if (A.unknown && A.unknown.length) box.appendChild(h('p', { class: 'warn', text: '⚠ 회원 목록에서 찾지 못한 이름: ' + A.unknown.join(', ') + ' (대화명이 정확한지 확인해 주세요)' }));
-    var sb = shareBar('rate=1', h('span', { class: 'fine', text: '평가위원에게 보낼 평가 화면 링크' }));
+    var sb = shareBar('rate=1', h('span', { class: 'fine', text: '평가할 분들께 보낼 평가 화면 링크' }));
     if (sb) box.appendChild(sb);
     if (A.raters.length) {
-      box.appendChild(h('h3', { text: '평가위원 진행률' }));
+      box.appendChild(h('h3', { text: '평가 진행률 (운영진·평가위원)' }));
       box.appendChild(h('ul', { class: 'rate-raters' }, A.raters.map(function (x) {
         var pct = x.total ? Math.round(x.done * 100 / x.total) : 0;
         return h('li', null, h('b', { text: x.name }), h('div', { class: 'rate-prog__bar' }, h('i', { style: 'width:' + pct + '%' })),
           h('span', { text: x.done + '/' + x.total }));
       })));
-    } else box.appendChild(h('p', { class: 'fine', text: '아직 평가위원이 없어요. 위에 대화명을 적고 저장하세요.' }));
+    } else box.appendChild(h('p', { class: 'fine', text: '평가할 수 있는 사람이 없어요.' }));
     var rated = A.rows.filter(function (x) { return x.n || x.adj; });
     box.appendChild(h('h3', { text: '점수 (' + rated.length + '명 평가·보정됨)' }));
     var SORTS = [{ k: 'name', t: '이름순' }, { k: 'gap', t: '의견 차 큰 순' }, { k: 'few', t: '평가 적은 순' }];
@@ -1551,35 +1569,38 @@
     box.appendChild(search);
     var tbl = h('div', { class: 'rate-tbl' });
     box.appendChild(tbl);
-    var f = function (n) { return n ? String(n) : '–'; };
+    var f = function (n) { return n == null || n === '' ? '–' : String(n); };
+    var GAP = 2;                                                        // 같은 항목에서 이만큼 이상 차이 나면 ⚠
+    var adjMax = Math.round((A.adjMax || 1.5) * 10), top = A.top || 5;
     function detail(x) {
       var d = h('div', { class: 'rate-det' });
       if (x.by.length) {
-        d.appendChild(h('p', { class: 'rate-det__t', text: '평가위원별 점수' }));
+        d.appendChild(h('p', { class: 'rate-det__t', text: '매긴 사람별 점수 (0~' + top + ')' }));
         d.appendChild(h('ul', { class: 'rate-det__by' }, x.by.map(function (b) {
           return h('li', null, h('b', { text: b.name }), h('span', { text: b.unk ? '모름' : '공격 ' + f(b.a) + ' · 수비 ' + f(b.d) + ' · 활동량 ' + f(b.c) }));
         })));
-        if (x.avg) d.appendChild(h('p', { class: 'fine', text: '평균: 공격 ' + f(x.avg.a) + ' · 수비 ' + f(x.avg.d) + ' · 활동량 ' + f(x.avg.c) + (x.by.length >= 4 ? ' (가장 높은·낮은 점수 하나씩 빼고)' : '') }));
-      } else d.appendChild(h('p', { class: 'fine', text: '아직 평가위원 점수가 없어요.' }));
+        if (x.avg) d.appendChild(h('p', { class: 'fine', text: '평균: 공격 ' + f(x.avg.a) + ' · 수비 ' + f(x.avg.d) + ' · 활동량 ' + f(x.avg.c) + (x.used && x.team ? ' · 팀 나누기 점수 ' + x.team + '/10' : '') }));
+      } else d.appendChild(h('p', { class: 'fine', text: '아직 매긴 점수가 없어요.' }));
       d.appendChild(h('p', { class: 'rate-det__t', text: '운영진 보정 · 평균에 ±0.1씩' + (x.adjBy ? ' · ' + x.adjBy.by + ' ' + String(x.adjBy.at || '').slice(5, 16) : '') }));
       var off = {}, painters = [];                                       // 0.1 단위 정수로 다룬다(소수 오차 없이)
       (A.items || []).forEach(function (it) { off[it.k] = x.adj && x.adj[it.k] ? Math.round(x.adj[it.k] * 10) : 0; });
+      var hasAvg = function (k) { return !!x.avg && x.avg[k] != null; };
       var sgn = function (t) { return t ? (t > 0 ? '+' : '−') + (Math.abs(t) / 10).toFixed(1) : '0'; };
       d.appendChild(h('div', { class: 'rate-adj' }, (A.items || []).map(function (it) {
-        var avg = x.avg && x.avg[it.k] ? x.avg[it.k] : 0;
+        var has = hasAvg(it.k), avg = has ? x.avg[it.k] : 0;
         var o = h('b', { class: 'rate-adj__off' }), fin = h('span', { class: 'rate-adj__fin' });
-        var minus = h('button', { type: 'button', 'aria-label': it.label + ' 0.1 내리기', text: '−', disabled: !avg, onclick: function () { off[it.k] = Math.max(-30, off[it.k] - 1); paint(); } });
-        var plus = h('button', { type: 'button', 'aria-label': it.label + ' 0.1 올리기', text: '+', disabled: !avg, onclick: function () { off[it.k] = Math.min(30, off[it.k] + 1); paint(); } });
+        var minus = h('button', { type: 'button', 'aria-label': it.label + ' 0.1 내리기', text: '−', disabled: !has, onclick: function () { off[it.k] = Math.max(-adjMax, off[it.k] - 1); paint(); } });
+        var plus = h('button', { type: 'button', 'aria-label': it.label + ' 0.1 올리기', text: '+', disabled: !has, onclick: function () { off[it.k] = Math.min(adjMax, off[it.k] + 1); paint(); } });
         function paint() {
           o.textContent = sgn(off[it.k]);
           o.className = 'rate-adj__off' + (off[it.k] ? ' is-on' : '');
-          fin.textContent = avg ? '→ ' + Math.min(10, Math.max(1, Math.round(avg * 10 + off[it.k]) / 10)).toFixed(1) : '평가 없음';
+          fin.textContent = has ? '→ ' + Math.min(top, Math.max(0, Math.round(avg * 10 + off[it.k]) / 10)).toFixed(1) : '평가 없음';
         }
         painters.push(paint); paint();
-        return h('div', { class: 'rate-adj__r' }, h('span', { class: 'rate-adj__l', text: it.label }), h('span', { class: 'rate-adj__avg', text: avg ? '평균 ' + avg.toFixed(1) : '' }),
+        return h('div', { class: 'rate-adj__r' }, h('span', { class: 'rate-adj__l', text: it.label }), h('span', { class: 'rate-adj__avg', text: has ? '평균 ' + avg.toFixed(1) : '' }),
           h('div', { class: 'rate-adj__step' }, minus, o, plus), fin);
       })));
-      d.appendChild(h('p', { class: 'fine', text: '평가위원 점수는 그대로 두고, 평균에 더하거나 빼요. 최종 점수(→)가 팀 나누기에 바로 쓰여요. 항목마다 ±3.0까지.' }));
+      d.appendChild(h('p', { class: 'fine', text: '매긴 점수는 그대로 두고, 평균에 더하거나 빼요. 최종 점수(→, 0~' + top + ')가 팀 나누기에 바로 쓰여요. 항목마다 ±' + (adjMax / 10).toFixed(1) + '까지.' }));
       function send(vals, msg) {
         if (document.body.classList.contains('is-busy')) return;
         setBusy(true);
@@ -1611,11 +1632,11 @@
         var open = A.open === x.id;
         var adj = x.adj || {};
         var cell = function (k) { return h('span', { class: adj[k] ? 'is-adj' : '', text: f(x[k]) }); };
-        tbl.appendChild(h('button', { type: 'button', class: 'rate-tbl__r rate-tbl__btn' + (x.used ? ' is-used' : '') + (x.gap >= 3 ? ' is-gap' : '') + (open ? ' is-open' : ''), 'aria-expanded': String(open),
+        tbl.appendChild(h('button', { type: 'button', class: 'rate-tbl__r rate-tbl__btn' + (x.used ? ' is-used' : '') + (x.gap >= GAP ? ' is-gap' : '') + (open ? ' is-open' : ''), 'aria-expanded': String(open),
           onclick: function () { A.open = open ? '' : x.id; paintTbl(); } },
-          h('span', { class: 'rate-tbl__name' }, x.name, x.skill ? h('small', { text: ' 기존 ' + x.skill }) : null),
+          h('span', { class: 'rate-tbl__name' }, x.name, x.skill ? h('small', { text: ' 기존 ' + x.skill + '/10' }) : null),
           cell('a'), cell('d'), cell('c'), h('b', { text: f(x.s) }),
-          h('span', { text: (x.n ? x.n + '명' : '–') + (x.adj ? ' 보정' : '') + (x.used ? ' ✓' : '') + (x.gap >= 3 ? ' ⚠' : '') })));
+          h('span', { text: (x.n ? x.n + '명' : '–') + (x.adj ? ' 보정' : '') + (x.used ? ' ✓' : '') + (x.gap >= GAP ? ' ⚠' : '') })));
         if (open) tbl.appendChild(detail(x));
       });
       if (!rows.length) tbl.appendChild(h('p', { class: 'fine', text: q ? '찾는 회원이 없어요.' : '아직 평가가 모인 회원이 없어요.' }));
@@ -1623,7 +1644,7 @@
     search.addEventListener('input', function () { A.q = search.value; paintTbl(); });
     paintTbl();
     if (A.rows.length > rated.length) box.appendChild(h('button', { class: 'linkbtn', type: 'button', text: A.showAll ? '평가된 회원만 보기' : '평가 없는 회원 ' + (A.rows.length - rated.length) + '명도 보기', onclick: function () { A.showAll = !A.showAll; render(); } }));
-    box.appendChild(h('p', { class: 'fine', style: 'margin-top:8px', text: '줄을 누르면 평가위원별 점수와 보정(평균 ±0.1씩)이 열려요. ✓ = 팀 나누기에 반영 중(평가위원 ' + A.min + '명 이상, 또는 1명이어도 운영진이 보정해 확인한 회원). 그 전에는 기존 실력 점수를 써요. 파란 숫자 = 보정이 들어간 최종 점수. ⚠ = 같은 항목에서 평가위원끼리 3점 이상 차이.' }));
+    box.appendChild(h('p', { class: 'fine', style: 'margin-top:8px', text: '점수는 0~' + top + '(3 = 모임 평균). 줄을 누르면 매긴 사람별 점수와 보정(평균 ±0.1씩)이 열려요. ✓ = 팀 나누기에 반영 중(한 명이라도 매긴 회원, 10점 눈금으로 바꿔 씀). 평가가 없는 회원은 기존 실력 점수(/10)를 써요. 파란 숫자 = 보정이 들어간 최종 점수. ⚠ = 같은 항목에서 매긴 사람끼리 ' + GAP + '점 이상 차이.' }));
     box.appendChild(h('button', { class: 'btn btn--ghost', type: 'button', style: 'margin-top:10px', text: '새로고침', onclick: function () { loadRateAdm('새로 불러왔어요'); } }));
     return box;
   }
@@ -2655,7 +2676,7 @@
   function profileView() {
     var box = h('section', { class: 'panel' }, h('h2', { text: '선수 정보 (팀 나누기용)' }));
     if (!S.prof) {
-      box.appendChild(h('p', { text: '회원별 포지션(1~5)·실력(1~10)·키를 한눈에 보고 고쳐요. 운영진만 볼 수 있고 회원에게는 보이지 않아요. 팀 구성의 [자동 배정]이 이 값을 씁니다(평가위원 2명 이상이 매긴 회원은 실력 대신 그 평균).' }));
+      box.appendChild(h('p', { text: '회원별 포지션(1~5)·실력(1~10)·키를 한눈에 보고 고쳐요. 운영진만 볼 수 있고 회원에게는 보이지 않아요. 팀 구성의 [자동 배정]이 이 값을 씁니다(선수 평가가 있는 회원은 실력 대신 그 평균을 10점 눈금으로 바꿔 씀).' }));
       box.appendChild(h('button', { class: 'btn btn--ghost', type: 'button', text: '선수 정보 불러오기', onclick: function () {
         if (document.body.classList.contains('is-busy')) return;
         setBusy(true);
@@ -2879,10 +2900,7 @@
       return box;
     }
     var r = S.fdays, mm = Number(r.month.slice(5, 7));
-    box.appendChild(h('div', { class: 'seg', role: 'group', 'aria-label': '달' }, r.months.map(function (x, i) {
-      return h('button', { type: 'button', 'aria-pressed': String(x === r.month), text: ['지난 달 ', '이번 달 ', '다음 달 '][i] + Number(x.slice(5, 7)) + '월',
-        onclick: function () { send('feeAdminState', { month: x }); } });
-    })));
+    box.appendChild(monthSeg(r.months, r.month, function (x) { send('feeAdminState', { month: x }); }, '지정요일을 고칠 달'));
     function edit(who, cur) {
       var pick = {}; (cur || []).forEach(function (d) { pick[d] = true; });
       var grid = h('div', { class: 'days', role: 'group', 'aria-label': '요일 선택' }, ['월', '화', '수', '목', '금', '토', '일'].map(function (w) {
@@ -2955,61 +2973,79 @@
   }
 
   /* ---------- 운영진: 월 정산 ---------- */
+  /** 달 고르기(가로로 넘기는 버튼 줄). 오래된 달이 왼쪽, 고른 달이 보이게 오른쪽 끝으로 넘겨 둔다 */
+  function monthSeg(months, cur, pick, label) {
+    var y0 = (S.data && S.data.today ? S.data.today : '').slice(0, 4);
+    var seg = h('div', { class: 'seg seg--months', role: 'group', 'aria-label': label || '달' }, months.map(function (m) {
+      return h('button', { type: 'button', 'aria-pressed': String(m === cur), text: (m.slice(0, 4) !== y0 ? m.slice(2, 4) + '년 ' : '') + Number(m.slice(5, 7)) + '월',
+        onclick: function () { if (m !== cur) pick(m); } });
+    }));
+    setTimeout(function () { var on = seg.querySelector('[aria-pressed="true"]'); if (on && seg.scrollWidth > seg.clientWidth) seg.scrollLeft = on.offsetLeft - seg.clientWidth + on.offsetWidth + 8; }, 0);
+    return seg;
+  }
+
   function billView(d) {
     var t = ymd(d.today), thisMonth = d.today.slice(0, 7);
     var prev = t.m === 1 ? (t.y - 1) + '-12' : t.y + '-' + (t.m - 1 < 10 ? '0' : '') + (t.m - 1);
-    function run(month) {
+    var months = (d.staff && d.staff.billMonths && d.staff.billMonths.length) ? d.staff.billMonths : [prev, thisMonth];
+    if (!S.billMonth || months.indexOf(S.billMonth) < 0) S.billMonth = months.indexOf(prev) >= 0 ? prev : months[months.length - 1];
+    var month = S.billMonth, mm = Number(month.slice(5));
+    function run() {
       if (document.body.classList.contains('is-busy')) return;
       setBusy(true);
       call('adminBill', { month: month }).then(function (r) {
         setBusy(false);
         var list = h('ul', { class: 'result' }, r.warnings.map(function (w) { return h('li', { text: w }); }));
         ask({ title: month + ' 정산을 만들었어요', ok: false, cancel: '확인',
-          text: '끝난 모임 ' + r.events + '회, 회원 ' + r.members + '명, 청구 합계 ' + won(r.total) + '\n스프레드시트의 "' + r.sheet + '", "' + r.detailSheet + '" 시트에서 확인하세요.'
+          text: '끝난 모임 ' + r.events + '회, 청구 ' + (r.billed != null ? r.billed : r.members) + '명, 청구 합계 ' + won(r.total)
+            + (r.billed != null ? '\n정산 시트에는 안 나온 회원까지 ' + r.members + '명 모두 있어요(이월 칸에 지난 미납을 적을 수 있게).' : '')
+            + '\n스프레드시트의 "' + r.sheet + '", "' + r.detailSheet + '" 시트에서 확인하세요.'
             + (r.warningCount ? '\n\n확인이 필요한 항목 ' + r.warningCount + '건' + (r.warningCount > r.warnings.length ? ' (일부만 표시, 전체는 시트 아래쪽)' : '') : ''),
           body: r.warningCount ? list : null });
       }, function (err) { setBusy(false); if (!handleAuth(err)) ask({ title: '정산하지 못했어요', text: err.message || '', ok: false, cancel: '확인' }); });
     }
+    function confirmRun() {
+      if (month >= prev) { run(); return; }
+      ask({ title: mm + '월 정산을 다시 만들까요?', ok: '다시 만들기',
+        text: '"정산 ' + month + '" 시트를 지금 기준으로 새로 계산해요. 시트에서 손으로 고친 금액은 지워지고, 이월 칸만 남아요.' })
+        .then(function (yes) { if (yes) run(); });
+    }
     return h('section', { class: 'panel' }, h('h2', { text: '월 정산' }),
-      h('p', { text: '끝난 모임만 계산해 스프레드시트에 "정산 (월)" 시트를 만들어요. 지정요일·운영진은 참석비 무료, 그 외 일 참석비·급참비·노쇼비·게스트비가 회원별로 합산됩니다. 다시 누르면 그 달 시트를 새로 채웁니다.' }),
+      h('p', { text: '끝난 모임만 계산해 스프레드시트에 "정산 (월)" 시트를 만들어요. 지정요일·운영진은 참석비 무료, 그 외 일 참석비·급참비·노쇼비·게스트비가 회원별로 합산됩니다. 그 달 안 나온 회원도 0원으로 줄이 생겨 이월 칸에 지난 미납을 적을 수 있어요. 다시 누르면 그 달 시트를 새로 채웁니다.' }),
+      h('p', { class: 'fine', style: 'margin:0 0 4px', text: '정산할 달' }),
+      monthSeg(months, month, function (m) { S.billMonth = m; render(); }, '정산할 달'),
       h('div', { class: 'pair' },
-        h('button', { class: 'btn btn--ghost', type: 'button', text: prev + ' 정산', onclick: function () { run(prev); } }),
-        h('button', { class: 'btn btn--ghost', type: 'button', text: thisMonth + ' 정산', onclick: function () { run(thisMonth); } })),
-      pdayBox(prev, thisMonth),
-      h('p', { class: 'fine', style: 'margin:14px 0 6px', text: '단톡방 공지용: 이미 만든 "정산 (월)" 시트를 그대로 읽어(손으로 고친 금액 포함) 대화명·지정요일·참석·합계만 담은 모바일용 정산표 이미지를 만들어요. 정산을 다시 누르면 손으로 고친 내용은 지워지니 주의하세요.' }),
-      h('div', { class: 'pair' },
-        h('button', { class: 'btn', type: 'button', text: Number(prev.slice(5)) + '월 정산 공지 만들기', onclick: function () { openBillNotice(prev); } }),
-        h('button', { class: 'btn btn--ghost', type: 'button', text: Number(thisMonth.slice(5)) + '월 정산 공지 만들기', onclick: function () { openBillNotice(thisMonth); } })));
+        h('button', { class: 'btn btn--ghost', type: 'button', text: mm + '월 정산 만들기', onclick: confirmRun }),
+        h('button', { class: 'btn', type: 'button', text: mm + '월 정산 공지 만들기', onclick: function () { openBillNotice(month); } })),
+      h('p', { class: 'fine', style: 'margin:8px 0 0', text: '정산 공지: 이미 만든 "정산 (월)" 시트를 그대로 읽어(손으로 고친 금액·이월 포함) 대화명·지정요일·참석·합계만 담은 모바일용 정산표 이미지를 만들어요. 정산을 다시 누르면 손으로 고친 금액은 지워지니(이월은 남음) 주의하세요.' }),
+      pdayBox(month));
   }
 
-  /** 월 정산 전에: 그 달 모임 중 연습데이 지정(지난 모임도 가능) */
-  function pdayBox(prev, thisMonth) {
+  function pdayBox(month) {
     var box = h('details', { class: 'adjust', style: 'margin-top:12px' });
     if (S.pdayOpen) box.open = true;
-    box.addEventListener('toggle', function () { S.pdayOpen = box.open; if (box.open && !S.pdays) load(prev); });
-    function load(month, on, ev) {
+    box.addEventListener('toggle', function () { S.pdayOpen = box.open; if (box.open && (!S.pdays || S.pdays.month !== month)) load(month); });
+    function load(m, on, ev) {
       if (document.body.classList.contains('is-busy')) return;
       setBusy(true);
-      call(ev ? 'practiceDay' : 'practiceDays', ev ? { eventId: ev.id, on: on, month: month } : { month: month }).then(function (r) {
+      call(ev ? 'practiceDay' : 'practiceDays', ev ? { eventId: ev.id, on: on, month: m } : { month: m }).then(function (r) {
         setBusy(false); S.pdays = r; S.pdayOpen = true; render();
         if (ev) toast(on ? Number(ev.date.slice(5, 7)) + '/' + Number(ev.date.slice(8)) + ' 연습데이로 지정했어요' : '연습데이를 해제했어요');
       }, function (err) { setBusy(false); if (!handleAuth(err)) toast(err.message || '불러오지 못했어요.'); });
     }
-    var cnt = S.pdays ? S.pdays.events.filter(function (e) { return e.practiceDay; }).length : 0;
-    box.appendChild(h('summary', { text: '연습데이 지정' + (S.pdays ? ' · ' + Number(S.pdays.month.slice(5)) + '월 ' + cnt + '회' : '') + ' (눌러서 열기)' }));
-    box.appendChild(h('p', { class: 'fine', style: 'margin:6px 0', text: '연습데이로 고른 날은 정산에서 통째로 빠져요(참석비·급참비·노쇼비·게스트비 모두 없음). 고른 뒤 위 [정산]을 다시 눌러야 정산 시트에 반영돼요.' }));
-    box.appendChild(h('div', { class: 'seg', role: 'group', 'aria-label': '달' }, [prev, thisMonth].map(function (m) {
-      return h('button', { type: 'button', 'aria-pressed': String(!!S.pdays && S.pdays.month === m), text: Number(m.slice(5)) + '월', onclick: function () { load(m); } });
-    })));
-    if (S.pdays) {
-      if (!S.pdays.events.length) box.appendChild(h('p', { class: 'fine', text: '이 달 모임이 없어요.' }));
-      S.pdays.events.forEach(function (e) {
+    var cur = S.pdays && S.pdays.month === month ? S.pdays : null;
+    var cnt = cur ? cur.events.filter(function (e) { return e.practiceDay; }).length : 0;
+    box.appendChild(h('summary', { text: Number(month.slice(5)) + '월 연습데이 지정' + (cur ? ' · ' + cnt + '회' : '') + ' (눌러서 열기)' }));
+    box.appendChild(h('p', { class: 'fine', style: 'margin:6px 0', text: '연습데이로 고른 날은 정산에서 통째로 빠져요(참석비·급참비·노쇼비·게스트비 모두 없음). 고른 뒤 위 [정산 만들기]를 다시 눌러야 정산 시트에 반영돼요. 다른 달은 위에서 달을 바꾸면 돼요.' }));
+    if (cur) {
+      if (!cur.events.length) box.appendChild(h('p', { class: 'fine', text: '이 달 모임이 없어요.' }));
+      cur.events.forEach(function (e) {
         var p = ymd(e.date);
         var cb = h('input', { type: 'checkbox', checked: !!e.practiceDay, 'aria-label': p.m + '/' + p.d + ' 연습데이' });
-        cb.addEventListener('change', function () { load(S.pdays.month, cb.checked, e); });
+        cb.addEventListener('change', function () { load(month, cb.checked, e); });
         box.appendChild(h('label', { class: 'pick' }, cb, h('span', null, p.m + '/' + p.d + '(' + DOW[p.dow] + ') ' + e.title, e.practiceDay ? h('span', { class: 'tag', text: ' · 연습데이' }) : null)));
       });
-    }
+    } else if (S.pdayOpen) box.appendChild(h('p', { class: 'fine', text: '불러오는 중…' }));
     return box;
   }
 

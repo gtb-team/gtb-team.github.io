@@ -2835,9 +2835,9 @@
   }
 
   /** 확인 필요 입금을 회비 신청(여러 건 가능)에 연결하는 창. 금액·이름이 비슷한 신청을 위로, 합계가 맞으면 알려 준다 */
-  /** 기한 후·중도 회비 신청 승인: 승인한 것만 정산에 반영(중도 신청은 신청한 날부터 무료) */
+  /** 월회비 신청 승인: 운영진이 입금을 확인하고 승인한 것만 정산에 반영(승인 = 입금 확인, 중도 신청은 신청한 날부터 무료) */
   function feeReviewView() {
-    var box = h('section', { class: 'panel' }, h('h2', { text: '기한 후·중도 신청 승인' }));
+    var box = h('section', { class: 'panel' }, h('h2', { text: '신청 승인' }));
     function send(action, payload, msg) {
       if (document.body.classList.contains('is-busy')) return;
       setBusy(true);
@@ -2845,7 +2845,7 @@
         function (err) { setBusy(false); if (!handleAuth(err)) toast(err.message || '처리하지 못했어요.'); });
     }
     if (!S.frev) {
-      box.appendChild(h('p', { text: '월회비 신청 기한이 지난 뒤 신청했거나, 이미 시작된 달에 중도 신청한 사람의 목록이에요. 승인한 신청만 정산에 반영되고, 중도 신청은 신청한 날부터 지정요일이 무료로 계산돼요.' }));
+      box.appendChild(h('p', { text: '회원이 낸 월회비 신청 목록이에요. 들어온 금액과 신청이 맞는지 확인하고 [승인]을 누르면 입금 확인으로 표시되고 정산에 반영돼요(승인 전에는 지정요일 무료가 적용되지 않음). 중도 신청은 신청한 날부터 지정요일이 무료로 계산돼요.' }));
       box.appendChild(h('button', { class: 'btn btn--ghost', type: 'button', text: '승인 목록 보기', onclick: function () { send('feeReviewState', {}); } }));
       return box;
     }
@@ -2855,8 +2855,9 @@
       var tag = x.status === 'ok' ? '✓ 승인' : x.status === 'no' ? '반려' : '대기';
       var act = x.status === 'wait'
         ? [h('button', { class: 'btn', type: 'button', text: '승인', onclick: function () {
-              ask({ title: x.name + ' · ' + mm + '월 회비 승인', ok: '승인', text: x.plan + (x.days ? ' (' + x.days + ')' : '') + ' / ' + won(x.amount) + '\n' + x.note +
-                (/중도/.test(x.note) ? '\n\n신청한 날(' + x.at.slice(5, 10) + ')부터 지정요일이 무료로 계산돼요.' : '\n\n이 달 지정요일이 모두 무료로 계산돼요.') })
+              ask({ title: x.name + ' · ' + mm + '월 회비 승인', ok: '입금 확인 · 승인', text: x.plan + (x.days ? ' (' + x.days + ')' : '') + ' / ' + won(x.amount) + '\n' + x.note +
+                '\n\n' + won(x.amount) + ' 입금을 확인했으면 승인하세요. 승인하면 입금 확인으로 표시되고, ' +
+                (/중도/.test(x.note) ? '신청한 날(' + x.at.slice(5, 10) + ')부터 지정요일이 무료로 계산돼요.' : '이 달 지정요일이 모두 무료로 계산돼요.') })
                 .then(function (yes) { if (yes) send('feeReview', { row: x.row, at: x.at, ok: true }, x.name + ' 님 신청을 승인했어요'); });
             } }),
            h('button', { class: 'btn btn--ghost', type: 'button', text: '반려', onclick: function () {
@@ -3761,7 +3762,9 @@
     })));
     if (cur.note) panel.appendChild(h('p', { class: 'note note--warn', text: cur.note }));
     if (cur.mine) {
-      panel.appendChild(h('p', { class: 'note', text: mm + '월 신청 완료: ' + (cur.mine.days.join(', ') || '요일 없음') + ' / ' + won(cur.mine.total) + ' / ' + (cur.mine.confirmed ? '✓ 입금 확인됨' : '입금 확인 전') + (cur.mine.review === 'wait' ? ' / 운영진 승인 대기' : cur.mine.review === 'ok' ? ' / ✓ 승인됨' : cur.mine.review === 'no' ? ' / 반려됨(운영진 문의)' : '') + ' (' + cur.mine.at.slice(5) + ')\n다시 신청하면 마지막 신청 내용으로 바뀌어요.' }));
+      var stTxt = cur.mine.review === 'wait' ? (cur.mine.confirmed ? '✓ 입금 확인됨 / 운영진 승인 대기' : '입금 확인·승인 대기')
+        : cur.mine.review === 'ok' ? '✓ 입금 확인·승인됨' : cur.mine.review === 'no' ? '반려됨(운영진 문의)' : (cur.mine.confirmed ? '✓ 입금 확인됨' : '입금 확인 전');
+      panel.appendChild(h('p', { class: 'note', text: mm + '월 신청 완료: ' + (cur.mine.days.join(', ') || '요일 없음') + ' / ' + won(cur.mine.total) + ' / ' + stTxt + ' (' + cur.mine.at.slice(5) + ')\n다시 신청하면 마지막 신청 내용으로 바뀌고, 다시 승인받아야 해요.' }));
     }
 
     var p = f.prices, tr = function (a, b) { return h('tr', null, h('td', { text: a }), h('td', { text: b })); };
@@ -3805,7 +3808,7 @@
           body: h('div', { class: 'fee-done' },
             h('p', { class: 'fee-done__big', text: won(plan.total) }),
             h('p', { class: 'fine', style: 'white-space:pre-line;margin:0 0 10px', text: summary }),
-            h('p', { class: 'fine', style: 'white-space:pre-line;margin:0', text: '계좌  ' + f.account + '\n입금자명  ' + (f.payName || f.nickname) + mm + '\n입금이 확인되면 신청 내용에 "✓ 입금 확인됨"이 표시돼요.' })) })
+            h('p', { class: 'fine', style: 'white-space:pre-line;margin:0', text: '계좌  ' + f.account + '\n입금자명  ' + (f.payName || f.nickname) + mm + '\n운영진이 입금을 확인하고 승인하면 신청 내용에 "✓ 입금 확인·승인됨"이 표시되고 정산에 반영돼요.' })) })
           .then(function (goHome) {
             if (goHome) { S.view = 'main'; S.scroll = { mode: 'anchor' }; render(); toast(mm + '월 회비 신청이 접수됐어요'); }
             else { render(); window.scrollTo(0, 0); }

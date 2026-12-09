@@ -2998,7 +2998,7 @@
         var list = h('ul', { class: 'result' }, r.warnings.map(function (w) { return h('li', { text: w }); }));
         ask({ title: month + ' 정산을 만들었어요', ok: false, cancel: '확인',
           text: '끝난 모임 ' + r.events + '회, 청구 ' + (r.billed != null ? r.billed : r.members) + '명, 청구 합계 ' + won(r.total)
-            + (r.billed != null ? '\n정산 시트에는 안 나온 회원까지 ' + r.members + '명 모두 있어요(이월 칸에 지난 미납을 적을 수 있게).' : '')
+            + (r.billed != null ? '\n정산 시트에는 안 나온 회원까지 ' + r.members + '명 모두 있어요(미납·납부 칸에 바로 적을 수 있게).' : '')
             + '\n스프레드시트의 "' + r.sheet + '", "' + r.detailSheet + '" 시트에서 확인하세요.'
             + (r.warningCount ? '\n\n확인이 필요한 항목 ' + r.warningCount + '건' + (r.warningCount > r.warnings.length ? ' (일부만 표시, 전체는 시트 아래쪽)' : '') : ''),
           body: r.warningCount ? list : null });
@@ -3007,17 +3007,17 @@
     function confirmRun() {
       if (month >= prev) { run(); return; }
       ask({ title: mm + '월 정산을 다시 만들까요?', ok: '다시 만들기',
-        text: '"정산 ' + month + '" 시트를 지금 기준으로 새로 계산해요. 시트에서 손으로 고친 금액은 지워지고, 이월 칸만 남아요.' })
+        text: '"정산 ' + month + '" 시트를 지금 기준으로 새로 계산해요. 시트에서 손으로 고친 금액은 지워지고, 미납·납부 칸만 남아요.' })
         .then(function (yes) { if (yes) run(); });
     }
     return h('section', { class: 'panel' }, h('h2', { text: '월 정산' }),
-      h('p', { text: '끝난 모임만 계산해 스프레드시트에 "정산 (월)" 시트를 만들어요. 지정요일·운영진은 참석비 무료, 그 외 일 참석비·급참비·노쇼비·게스트비가 회원별로 합산됩니다. 그 달 안 나온 회원도 0원으로 줄이 생겨 이월 칸에 지난 미납을 적을 수 있어요. 다시 누르면 그 달 시트를 새로 채웁니다.' }),
+      h('p', { text: '끝난 모임만 계산해 스프레드시트에 "정산 (월)" 시트를 만들어요. 지정요일·운영진은 참석비 무료, 그 외 일 참석비·급참비·노쇼비·게스트비가 회원별로 합산됩니다. 그 달 안 나온 회원도 0원으로 줄이 생겨요. 시트의 미납(S) 칸에 지난 미납을, 납부(Q) 칸에 낸 돈을 적으면 총계 = 당월 합계 + 미납 − 납부. 다시 누르면 그 달 시트를 새로 채우고, 미납·납부는 남아요(카톡 로그인 전인 사람은 [이월] 시트에 이름으로 적어 두면 가입 뒤 자동 연결).' }),
       h('p', { class: 'fine', style: 'margin:0 0 4px', text: '정산할 달' }),
       monthSeg(months, month, function (m) { S.billMonth = m; render(); }, '정산할 달'),
       h('div', { class: 'pair' },
         h('button', { class: 'btn btn--ghost', type: 'button', text: mm + '월 정산 만들기', onclick: confirmRun }),
         h('button', { class: 'btn', type: 'button', text: mm + '월 정산 공지 만들기', onclick: function () { openBillNotice(month); } })),
-      h('p', { class: 'fine', style: 'margin:8px 0 0', text: '정산 공지: 이미 만든 "정산 (월)" 시트를 그대로 읽어(손으로 고친 금액·이월 포함) 대화명·지정요일·참석·합계만 담은 모바일용 정산표 이미지를 만들어요. 정산을 다시 누르면 손으로 고친 금액은 지워지니(이월은 남음) 주의하세요.' }),
+      h('p', { class: 'fine', style: 'margin:8px 0 0', text: '정산 공지: 이미 만든 "정산 (월)" 시트를 그대로 읽어(손으로 고친 금액·미납·납부 포함) 대화명·지정요일·참석·합계만 담은 모바일용 정산표 이미지를 만들어요. 정산을 다시 누르면 손으로 고친 금액은 지워지니(미납·납부는 남음) 주의하세요.' }),
       pdayBox(month));
   }
 
@@ -3070,10 +3070,11 @@
       { k: 'noshow', t: '노쇼', w: 1 }, { k: 'guest', t: '게스트', w: 1.4 },
       { k: 'etc', t: '기타', w: 1.6, money: true },
       { k: 'month', t: '당월', w: 1.8, money: true, carryOnly: true },
-      { k: 'carry', t: '이월', w: 1.8, money: true },
+      { k: 'carry', t: '미납', w: 1.8, money: true },
+      { k: 'pay', t: '납부', w: 1.8, money: true },
       { k: 'total', t: '합계', w: 2, money: true, strong: true }
     ];
-    var hasCarry = rows.some(function (x) { return x.carry; });
+    var hasCarry = rows.some(function (x) { return x.carry || x.pay; });
     cols = cols.filter(function (c) { return c.left || c.strong || (c.carryOnly ? hasCarry : rows.some(function (x) { return x[c.k]; })); });
     if (hasCarry) cols[cols.length - 1].t = '총계';
     var cell = function (c, x) { var v = x[c.k]; if (c.left) return String(v || ''); if (!v) return ''; return c.money ? String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ',') : String(v); };
@@ -3127,7 +3128,7 @@
         g.textAlign = 'left'; g.fillStyle = '#566273'; g.font = '600 23px ' + font;
         if (account) g.fillText('입금 ' + account, PAD, y + 44);
       }
-      g.fillText('지정요일 참석·운영진은 무료' + (m.hasCarry ? ' · 이월 = 지난 정산 미납' : '') + ' · 문의: 운영진', PAD, y + 84);
+      g.fillText('지정요일 참석·운영진은 무료' + (m.hasCarry ? ' · 총계 = 당월 + 미납 − 납부' : '') + ' · 문의: 운영진', PAD, y + 84);
       pages.push(cv.toDataURL('image/png'));
     }
     return pages;

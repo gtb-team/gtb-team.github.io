@@ -223,6 +223,11 @@
   .rate-tbl { font-size: 13px; }
   .rate-tbl__r { display: grid; grid-template-columns: 1fr 34px 34px 34px 38px 56px; gap: 4px; align-items: center; padding: 6px 0; border-top: 1px solid var(--line); text-align: center; }
   .rate-tbl__h { border-top: 0; font-weight: 800; color: var(--ink-2); }
+  .rate-tbl__sort { border: 0; background: none; padding: 4px 0; font: inherit; font-weight: 800; color: var(--ink-2); cursor: pointer; white-space: nowrap; min-width: 0; }
+  .rate-tbl__sort:first-child { text-align: left; }
+  .rate-tbl__sort.is-on { color: var(--ink); }
+  .rate-tbl__arrow { display: block; font-size: 9px; line-height: 1; color: var(--sat); margin-top: 1px; }
+  .rate-tbl__sort:first-child .rate-tbl__arrow { display: inline; margin-left: 2px; }
   .rate-tbl__name { text-align: left; font-weight: 700; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .rate-tbl__name small { color: var(--ink-2); font-weight: 500; }
   .rate-tbl__r.is-used b { color: var(--go); }
@@ -1528,7 +1533,7 @@
   function loadRateAdm(msg) {
     if (document.body.classList.contains('is-busy')) return;
     setBusy(true);
-    call('rateStaff').then(function (r) { setBusy(false); r.sort = (S.rateAdm && S.rateAdm.sort) || 'name'; r.showAll = !!(S.rateAdm && S.rateAdm.showAll); r.q = (S.rateAdm && S.rateAdm.q) || ''; r.open = (S.rateAdm && S.rateAdm.open) || ''; S.rateAdm = r; render(); if (msg) toast(msg); },
+    call('rateStaff').then(function (r) { setBusy(false); r.sort = (S.rateAdm && S.rateAdm.sort) || 'name'; r.dir = (S.rateAdm && S.rateAdm.dir) || ''; r.showAll = !!(S.rateAdm && S.rateAdm.showAll); r.q = (S.rateAdm && S.rateAdm.q) || ''; r.open = (S.rateAdm && S.rateAdm.open) || ''; S.rateAdm = r; render(); if (msg) toast(msg); },
       function (err) { setBusy(false); if (!handleAuth(err)) toast(err.message || '불러오지 못했어요.'); });
   }
   function rateAdminView() {
@@ -1545,7 +1550,7 @@
     box.appendChild(h('button', { class: 'btn', type: 'button', text: '평가위원 저장', onclick: function () {
       if (document.body.classList.contains('is-busy')) return;
       setBusy(true);
-      call('ratersSave', { text: input.value }).then(function (r) { setBusy(false); r.sort = A.sort; r.showAll = A.showAll; r.q = A.q; r.open = A.open; S.rateAdm = r; render(); toast('평가위원을 저장했어요. 그분들 화면 맨 위에도 평가 아이콘이 생겨요.'); },
+      call('ratersSave', { text: input.value }).then(function (r) { setBusy(false); r.sort = A.sort; r.dir = A.dir; r.showAll = A.showAll; r.q = A.q; r.open = A.open; S.rateAdm = r; render(); toast('평가위원을 저장했어요. 그분들 화면 맨 위에도 평가 아이콘이 생겨요.'); },
         function (err) { setBusy(false); if (!handleAuth(err)) toast(err.message || '저장하지 못했어요.'); });
     } }));
     if (A.unknown && A.unknown.length) box.appendChild(h('p', { class: 'warn', text: '⚠ 회원 목록에서 찾지 못한 이름: ' + A.unknown.join(', ') + ' (대화명이 정확한지 확인해 주세요)' }));
@@ -1562,8 +1567,9 @@
     var rated = A.rows.filter(function (x) { return x.n || x.adj; });
     box.appendChild(h('h3', { text: '점수 (' + rated.length + '명 평가·보정됨)' }));
     var SORTS = [{ k: 'name', t: '이름순' }, { k: 'gap', t: '의견 차 큰 순' }, { k: 'few', t: '평가 적은 순' }];
+    var SCORE_COLS = [{ k: 'a', t: '공격' }, { k: 'd', t: '수비' }, { k: 'c', t: '활동' }, { k: 's', t: '종합' }];
     box.appendChild(h('div', { class: 'rate-filter', role: 'tablist' }, SORTS.map(function (o) {
-      return h('button', { type: 'button', role: 'tab', 'aria-selected': String(A.sort === o.k), text: o.t, onclick: function () { A.sort = o.k; render(); } });
+      return h('button', { type: 'button', role: 'tab', 'aria-selected': String(A.sort === o.k), text: o.t, onclick: function () { A.sort = o.k; A.dir = ''; render(); } });
     })));
     var search = h('input', { type: 'search', class: 'rate-search', placeholder: '이름으로 찾기', value: A.q || '', 'aria-label': '이름으로 찾기' });
     box.appendChild(search);
@@ -1604,7 +1610,7 @@
       function send(vals, msg) {
         if (document.body.classList.contains('is-busy')) return;
         setBusy(true);
-        call('rateAdjust', { id: x.id, a: vals.a, d: vals.d, c: vals.c }).then(function (r) { setBusy(false); r.sort = A.sort; r.showAll = A.showAll; r.q = A.q; r.open = x.id; S.rateAdm = r; render(); toast(msg); },
+        call('rateAdjust', { id: x.id, a: vals.a, d: vals.d, c: vals.c }).then(function (r) { setBusy(false); r.sort = A.sort; r.dir = A.dir; r.showAll = A.showAll; r.q = A.q; r.open = x.id; S.rateAdm = r; render(); toast(msg); },
           function (err) { setBusy(false); if (!handleAuth(err)) toast(err.message || '저장하지 못했어요.'); });
       }
       d.appendChild(h('div', { class: 'rate-det__acts' },
@@ -1622,12 +1628,30 @@
       tbl.textContent = '';
       var q = String(A.q || '').replace(/\s+/g, '');
       var pool = q ? A.rows.filter(function (x) { return x.name.replace(/\s+/g, '').indexOf(q) >= 0; }) : (A.showAll ? A.rows : rated);
+      var byScore = SCORE_COLS.some(function (o) { return o.k === A.sort; });
       var rows = pool.slice().sort(function (p, r2) {
+        if (byScore) {                                                  // 점수 칸: 높은 순(한 번 더 누르면 낮은 순), 점수 없는 사람은 늘 맨 아래
+          var pv = p[A.sort], rv = r2[A.sort];
+          if (pv == null || rv == null) return (pv == null) - (rv == null) || p.name.localeCompare(r2.name, 'ko');
+          return (A.dir === 'asc' ? pv - rv : rv - pv) || p.name.localeCompare(r2.name, 'ko');
+        }
         if (A.sort === 'gap') return (r2.gap - p.gap) || p.name.localeCompare(r2.name, 'ko');
         if (A.sort === 'few') return (p.n - r2.n) || p.name.localeCompare(r2.name, 'ko');
         return p.name.localeCompare(r2.name, 'ko');
       });
-      tbl.appendChild(h('div', { class: 'rate-tbl__r rate-tbl__h' }, h('span', { text: '이름' }), h('span', { text: '공격' }), h('span', { text: '수비' }), h('span', { text: '활동' }), h('span', { text: '종합' }), h('span', { text: '평가' })));
+      var headBtn = function (k, t) {                                   // 칸 제목을 누르면 그 칸으로 정렬
+        var on = A.sort === k, arrow = on ? (k === 'name' ? '▲' : A.dir === 'asc' ? '▲' : '▼') : '';
+        return h('button', { type: 'button', class: 'rate-tbl__sort' + (on ? ' is-on' : ''), 'aria-pressed': String(on),
+          'aria-label': t + (k === 'name' ? ' 이름순 정렬' : ' 점수로 정렬' + (on ? (A.dir === 'asc' ? ', 지금 낮은 순' : ', 지금 높은 순') : '')),
+          onclick: function () {
+            if (k === 'name') { A.sort = 'name'; A.dir = ''; }
+            else if (A.sort === k) A.dir = A.dir === 'asc' ? '' : 'asc';
+            else { A.sort = k; A.dir = ''; }
+            render();
+          } }, t, arrow ? h('small', { class: 'rate-tbl__arrow', text: arrow }) : null);
+      };
+      tbl.appendChild(h('div', { class: 'rate-tbl__r rate-tbl__h' }, headBtn('name', '이름'),
+        SCORE_COLS.map(function (o) { return headBtn(o.k, o.t); }), h('span', { text: '평가' })));
       rows.forEach(function (x) {
         var open = A.open === x.id;
         var adj = x.adj || {};
@@ -1644,7 +1668,7 @@
     search.addEventListener('input', function () { A.q = search.value; paintTbl(); });
     paintTbl();
     if (A.rows.length > rated.length) box.appendChild(h('button', { class: 'linkbtn', type: 'button', text: A.showAll ? '평가된 회원만 보기' : '평가 없는 회원 ' + (A.rows.length - rated.length) + '명도 보기', onclick: function () { A.showAll = !A.showAll; render(); } }));
-    box.appendChild(h('p', { class: 'fine', style: 'margin-top:8px', text: '점수는 0~' + top + '(3 = 모임 평균). 줄을 누르면 매긴 사람별 점수와 보정(평균 ±0.1씩)이 열려요. ✓ = 팀 나누기에 반영 중(한 명이라도 매긴 회원, 10점 눈금으로 바꿔 씀). 평가가 없는 회원은 기존 실력 점수(/10)를 써요. 파란 숫자 = 보정이 들어간 최종 점수. ⚠ = 같은 항목에서 매긴 사람끼리 ' + GAP + '점 이상 차이.' }));
+    box.appendChild(h('p', { class: 'fine', style: 'margin-top:8px', text: '점수는 0~' + top + '(3 = 모임 평균). 공격·수비·활동·종합 제목을 누르면 그 점수 높은 순, 한 번 더 누르면 낮은 순이에요. 줄을 누르면 매긴 사람별 점수와 보정(평균 ±0.1씩)이 열려요. ✓ = 팀 나누기에 반영 중(한 명이라도 매긴 회원, 10점 눈금으로 바꿔 씀). 평가가 없는 회원은 기존 실력 점수(/10)를 써요. 파란 숫자 = 보정이 들어간 최종 점수. ⚠ = 같은 항목에서 매긴 사람끼리 ' + GAP + '점 이상 차이.' }));
     box.appendChild(h('button', { class: 'btn btn--ghost', type: 'button', style: 'margin-top:10px', text: '새로고침', onclick: function () { loadRateAdm('새로 불러왔어요'); } }));
     return box;
   }

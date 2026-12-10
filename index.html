@@ -3220,10 +3220,12 @@
     });
     return svg;
   }
-  /** 팀 안 표시 순서(운영진 편집 화면): 포지션 5→1, 같은 포지션은 실력 높은 순, 정보 없는 사람·직접 적은 이름은 뒤. 저장할 때 서버도 같은 순서로 맞춘다 */
-  function teamOrder(list, info) {
-    return list.map(function (x, i) { var q = x.ref && info[x.ref] ? info[x.ref] : {}; return { x: x, i: i, p: q.p || 0, s: q.s || 0 }; })
-      .sort(function (a, b) { return (b.p - a.p) || (b.s - a.s) || (a.i - b.i); })
+  /** 팀 안 표시 순서: 키 큰 순(서버가 준 순번 ord). 실력 순서가 드러나지 않게 운영진·회원 모두 같은 순서로 본다. 직접 적은 이름은 맨 뒤(적은 순서) */
+  function heightSort(list, ord) {
+    ord = ord || {};
+    var rank = function (x) { return x.ref && ord[x.ref] != null ? ord[x.ref] : 1e6; };
+    return list.map(function (x, i) { return { x: x, i: i, o: rank(x) }; })
+      .sort(function (a, b) { return (a.o - b.o) || (a.i - b.i); })
       .map(function (e) { return e.x; });
   }
   /** 팀 판 요약(운영진): 평균 키와 평점(실력 평균, 미입력은 5로). 평점은 팀이 5명 이상일 때만(적으면 한 사람 점수가 드러남). 포지션 숫자는 화면에 내지 않는다 */
@@ -3350,7 +3352,7 @@
         h('span', { text: done ? r.saved.doneBy + ' 님이 ' + r.saved.doneAt.slice(5, 16) + '에 확정 · ' + r.saved.by + ' 님이 저장' : r.saved.by + ' 님이 ' + r.saved.at.slice(5, 16) + '에 저장' })));
       panel.appendChild(h('div', { class: 'teams' + (T.mode === 2 ? ' teams--2' : '') }, colors.map(function (c) {
         return h('div', { class: 'team' }, h('p', { class: 'team__name' }, dot(c), c + ' ' + T.teams[c].length + '명'),
-          h('ol', null, (r.staff ? teamOrder(T.teams[c], r.profiles || {}) : posSort(T.teams[c], r.pos)).map(function (x) { return h('li', null, x.name, posTag(r.pos, x.ref), x.ref && T.noshowRefs && T.noshowRefs[x.ref] ? h('span', { class: 'ns', text: ' 노쇼' }) : null); })));
+          h('ol', null, heightSort(T.teams[c], r.ord).map(function (x) { return h('li', null, x.name, posTag(r.pos, x.ref), x.ref && T.noshowRefs && T.noshowRefs[x.ref] ? h('span', { class: 'ns', text: ' 노쇼' }) : null); })));
       })));
       var left = r.players.filter(function (p) { return p.base && !assigned[p.ref]; });
       if (left.length) panel.appendChild(h('p', { class: 'fine', text: '팀에 안 들어간 참석자: ' + left.map(function (p) { return p.name; }).join(', ') }));
@@ -3409,7 +3411,7 @@
       })));
     {                                                    // 자동 구성(누구나): 실력·포지션·키로 서버가 나눠 명단만 돌려준다
       var info = r.profiles || {};
-      colors.forEach(function (c) { T.teams[c] = r.staff ? teamOrder(T.teams[c], info) : posSort(T.teams[c], r.pos); });   // 위에서부터 포지션 5→1(운영진은 같은 포지션이면 실력순)   // 운영진은 포지션 5→1, 실력순으로 바로 정렬(회원은 서버가 정렬해 준 순서)
+      colors.forEach(function (c) { T.teams[c] = heightSort(T.teams[c], r.ord); });   // 팀 안은 늘 키 큰 순(실력 순서가 드러나지 않게)
       var autoRun = function () {
         var refs = r.players.filter(function (p) { return p.ref && T.sel[p.ref]; }).map(function (p) { return p.ref; });
         if (refs.length < 2) { toast('나눌 참석자가 2명 이상 있어야 해요.'); return; }

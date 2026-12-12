@@ -1965,7 +1965,7 @@
         h('button', { class: 'btn' + (apply ? ' btn--ghost' : ''), type: 'button', text: '🎉 행사 참석', onclick: function () { f.kind = '행사'; render(); } }),
         h('button', { class: 'btn' + (apply ? '' : ' btn--ghost'), type: 'button', text: '📢 신청 받기', onclick: function () { f.kind = '신청'; render(); } })),
       h('small', { class: 'fine', text: apply ? '단체 주문·접수처럼 마감일까지 신청을 받아요. 버튼 기본 이름은 "신청".' : '송별회·회식처럼 날짜·시간에 모이는 행사예요. 버튼 기본 이름은 "참석 신청".' })));
-    box.appendChild(h('label', { class: 'field' }, h('span', { text: '제목 (배너에 그대로 보여요)' }), inp('title', { type: 'text', maxlength: '60', placeholder: apply ? '예: GTB 타월 제작 1인 1장 무료, 추가 구매 1만원/장' : '예: 박성근(전 회장) 송별회 겸 연말회식' })));
+    box.appendChild(h('label', { class: 'field' }, h('span', { text: '제목 (배너에 그대로 보여요)' }), inp('title', { type: 'text', maxlength: '60', placeholder: apply ? '예: GTB 타월 제작 1인 1장 무료, 추가 구매 1만원/장' : '예: 송별회 겸 연말회식' })));
     box.appendChild(h('div', { class: 'row2' },
       h('label', { class: 'field' }, h('span', { text: apply ? '마감 날짜' : '날짜' }), inp('date', { type: 'date' })),
       h('label', { class: 'field' }, h('span', { text: apply ? '마감 시간' : '시간' }), inp('time', { type: 'time' }))));
@@ -3280,7 +3280,7 @@
     else box.appendChild(h('p', { class: 'fine', style: 'margin:6px 0', text: '이 모임 명단에 해당하는 규칙이 없어요.' }));
     box.appendChild(h('p', { class: 'fine', style: 'margin:6px 0 0', text: '[자동 구성]은 이 규칙을 지켜서 나눠요. 손으로 옮기다 어기면 ⚠ 로 알려 줘요.' }));
     if (r.staff) {
-      var ta = h('textarea', { rows: '2', class: 'rules__edit', 'aria-label': '팀 규칙 고치기', placeholder: '예: 김도현 ≠ 김대섭; 홍길동 = 김철수' });
+      var ta = h('textarea', { rows: '2', class: 'rules__edit', 'aria-label': '팀 규칙 고치기', placeholder: '예: 홍길동 ≠ 김철수; 이영희 = 박민수' });
       ta.value = r.rulesText || '';
       box.appendChild(h('p', { class: 'fine', style: 'margin:10px 0 4px', text: '운영진: 규칙 고치기 — "갑 ≠ 을" 다른 팀, "갑 = 을" 같은 팀, 여러 개는 ; 로 구분(대화명 그대로).' }));
       box.appendChild(ta);
@@ -4094,8 +4094,13 @@
   var deepQs = ['draft', 'teams', 'notice', 'rank', 'tab', 'fee', 'bill', 'day', 'rate'].filter(function (k) { return q[k] !== undefined; })
     .map(function (k) { return k + '=' + encodeURIComponent(q[k]); }).join('&');
   if (deepQs) session('gtb.deep', deepQs);                                         // 페이지 직접 링크: 로그인을 거쳐 돌아와도 열리도록 기억해 둔다
-  if ((CAME_BACK || deepQs) && window.history && window.history.replaceState) window.history.replaceState(null, '', window.location.pathname);   // 주소창의 인가 코드·값은 바로 지운다
-  selfUrl = window.location.origin + window.location.pathname.replace(/\/index\.html$/, '/');
+  // 빠른 서버 주소(…/s)에서 바로 열린 경우: 주소창에 늘 고정 링크(…/s?next=1)가 보이게 한다.
+  // 그래야 이 페이지 주소를 그대로 복사해 단톡방에 붙였을 때 카톡 미리보기에 다가오는 모임과 참석 인원이 나온다.
+  var ATFAST = /\/s\/?$/.test(window.location.pathname);
+  if (ATFAST && q.app !== undefined) session('gtb.app', '1');                        // 시험 주소(&app=1)로 들어온 경우: 새로고침해도 이 주소에 머물게 꼬리를 남긴다
+  var homePath = ATFAST ? window.location.pathname.replace(/\/$/, '') + '?next=1' + (session('gtb.app') ? '&app=1' : '') : window.location.pathname;
+  if ((ATFAST || CAME_BACK || deepQs) && window.history && window.history.replaceState) window.history.replaceState(null, '', homePath);   // 주소창의 인가 코드·값은 바로 지운다
+  selfUrl = window.location.origin + window.location.pathname.replace(/\/index\.html$/, '/').replace(/\/s\/$/, '/s');
 
   function boot() {
     var ask = { back: selfUrl };

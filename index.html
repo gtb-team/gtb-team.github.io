@@ -2128,11 +2128,6 @@
             return h('button', { class: 'leaf__mvp' + (e.mvp.mine ? '' : ' leaf__mvp--todo'), type: 'button', 'aria-label': 'MVP 투표: ' + e.title + ' (' + mvpCloseWords() + ' 마감)', onclick: function () { openMvp(e); } },
               '🏆 MVP', h('b', { text: e.mvp.mine ? '내 표: ' + e.mvp.mine : '투표하기' }), e.mvp.total ? h('i', { text: e.mvp.total + '표' }) : null, h('small', { class: 'leaf__mvp-close', text: mvpCloseWords(true) + ' 마감' }));
           }),
-          pageLink('day=' + date) ? h('button', { class: 'leaf__link', type: 'button', 'aria-label': dayLabel(date) + ' 모임 링크 복사', onclick: function () {
-            // t=지금 시각: 카톡이 미리보기(참석·연습·대기 인원)를 새로 받아 가게 한다
-            var t = new Date(Date.now() + (window.__clockSkew || 0) + 9 * 3600e3).toISOString().slice(5, 16).replace(/[-T:]/g, '');
-            copyText(shareLink('day=' + date + '&t=' + t), dayLabel(date) + ' 모임 링크를 복사했어요.');
-          } }, '🔗 링크') : null,
           // 고정 링크(다가오는 모임에만): 날짜·시각이 들어 있지 않아 언제 올려도 그때의 다음 모임과 참석 인원을 보여 준다(빠른 서버의 /s?next=1).
           // 기본 주소(gtb-team.github.io)로는 안 된다: 정적 페이지라 미리보기가 고정이고, 카카오는 다른 사이트를 가리키는 og:url 을 따라가지 않았다(2026-12 확인)
           next && fastUrl() && pageLink('next=1') ? h('button', { class: 'leaf__link', type: 'button', title: shareLink('next=1'), 'aria-label': '다음 모임 고정 링크 복사(언제 올려도 그때의 다음 모임이 보여요)', onclick: function () {

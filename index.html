@@ -3730,7 +3730,7 @@
   }
 
   /* ---------- 팀장전(팀장 픽) ---------- */
-  /** 직접 링크(?notice= · ?rank= · ?day= · ?draft= · ?teams= · ?fee= · ?bill=)로 들어온 경우: 목록이 준비되면 그 화면을 바로 연다 */
+  /** 직접 링크(?notice= · ?rank= · ?day= · ?draft= · ?teams= · ?fee= · ?bill= · ?next=)로 들어온 경우: 목록이 준비되면 그 화면을 바로 연다 */
   function openDeepLink() {
     var deep = session('gtb.deep');
     if (!deep || S.view !== 'main' || !S.data || S.data.stage !== 'ready') return;
@@ -3750,6 +3750,10 @@
     else if (p.rate !== undefined) { if (d.rate) openRate(); else toast('선수 평가는 평가위원만 볼 수 있어요.'); }
     else if (M.test(p.bill || '')) { if (d.me.isStaff) openBillNotice(p.bill); else toast('운영진만 볼 수 있는 화면이에요.'); }
     else if (D.test(p.day || '')) goToDay(p.day, false);
+    else if (p.next !== undefined) {                       // 고정 링크: 다가오는 모임 칸으로(없으면 그대로 둔다)
+      var nx = document.querySelector('.day--next');
+      if (nx && /^day-\d{4}-\d{2}-\d{2}$/.test(nx.id)) goToDay(nx.id.slice(4), true);
+    }
   }
   /** 그날 모임으로 이동. 불러온 구간 밖이면 그 날짜까지 넓혀서 다시 받아 온다 */
   function goToDay(date, retried) {
@@ -4095,6 +4099,7 @@
   CAME_BACK = !!(q.code || q.error);
   var deepQs = ['draft', 'teams', 'notice', 'rank', 'tab', 'fee', 'bill', 'day', 'rate'].filter(function (k) { return q[k] !== undefined; })
     .map(function (k) { return k + '=' + encodeURIComponent(q[k]); }).join('&');
+  if (!deepQs && q.next !== undefined) deepQs = 'next=1';                          // 고정 링크(…/s?next=1): 다가오는 모임 칸으로
   if (deepQs) session('gtb.deep', deepQs);                                         // 페이지 직접 링크: 로그인을 거쳐 돌아와도 열리도록 기억해 둔다
   // 빠른 서버 주소(…/s)에서 바로 열린 경우: 주소창에 늘 고정 링크(…/s?next=1)가 보이게 한다.
   // 그래야 이 페이지 주소를 그대로 복사해 단톡방에 붙였을 때 카톡 미리보기에 다가오는 모임과 참석 인원이 나온다.

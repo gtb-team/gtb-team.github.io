@@ -737,6 +737,8 @@
   function pageLink(qs) { return REMOTE && selfUrl ? selfUrl + '?' + qs : ''; }
   /** 단톡방에 붙일 링크: 빠른 서버의 /s 주소(카톡이 그 화면의 제목·요약·대표 이미지로 미리보기를 보여 주고, 누르면 이 화면으로 넘어온다) */
   function shareLink(qs) { var f = fastUrl(); return f && pageLink(qs) ? f + '/s?' + qs : pageLink(qs); }
+  /** 지금 시각 꼬리표(월일시분, 한국 시각). 카톡은 같은 주소의 미리보기를 한 시간쯤 저장해 두므로, 주소 끝에 이것을 붙여 매번 새 주소로 보이게 한다(서버는 t 를 무시한다) */
+  function stampTag() { return new Date(Date.now() + (window.__clockSkew || 0) + 9 * 3600e3).toISOString().slice(5, 16).replace(/[-T:]/g, ''); }
   function shareBtn(qs, extra) {
     var url = shareLink(qs);
     if (!url) return null;
@@ -2131,7 +2133,7 @@
           // 고정 링크(다가오는 모임에만): 날짜·시각이 들어 있지 않아 언제 올려도 그때의 다음 모임과 참석 인원을 보여 준다(빠른 서버의 /s?next=1).
           // 기본 주소(gtb-team.github.io)로는 안 된다: 정적 페이지라 미리보기가 고정이고, 카카오는 다른 사이트를 가리키는 og:url 을 따라가지 않았다(2026-12 확인)
           next && fastUrl() && pageLink('next=1') ? h('button', { class: 'leaf__link', type: 'button', title: shareLink('next=1'), 'aria-label': '다음 모임 고정 링크 복사(언제 올려도 그때의 다음 모임이 보여요)', onclick: function () {
-            copyText(shareLink('next=1'), '다음 모임 고정 링크를 복사했어요.');
+            copyText(shareLink('next=1&t=' + stampTag()), '다음 모임 고정 링크를 복사했어요.');   // t=지금 시각: 붙여 넣을 때마다 카톡이 미리보기를 새로 읽어 가게
           } }, '📌 고정 링크') : null),
         h('div', { class: 'day__events' }, bdayNote, byDate[date].map(function (ev) { return eventBlock(ev, d); }))));
     });
@@ -4098,8 +4100,13 @@
   // 그래야 이 페이지 주소를 그대로 복사해 단톡방에 붙였을 때 카톡 미리보기에 다가오는 모임과 참석 인원이 나온다.
   var ATFAST = /\/s\/?$/.test(window.location.pathname);
   if (ATFAST && q.app !== undefined) session('gtb.app', '1');                        // 시험 주소(&app=1)로 들어온 경우: 새로고침해도 이 주소에 머물게 꼬리를 남긴다
-  var homePath = ATFAST ? window.location.pathname.replace(/\/$/, '') + '?next=1' + (session('gtb.app') ? '&app=1' : '') : window.location.pathname;
-  if ((ATFAST || CAME_BACK || deepQs) && window.history && window.history.replaceState) window.history.replaceState(null, '', homePath);   // 주소창의 인가 코드·값은 바로 지운다
+  // 주소 끝의 t=지금 시각: 카톡이 같은 주소의 미리보기를 한 시간쯤 저장해 두기 때문에, 복사할 때마다 새 주소가 되게 해서 늘 지금 인원을 읽어 가게 한다
+  var homePath = function () {
+    return ATFAST ? window.location.pathname.replace(/\/$/, '') + '?next=1&t=' + stampTag() + (session('gtb.app') ? '&app=1' : '') : window.location.pathname;
+  };
+  var canReplace = !!(window.history && window.history.replaceState);
+  if ((ATFAST || CAME_BACK || deepQs) && canReplace) window.history.replaceState(null, '', homePath());   // 주소창의 인가 코드·값은 바로 지운다
+  if (ATFAST && canReplace) window.setInterval(function () { try { window.history.replaceState(null, '', homePath()); } catch (e) { /* 무시 */ } }, 30000);
   selfUrl = window.location.origin + window.location.pathname.replace(/\/index\.html$/, '/').replace(/\/s\/$/, '/s');
 
   function boot() {

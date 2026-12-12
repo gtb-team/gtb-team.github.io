@@ -2132,7 +2132,11 @@
             // t=지금 시각: 카톡이 미리보기(참석·연습·대기 인원)를 새로 받아 가게 한다
             var t = new Date(Date.now() + (window.__clockSkew || 0) + 9 * 3600e3).toISOString().slice(5, 16).replace(/[-T:]/g, '');
             copyText(shareLink('day=' + date + '&t=' + t), dayLabel(date) + ' 모임 링크를 복사했어요.');
-          } }, '🔗 링크') : null),
+          } }, '🔗 링크') : null,
+          // 고정 링크(다가오는 모임에만): 날짜·시각이 들어 있지 않아 언제 올려도 그때의 다음 모임과 참석 인원을 보여 준다. 한 번 복사해 두고 계속 쓰면 된다
+          next && pageLink('next=1') ? h('button', { class: 'leaf__link', type: 'button', title: shareLink('next=1'), 'aria-label': '다음 모임 고정 링크 복사(언제 올려도 그때의 다음 모임이 보여요)', onclick: function () {
+            copyText(shareLink('next=1'), '고정 링크를 복사했어요. 언제 올려도 그때의 다음 모임과 참석 인원이 보여요.');
+          } }, '📌 고정 링크') : null),
         h('div', { class: 'day__events' }, bdayNote, byDate[date].map(function (ev) { return eventBlock(ev, d); }))));
     });
     out.push(d.hasFuture

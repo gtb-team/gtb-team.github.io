@@ -580,7 +580,7 @@
   var CAME_BACK = false;                       // 카카오 로그인에서 방금 돌아온 접속인지
   var DOW = ['일', '월', '화', '수', '목', '금', '토'];
   var app = document.getElementById('app');
-  var S = { token: '', data: null, tab: 'events', justApplied: '', form: null, editName: false, recent: null, view: 'main', fee: null, feePick: null, drafts: {}, asMember: false, contacts: {}, dep: null, frev: null, fdays: null, gadm: null, prof: null, gprof: null, draft: null, draftTimer: null, capPick: {},
+  var S = { token: '', data: null, srv: false, warn: null, tab: 'events', justApplied: '', form: null, editName: false, recent: null, view: 'main', fee: null, feePick: null, drafts: {}, asMember: false, contacts: {}, dep: null, frev: null, fdays: null, gadm: null, prof: null, gprof: null, draft: null, draftTimer: null, capPick: {},
     range: null, loadingMore: false, scroll: { mode: 'anchor' } };
   var memToken = '';
 
@@ -755,8 +755,8 @@
     payload = payload || {};
     if (S.range) { payload.from = S.range.from; payload.to = S.range.to; }   // 위·아래로 더 불러온 구간을 유지
     if (S.asMember) payload.asMember = true;                                 // 운영진의 회원 화면 미리보기
-    if (REMOTE && READ_FAST[action] && fastUrl()) {
-      return fastPost(action, S.token, payload).then(null, function (e) { if (e && e.final) throw e; return post(action, S.token, payload); });   // 안 되면(옛 판 포함) 원본에 묻는다
+    if (REMOTE && (READ_FAST[action] || S.srv) && fastUrl()) {               // S.srv: 저장 서버가 켜져 있음 → 바꾸는 요청도 서버로(시트를 기다리지 않는다)
+      return fastPost(action, S.token, payload, !READ_FAST[action]).then(null, function (e) { if (e && e.final) throw e; return post(action, S.token, payload); });   // 안 되면(옛 판 포함) 원본에 묻는다
     }
     if (REMOTE) return post(action, S.token, payload);
     return new Promise(function (resolve, reject) {
@@ -828,22 +828,34 @@
     load(true).then(function () { fn(true); });
   }
 
-  /** Cloudflare 에 읽기만 묻는다. 4초 안에 답이 없거나 처리할 수 없다고 하면 실패(→ Apps Script 로) */
-  function fastPost(action, token, payload) {
+  /**
+   * Cloudflare 에 묻는다. 읽기는 4초 안에 답이 없거나 처리할 수 없다고 하면 실패(→ Apps Script 로).
+   * write(바꾸는 요청): 서버가 "내가 할 일이 아니다"(FALLBACK)라고 답할 때만 Apps Script 로 넘긴다.
+   * 답을 못 받은 경우에는 넘기지 않는다 — 이미 저장됐을 수 있으므로 두 번 처리되지 않게 하고, 최신 상태를 다시 받는다.
+   */
+  function fastPost(action, token, payload, write) {
     var u = fastUrl();
+    var lost = write ? { code: 'NETWORK', message: '연결이 고르지 않아요. 저장됐는지 화면을 다시 확인해 주세요.', final: true, unsure: true } : { code: 'FALLBACK' };
     return new Promise(function (resolve, reject) {
       if (!u || typeof fetch !== 'function') { reject({ code: 'FALLBACK' }); return; }
       var done = false;
-      var timer = window.setTimeout(function () { if (!done) { done = true; reject({ code: 'FALLBACK' }); } }, 4000);
+      var timer = window.setTimeout(function () { if (!done) { done = true; reject(lost); } }, write ? 20000 : 4000);
       fetch(u, { method: 'POST', credentials: 'omit', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify({ action: action, token: token || '', data: payload || {} }) })
         .then(function (r) { return r.json(); })
         .then(function (res) {
           if (done) return; done = true; window.clearTimeout(timer);
-          if (res && res.ok && (res.ver || 0) >= (S.maxVer || 0)) resolve(res.data);   // 내가 이미 본 것보다 옛 판이면 쓰지 않는다
+          if (res && res.off) { S.srv = false; S.warn = null; }
+          if (res && res.srv) {                                                          // 저장 서버의 답: 언제나 최신이고 그 자체로 끝이다
+            S.srv = true; S.warn = res.warn || null;
+            if (res.ok) { if (res.ver > (S.maxVer || 0)) S.maxVer = res.ver; resolve(res.data); }
+            else if (res.code === 'FALLBACK') reject({ code: 'FALLBACK' });
+            else reject({ code: res.code, message: res.message, final: true });
+          }
+          else if (res && res.ok && (res.ver || 0) >= (S.maxVer || 0)) resolve(res.data);   // 내가 이미 본 것보다 옛 판이면 쓰지 않는다
           else if (res && res.code === 'LIMIT') reject({ code: 'LIMIT', message: res.message, final: true });   // 조회 제한은 Apps Script 로 돌리지 않는다
           else reject({ code: 'FALLBACK' });
-        }, function () { if (!done) { done = true; window.clearTimeout(timer); reject({ code: 'FALLBACK' }); } });
+        }, function () { if (!done) { done = true; window.clearTimeout(timer); reject(lost); } });
     });
   }
 
@@ -882,7 +894,7 @@
       setBusy(false);
       if (handleAuth(err)) return false;
       toast(err.message || '처리하지 못했어요.');
-      if (err.code !== 'INPUT' && err.code !== 'DUP' && err.code !== 'NETWORK') load(true);
+      if (err.code !== 'INPUT' && err.code !== 'DUP' && (err.code !== 'NETWORK' || err.unsure)) load(true);
       return false;
     });
   }
@@ -915,7 +927,7 @@
       S.data = prev; render();                          // 실패: 누르기 전 화면으로
       if (handleAuth(err)) return false;
       toast(err.message || '처리하지 못했어요.');
-      if (!staff && err.code !== 'INPUT' && err.code !== 'DUP' && err.code !== 'NETWORK') load(true);
+      if (!staff && err.code !== 'INPUT' && err.code !== 'DUP' && (err.code !== 'NETWORK' || err.unsure)) load(true);
       return false;
     });
   }
@@ -1224,6 +1236,13 @@
       h('button', { class: 'linkbtn', type: 'button', text: '대화명을 잘못 적었어요', onclick: function () { S.editName = true; render(); } }));
   }
 
+  /** 저장 서버와 구글 시트 사이에 운영진이 봐야 할 일(운영진 화면에만) */
+  function srvWarnText(w) {
+    var k = Object.keys(w.held || {});
+    if (k.length) return '시트에서 ' + k.map(function (n) { return '[' + n + '] ' + w.held[n] + '줄'; }).join(', ') + '이 한꺼번에 사라져서 앱에는 반영하지 않았어요. 시트 메뉴 [모임관리 → 빠른 저장(서버)]에서 되살리거나 앱에서도 지울 수 있어요.';
+    return '구글 시트에 아직 못 적은 것이 ' + w.n + '건 있어요(' + w.late + '분째). 앱은 정상이고, 연결되면 저절로 적혀요.';
+  }
+
   /* ---------- 모임 목록 ---------- */
   function renderMain(d) {
     var stick = h('div', { class: 'stick', id: 'stick' },
@@ -1239,6 +1258,7 @@
       stick.appendChild(h('div', { class: 'preview' }, h('span', { text: '회원 화면 미리보기 중 (운영진 권한 없음)' }),
         h('button', { class: 'linkbtn', type: 'button', text: '운영진 화면으로', onclick: function () { S.asMember = false; S.scroll = { mode: 'anchor' }; load(); } })));
     }
+    if (d.me.isStaff && S.warn) stick.appendChild(h('div', { class: 'preview', role: 'status' }, h('span', { text: srvWarnText(S.warn) })));
     if (d.rp && !(d.me.isStaff && S.tab === 'admin')) stick.appendChild(rpBand(d.rp));
     if (d.notices && d.notices.length && !(d.me.isStaff && S.tab === 'admin')) d.notices.forEach(function (x) { stick.appendChild(noticeBand(x)); });
     var root = h('div', { class: 'sheet' }, stick);
@@ -4139,6 +4159,7 @@
         : post('boot', '', ask);
       first.then(function (b) {
         if (!b.fast) rememberFast(b.fastUrl);          // Apps Script 가 알려 준 빠른 읽기 주소를 기억(꺼졌으면 지움)
+        if (b.srv) S.srv = true;                       // 저장 서버가 켜져 있음
         setBusy(false); S.stale = false; BOOT = b;
         if (early && !b.token) { S.data = null; }           // 로그인이 풀렸다면 기억해 둔 화면은 버린다
         if (early && b.state && b.state.today !== early.today) S.scroll = { mode: 'anchor' };   // 날짜가 바뀌었으면 다가오는 모임 위치로 다시 맞춘다

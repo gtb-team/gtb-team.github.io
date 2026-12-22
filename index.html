@@ -1241,6 +1241,7 @@
   function srvWarnText(w) {
     var k = Object.keys(w.held || {});
     if (k.length) return '시트에서 ' + k.map(function (n) { return '[' + n + '] ' + w.held[n] + '줄'; }).join(', ') + '이 한꺼번에 사라져서 앱에는 반영하지 않았어요. 시트 메뉴 [모임관리 → 빠른 저장(서버)]에서 되살리거나 앱에서도 지울 수 있어요.';
+    if (w.diff) return '앱과 구글 시트의 내용이 다른 곳이 있어요. 시트 메뉴 [모임관리 → 빠른 저장(서버) → 상태 보기]를 캡처해 앱 담당자에게 보내 주세요.';
     return '구글 시트에 아직 못 적은 것이 ' + w.n + '건 있어요(' + w.late + '분째). 앱은 정상이고, 연결되면 저절로 적혀요.';
   }
 

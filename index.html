@@ -509,7 +509,6 @@
   .panel + .panel { border-top: 1px dashed var(--line); }
   .panel h2 { margin: 0 0 4px; font-size: 18px; font-weight: 800; }
   .panel > p { margin: 0 0 12px; font-size: 14px; color: var(--ink-2); }
-  .past > summary { cursor: pointer; padding: 2px 0 16px; font-size: 18px; font-weight: 800; }
   .req { display: flex; align-items: center; gap: 10px; padding: 12px 0; border-top: 1px solid var(--line); }
   .req__who { flex: 1; min-width: 0; }
   .req__who b { display: block; font-size: 16px; }
@@ -523,6 +522,7 @@
   .check { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; font-size: 15px; }
   .check input { width: 20px; height: 20px; }
   .result { margin: 0 0 12px; padding: 0 0 0 18px; font-size: 13px; color: var(--ink-2); }
+  .result li + li { margin-top: 4px; }
   .field { display: block; margin-bottom: 12px; }
   .field > span { display: block; margin-bottom: 4px; font-size: 14px; font-weight: 700; }
   .field small { font-weight: 400; color: var(--ink-2); }
@@ -559,11 +559,46 @@
   .names li.is-pending > * { border-style: dashed; opacity: .7; }
   .cmt--pending { opacity: .6; }
   @media (prefers-reduced-motion: reduce) { .done--new, .bar { animation: none; } }
-  .admin-links { display: flex; justify-content: center; align-items: center; gap: 10px; padding: 14px 16px 12px; border-bottom: 1px dashed var(--line); font-weight: 700; font-size: 15px; }
-  .admin-links a { color: var(--sat); text-decoration: none; padding: 4px 2px; }
-  .admin-links a:active, .admin-links a:hover { text-decoration: underline; }
-  .admin-links__sep { color: var(--line); font-weight: 400; }
-  .admin-links + .panel { border-top: 0; }
+  /* 운영진 메뉴 첫 화면: 시트 열기 → 승인 대기 → 자주 쓰는 큰 칸 → 가끔 쓰는 줄 → [더 보기] */
+  .asheets { display: flex; align-items: center; gap: 8px; padding: 12px 16px 2px; font-size: 13px; color: var(--ink-2); }
+  .asheets a { flex: 1; display: grid; place-items: center; min-height: 38px; border: 1px solid var(--line); border-radius: 8px; color: var(--sat); font-size: 14px; font-weight: 700; text-decoration: none; }
+  .atiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 12px 16px 10px; }
+  .atile { min-height: 84px; padding: 14px 12px 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--note-bg); color: var(--ink); text-align: left; }
+  .atile b { display: block; font-size: 17px; font-weight: 800; }
+  .atile span { display: block; margin-top: 3px; font-size: 13px; color: var(--ink-2); }
+  .atile.is-todo span { color: var(--sun); font-weight: 700; }
+  .arows { margin: 0 16px; }
+  .arow { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 46px; padding: 4px 2px; border: 0; border-top: 1px solid var(--line); background: none; color: var(--ink); font-size: 15px; font-weight: 600; text-align: left; }
+  .arow small { font-size: 13px; font-weight: 400; color: var(--ink-2); }
+  .arow::after { content: '›'; margin-left: auto; font-size: 18px; color: var(--ink-2); }
+  .amore { margin: 0 16px; border-top: 1px solid var(--line); }
+  .amore > summary { padding: 13px 2px; cursor: pointer; font-size: 14px; color: var(--ink-2); }
+  .amore .arow { min-height: 42px; padding-left: 16px; font-size: 14px; font-weight: 400; }
+  .atodo { margin: 12px 16px 0; padding: 12px 12px 2px; border: 1px solid var(--sun); border-radius: 12px; }
+  .atodo h2 { margin: 0; font-size: 15px; font-weight: 800; color: var(--sun); }
+  .atodo > p { margin: 2px 0 8px; font-size: 13px; color: var(--ink-2); }
+  /* 한 가지 일만 여는 화면 */
+  .tabs--sub { align-items: center; gap: 4px; }
+  .tabs .aback { color: var(--sat); }
+  .tabs--sub b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15.5px; font-weight: 800; }
+  .apage { padding-top: 10px; }
+  .tabs .ahelp { margin-left: auto; color: var(--ink-2); font-size: 13px; font-weight: 400; text-decoration: underline; text-underline-offset: 3px; }
+  .panel > .atip { margin: 2px 0 12px; padding: 10px 12px; border-radius: 8px; background: var(--note-bg); font-size: 13px; }
+  .is-busy .awaiting__fail { display: none; }
+  body:not(.is-busy) .awaiting__load { display: none; }
+  .drow { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0 10px; padding: 8px 0; }
+  .drow[hidden] { display: none; }
+  .drow__who { grid-column: 1; }
+  .drow__who span + span { margin-left: 8px; font: 500 14px/1 var(--num); color: var(--ink-2); }
+  .drow .dep__sub { grid-column: 1; margin: 2px 0 0; }
+  .drow .dep__act { grid-column: 2; grid-row: 1 / span 2; }
+  .fold { border-top: 1px solid var(--line); }
+  .fold > summary { padding: 12px 0; cursor: pointer; font-size: 15px; font-weight: 800; }
+  .fold > summary small { margin-left: 4px; font-size: 13px; font-weight: 400; color: var(--ink-2); }
+  .fold > summary small.is-todo { color: var(--sun); font-weight: 700; }
+  .fold > .grp:first-of-type { margin-top: 0; }
+  .fold .fine, .adjust .fine { color: var(--ink-2); }
+  .fold .pair { margin-bottom: 4px; }
 </style>
 </head>
 <body>
@@ -593,7 +628,7 @@
   var CAME_BACK = false;                       // 카카오 로그인에서 방금 돌아온 접속인지
   var DOW = ['일', '월', '화', '수', '목', '금', '토'];
   var app = document.getElementById('app');
-  var S = { token: '', data: null, srv: false, warn: null, tab: 'events', justApplied: '', form: null, editName: false, recent: null, view: 'main', fee: null, feePick: null, drafts: {}, asMember: false, contacts: {}, dep: null, frev: null, fdays: null, gadm: null, prof: null, gprof: null, draft: null, draftTimer: null, capPick: {},
+  var S = { token: '', data: null, srv: false, warn: null, tab: 'events', adm: '', admNew: false, admTip: false, admPushed: false, admY: 0, admMore: false, nopen: false, recOpen: {}, justApplied: '', form: null, editName: false, recent: null, view: 'main', fee: null, feePick: null, drafts: {}, asMember: false, contacts: {}, dep: null, frev: null, fdays: null, gadm: null, prof: null, gprof: null, draft: null, draftTimer: null, capPick: {},
     range: null, loadingMore: false, scroll: { mode: 'anchor' } };
   var memToken = '';
 
@@ -1302,7 +1337,7 @@
           d.rate ? rateBtn(d.rate) : null,
           GAME_BTN && gameUrl() ? h('button', { class: 'iconbtn', type: 'button', 'aria-label': 'GTB 농구 게임', title: 'GTB 농구 게임', onclick: function () { window.location.href = gameUrl(); } }, ballIcon()) : null,
           h('button', { class: 'iconbtn', type: 'button', 'aria-label': '이달의 순위', title: '이달의 순위', onclick: function () { openRank(); } }, trophyIcon()),
-          h('button', { class: 'iconbtn', type: 'button', 'aria-label': '새로고침', title: '새로고침', onclick: function () { load().then(function () { toast('최신 상태예요.'); }); } }, refreshIcon()),
+          h('button', { class: 'iconbtn', type: 'button', 'aria-label': '새로고침', title: '새로고침', onclick: function () { load().then(function () { toast('최신 상태예요.'); if (S.tab === 'admin' && S.adm) { S.admNew = true; render(); } }); } }, refreshIcon()),
           h('button', { class: 'feelink', type: 'button', text: '월회비 신청', onclick: openFee }))));
     if (S.asMember) {
       stick.appendChild(h('div', { class: 'preview' }, h('span', { text: '회원 화면 미리보기 중 (운영진 권한 없음)' }),
@@ -1314,7 +1349,7 @@
     var root = h('div', { class: 'sheet' }, stick);
     if (d.me.isStaff) {
       var n = d.admin ? d.admin.pending.length : 0;
-      stick.appendChild(h('div', { class: 'tabs', role: 'tablist' },
+      stick.appendChild(S.tab === 'admin' && S.adm ? admBar() : h('div', { class: 'tabs', role: 'tablist' },
         h('button', { type: 'button', role: 'tab', 'aria-selected': String(S.tab === 'events'), text: '모임', onclick: function () { S.tab = 'events'; S.scroll = { mode: 'top' }; render(); } }),
         h('button', { type: 'button', role: 'tab', 'aria-selected': String(S.tab === 'admin'), onclick: function () { S.tab = 'admin'; S.scroll = { mode: 'top' }; render(); } },
           '운영진 메뉴', n ? h('span', { class: 'badge', text: String(n), 'aria-label': '승인 대기 ' + n + '명' }) : null)));
@@ -1632,33 +1667,34 @@
       function (err) { setBusy(false); if (!handleAuth(err)) toast(err.message || '불러오지 못했어요.'); });
   }
   function rateAdminView() {
+    autoLoad(function () { loadRateAdm(); });
     var box = h('section', { class: 'panel' }, h('h2', { text: '선수 평가' }));
-    if (!S.rateAdm) {
-      box.appendChild(h('p', { text: '운영진 전원(과 따로 정한 평가위원)이 회원을 공격·수비·활동량 0~5점으로 매기고, 매긴 사람들 점수의 평균으로 팀을 나눠요. 평가하는 사람은 자기 점수만 보고, 운영진은 사람별 점수를 모두 보고 평균을 ±0.1씩 보정할 수 있어요.' }));
-      box.appendChild(h('button', { class: 'btn btn--ghost', type: 'button', text: '평가 현황 불러오기', onclick: function () { loadRateAdm(); } }));
-      return box;
-    }
+    if (!S.rateAdm) { box.appendChild(awaiting(function () { loadRateAdm(); })); return box; }
     var A = S.rateAdm;
     var input = h('input', { type: 'text', value: A.text || '', placeholder: '운영진이 아닌 분만. 예: 홍길동, 김철수', maxlength: '300' });
-    box.appendChild(h('p', { class: 'fine', text: '운영진은 따로 적지 않아도 모두 평가할 수 있어요(맨 위 평가 아이콘).' }));
-    box.appendChild(h('label', { class: 'field' }, h('span', { text: '평가위원 추가 (운영진 아닌 분, 대화명을 쉼표로 구분)' }), input));
-    box.appendChild(h('button', { class: 'btn', type: 'button', text: '평가위원 저장', onclick: function () {
+    var set = h('details', { class: 'fold' }, h('summary', null, '평가위원 · 진행률', h('small', { text: A.raters.length + '명' })));
+    if (S.rateSet) set.open = true;
+    set.addEventListener('toggle', function () { S.rateSet = set.open; });
+    box.appendChild(set);
+    set.appendChild(h('p', { class: 'fine', text: '운영진은 따로 적지 않아도 모두 평가할 수 있어요(맨 위 평가 아이콘).' }));
+    set.appendChild(h('label', { class: 'field' }, h('span', { text: '평가위원 추가 (운영진 아닌 분, 대화명을 쉼표로 구분)' }), input));
+    set.appendChild(h('button', { class: 'btn', type: 'button', text: '평가위원 저장', onclick: function () {
       if (document.body.classList.contains('is-busy')) return;
       setBusy(true);
       call('ratersSave', { text: input.value }).then(function (r) { setBusy(false); r.sort = A.sort; r.dir = A.dir; r.showAll = A.showAll; r.q = A.q; r.open = A.open; S.rateAdm = r; render(); toast('평가위원을 저장했어요. 그분들 화면 맨 위에도 평가 아이콘이 생겨요.'); },
         function (err) { setBusy(false); if (!handleAuth(err)) toast(err.message || '저장하지 못했어요.'); });
     } }));
-    if (A.unknown && A.unknown.length) box.appendChild(h('p', { class: 'warn', text: '⚠ 회원 목록에서 찾지 못한 이름: ' + A.unknown.join(', ') + ' (대화명이 정확한지 확인해 주세요)' }));
+    if (A.unknown && A.unknown.length) set.appendChild(h('p', { class: 'warn', text: '⚠ 회원 목록에서 찾지 못한 이름: ' + A.unknown.join(', ') + ' (대화명이 정확한지 확인해 주세요)' }));
     var sb = shareBar('rate=1', h('span', { class: 'fine', text: '평가할 분들께 보낼 평가 화면 링크' }));
-    if (sb) box.appendChild(sb);
+    if (sb) set.appendChild(sb);
     if (A.raters.length) {
-      box.appendChild(h('h3', { text: '평가 진행률 (운영진·평가위원)' }));
-      box.appendChild(h('ul', { class: 'rate-raters' }, A.raters.map(function (x) {
+      set.appendChild(h('h3', { text: '평가 진행률 (운영진·평가위원)' }));
+      set.appendChild(h('ul', { class: 'rate-raters' }, A.raters.map(function (x) {
         var pct = x.total ? Math.round(x.done * 100 / x.total) : 0;
         return h('li', null, h('b', { text: x.name }), h('div', { class: 'rate-prog__bar' }, h('i', { style: 'width:' + pct + '%' })),
           h('span', { text: x.done + '/' + x.total }));
       })));
-    } else box.appendChild(h('p', { class: 'fine', text: '평가할 수 있는 사람이 없어요.' }));
+    } else set.appendChild(h('p', { class: 'fine', text: '평가할 수 있는 사람이 없어요.' }));
     var rated = A.rows.filter(function (x) { return x.n || x.adj; });
     box.appendChild(h('h3', { text: '점수 (' + rated.length + '명 평가·보정됨)' }));
     var SORTS = [{ k: 'name', t: '이름순' }, { k: 'gap', t: '의견 차' }, { k: 'few', t: '평가 적음' }, { k: 'h', t: '키 큰 순' }];   // 좁은 화면에서 한 줄에 들어가게 짧게
@@ -1895,18 +1931,11 @@
     veil.appendChild(picker);
     (send || veil.querySelector('.btn--ghost')).focus({ preventScroll: true });
   }
-  /** 운영진: 롤링페이퍼 모아보기(받는 분 본인에게는 서버가 내려 주지 않는다). 받는 동안만 위에 보이고, 마감되면 맨 아래 [지난 이벤트]로 옮겨 접어 둔다 */
+  /** 운영진: 롤링페이퍼 모아보기(받는 분 본인에게는 서버가 내려 주지 않는다). 받는 동안은 운영진 메뉴 줄로, 마감되면 [더 보기 → 지난 이벤트] 안에 */
   function openRpAlbum() {
     if (document.body.classList.contains('is-busy')) return;
     setBusy(true);
     call('rpList').then(function (r) { setBusy(false); rpAlbum(r); }, function (err) { setBusy(false); if (!handleAuth(err)) toast(err.message || '불러오지 못했어요.'); });
-  }
-  function rpAdminView(d) {
-    var rp = d.staff && d.staff.rp;
-    if (!rp || !rp.open) return null;
-    return h('section', { class: 'panel' }, h('h2', { text: '💌 롤링페이퍼 (' + rp.target + ' 회장님)' }),
-      h('p', { class: 'fine', style: 'margin:0 0 10px', text: rp.count + '명 참여 · 사진 ' + rp.photos + '장 · ' + whenText(rp.until) + ' 마감 · ' + rp.target + ' 님 화면에는 배너·팝업·이 메뉴가 보이지 않아요.' }),
-      h('button', { class: 'btn btn--ghost', type: 'button', text: '모아보기', onclick: openRpAlbum }));
   }
   function rpAlbum(r) {
     var last = document.activeElement;
@@ -2007,8 +2036,9 @@
   function noticePassed(x, d) { return String(x.when || '').slice(0, 10) < d.today; }
   function noticeOver(x, d) { return x.status === '닫힘' || noticePassed(x, d); }
   function saveNotice(payload, msg) {
-    var keep = S.nform; S.nform = null;                         // 성공하면 빈 양식으로, 실패하면 쓰던 내용 그대로
-    act('noticeSave', payload, msg).then(function (ok) { if (!ok) { S.nform = keep; render(); } });
+    var keep = S.nform, form = !payload.onlyStatus;             // 성공하면 양식을 닫고, 실패하면 쓰던 내용 그대로
+    if (form) { S.nform = null; S.nopen = false; S.nopt = undefined; }
+    act('noticeSave', payload, msg).then(function (ok) { if (!ok && form) { S.nform = keep; S.nopen = true; render(); } });
   }
   function noticeRow(x, d) {
     return h('div', { class: 'dep' },
@@ -2019,21 +2049,22 @@
         h('div', { class: 'dep__act' },
           h('button', { class: 'btn btn--ghost', type: 'button', text: '보기', onclick: function () { openNotice(x.id); } }),
           h('button', { class: 'btn btn--ghost', type: 'button', text: '고치기', onclick: function () {
-            S.nform = { id: x.id, title: x.title, date: x.when.slice(0, 10), time: x.when.slice(11, 16), place: x.place, body: x.body, image: x.image, video: x.video, status: x.status, kind: x.kind || '행사', qty: x.qty || '', btn: x.btn || '' }; S.nformJump = true; render();
+            S.nform = { id: x.id, title: x.title, date: x.when.slice(0, 10), time: x.when.slice(11, 16), place: x.place, body: x.body, image: x.image, video: x.video, status: x.status, kind: x.kind || '행사', qty: x.qty || '', btn: x.btn || '' }; S.nopen = true; S.nopt = undefined; S.nformJump = true; S.adm = 'notice'; render();
           } }),
           noticePassed(x, d) ? null : h('button', { class: 'btn btn--ghost', type: 'button', text: x.status === '닫힘' ? '다시 열기' : '닫기', onclick: function () {      // 날짜가 지난 것은 열어도 보이지 않으므로 [고치기]로 날짜부터 바꾼다
-            saveNotice({ id: x.id, onlyStatus: true, status: x.status === '닫힘' ? '진행' : '닫힘' }, x.status === '닫힘' ? '다시 열었어요' : '닫았어요. 맨 아래 [지난 이벤트]로 옮겼어요');
+            saveNotice({ id: x.id, onlyStatus: true, status: x.status === '닫힘' ? '진행' : '닫힘' }, x.status === '닫힘' ? '다시 열었어요' : '닫았어요. [더 보기 → 지난 이벤트]로 옮겼어요');
           } })));
   }
-  /** 운영진 메뉴 맨 아래: 끝난 이벤트와 마감된 롤링페이퍼. 눌러야 펼쳐진다 */
+  function liveNotices(d) { return ((d.staff && d.staff.notices) || []).filter(function (x) { return !noticeOver(x, d); }); }
+  function pastNotices(d) { return ((d.staff && d.staff.notices) || []).filter(function (x) { return noticeOver(x, d); }); }
+  function pastCount(d) { var rp = d.staff && d.staff.rp; return pastNotices(d).length + (rp && !rp.open ? 1 : 0); }
+  /** 끝난 이벤트와 마감된 롤링페이퍼([더 보기] 안) */
   function pastView(d) {
-    var list = ((d.staff && d.staff.notices) || []).filter(function (x) { return noticeOver(x, d); }), rp = d.staff && d.staff.rp;
+    admFresh();
+    var list = pastNotices(d), rp = d.staff && d.staff.rp;
     if (rp && rp.open) rp = null;
-    var n = list.length + (rp ? 1 : 0);
-    if (!n) return null;
-    var box = h('details', { class: 'panel past' }, h('summary', { text: '지난 이벤트 ' + n + '개' }));
-    if (S.pastOpen) box.open = true;                            // 버튼을 눌러 화면을 다시 그려도 펼친 채로 둔다
-    box.addEventListener('toggle', function () { S.pastOpen = box.open; });
+    var box = h('section', { class: 'panel' }, h('h2', { text: '지난 이벤트' }));
+    if (!list.length && !rp) box.appendChild(h('p', { text: '지난 이벤트가 없어요.' }));
     list.forEach(function (x) { box.appendChild(noticeRow(x, d)); });
     if (rp) {
       box.appendChild(h('div', { class: 'dep' },
@@ -2046,10 +2077,15 @@
 
   /** 운영진: 이벤트 공지 만들기·고치기·닫기 */
   function noticeAdminView(d) {
-    var list = ((d.staff && d.staff.notices) || []).filter(function (x) { return !noticeOver(x, d); });
-    var box = h('section', { class: 'panel' }, h('h2', { text: '이벤트 공지 (회식·단체 주문 등)' }),
-      h('p', { class: 'fine', style: 'margin:0 0 10px', text: '만들면 모든 회원 화면 맨 위에 띠 배너로 보이고(여러 개면 새로 올린 것이 위), 눌러서 신청·취소를 할 수 있어요(정산과 무관). 행사일·마감일 밤까지 보이고, [닫기]를 누르면 바로 사라져요. 끝난 것은 이 메뉴 맨 아래 [지난 이벤트]에 모여요.' }));
+    admFresh();
+    var list = liveNotices(d);
+    var box = h('section', { class: 'panel' }, h('h2', { text: '이벤트 공지' }));
+    if (!list.length) box.appendChild(h('p', { text: '진행 중인 이벤트가 없어요.' }));
     list.forEach(function (x) { box.appendChild(noticeRow(x, d)); });
+    if (!S.nopen) {
+      box.appendChild(h('button', { class: 'btn btn--ghost', type: 'button', style: 'margin-top:8px', text: '+ 새 이벤트 공지 만들기', onclick: function () { S.nopen = true; S.nformJump = true; render(); } }));
+      return box;
+    }
     var f = S.nform || (S.nform = { title: '', date: '', time: '19:00', place: '', body: '', image: '', video: '', status: '진행', kind: '행사', qty: '', btn: '' });
     var inp = function (k, attrs) { var el = h(attrs.tag || 'input', attrs); el.value = f[k] || ''; el.addEventListener('input', function () { f[k] = el.value; }); return el; };
     var apply = f.kind === '신청';
@@ -2065,20 +2101,24 @@
     box.appendChild(h('div', { class: 'row2' },
       h('label', { class: 'field' }, h('span', { text: apply ? '마감 날짜' : '날짜' }), inp('date', { type: 'date' })),
       h('label', { class: 'field' }, h('span', { text: apply ? '마감 시간' : '시간' }), inp('time', { type: 'time' }))));
-    box.appendChild(h('div', { class: 'row2' },
-      h('label', { class: 'field' }, h('span', null, '버튼 이름 ', h('small', { text: '(선택)' })), inp('btn', { type: 'text', maxlength: '10', placeholder: apply ? '신청' : '참석 신청' })),
-      h('label', { class: 'field' }, h('span', null, '수량 고르기 ', h('small', { text: '(선택)' })), inp('qty', { type: 'text', maxlength: '30', placeholder: '예: 추가 구매(장)' }))));
-    box.appendChild(h('p', { class: 'fine', style: 'margin:-4px 0 12px', text: '수량 고르기에 "추가 구매(장)"처럼 적으면, 신청 창에 [− 0장 +]가 생겨 장수를 고를 수 있어요(괄호 안은 단위). 비우면 수량 없이 신청만 받아요.' }));
     box.appendChild(h('label', { class: 'field' }, h('span', { text: '장소' }), inp('place', { type: 'text', maxlength: '80', placeholder: apply ? '(선택) 예: 체육관에서 나눠 드림' : '비우면 "추후 안내"' })));
     box.appendChild(h('label', { class: 'field' }, h('span', { text: '내용' }), inp('body', { tag: 'textarea', rows: '3', maxlength: '2000', placeholder: '안내 문구(선택)' })));
-    box.appendChild(h('label', { class: 'field' }, h('span', null, '이미지 주소 ', h('small', { text: '(선택, GitHub에 올린 파일: media/파일이름.jpg)' })), inp('image', { type: 'text', placeholder: 'media/farewell.jpg' })));
-    box.appendChild(h('label', { class: 'field' }, h('span', null, '영상 주소 ', h('small', { text: '(선택, mp4)' })), inp('video', { type: 'text', placeholder: 'media/farewell.mp4' })));
+    var opt = h('details', { class: 'fold' }, h('summary', null, '선택 항목', h('small', { text: '버튼 이름 · 수량 · 사진 · 영상' })));
+    if (S.nopt === undefined ? !!(f.btn || f.qty || f.image || f.video) : S.nopt) opt.open = true;
+    opt.addEventListener('toggle', function () { S.nopt = opt.open; });
+    opt.appendChild(h('div', { class: 'row2' },
+      h('label', { class: 'field' }, h('span', null, '버튼 이름 ', h('small', { text: '(선택)' })), inp('btn', { type: 'text', maxlength: '10', placeholder: apply ? '신청' : '참석 신청' })),
+      h('label', { class: 'field' }, h('span', null, '수량 고르기 ', h('small', { text: '(선택)' })), inp('qty', { type: 'text', maxlength: '30', placeholder: '예: 추가 구매(장)' }))));
+    opt.appendChild(h('p', { class: 'fine', style: 'margin:-4px 0 12px', text: '수량 고르기에 "추가 구매(장)"처럼 적으면, 신청 창에 [− 0장 +]가 생겨 장수를 고를 수 있어요(괄호 안은 단위). 비우면 수량 없이 신청만 받아요.' }));
+    opt.appendChild(h('label', { class: 'field' }, h('span', null, '이미지 주소 ', h('small', { text: '(선택, GitHub에 올린 파일: media/파일이름.jpg)' })), inp('image', { type: 'text', placeholder: 'media/photo.jpg' })));
+    opt.appendChild(h('label', { class: 'field' }, h('span', null, '영상 주소 ', h('small', { text: '(선택, mp4)' })), inp('video', { type: 'text', placeholder: 'media/video.mp4' })));
+    box.appendChild(opt);
     box.appendChild(h('div', { class: 'pair' },
       h('button', { class: 'btn', type: 'button', text: f.id ? '고친 내용 저장' : '공지 만들기', onclick: function () {
         var full = function (u) { u = String(u || '').trim(); return u ? mediaUrl(u) : ''; };
         saveNotice({ id: f.id || '', title: f.title, date: f.date, time: f.time, place: f.place, body: f.body, image: full(f.image), video: full(f.video), status: f.status || '진행', kind: f.kind || '행사', qty: f.qty || '', btn: f.btn || '' }, f.id ? '저장했어요' : '공지를 만들었어요');
       } }),
-      f.id ? h('button', { class: 'btn btn--ghost', type: 'button', text: '새로 쓰기', onclick: function () { S.nform = null; render(); } }) : null));
+      h('button', { class: 'btn btn--ghost', type: 'button', text: '취소', onclick: function () { S.nform = null; S.nopen = false; S.nopt = undefined; render(); } })));
     return box;
   }
 
@@ -2351,16 +2391,18 @@
   }
 
   /** 모임 카드 아래 버튼 줄: 운영진 도구(추가 등록 / 노쇼 체크)와 연락처(볼 수 있는 사람에게만) */
-  function staffTools(ev) {
+  function staffTools(ev, inAdm) {
     var d = S.data, staff = d.me.isStaff;
 
     if (!staff) return null;                                // 회원에게는 버튼 줄이 없다: 연락처·노쇼 체크·꼴찌는 이름을 눌러서
-    return h('div', { class: 'tools' },
-      ev.started ? h('button', { class: 'linkbtn', type: 'button', text: '운영진: 노쇼 체크', onclick: function () { noShowCheck(ev); } }) : null,
-      ev.started ? h('button', { class: 'linkbtn', type: 'button', text: ev.locked ? '운영진: 출결 확정 해제' : '운영진: 출결 확정', onclick: function () { confirmAttend(ev); } }) : null,
-      h('button', { class: 'linkbtn', type: 'button', text: '운영진: 추가 등록', onclick: function () { staffAdd(ev); } }),
-      h('button', { class: 'linkbtn', type: 'button', text: ev.practiceDay ? '운영진: 연습데이 해제' : '운영진: 연습데이 지정', onclick: function () { togglePracticeDay(ev); } }),
-      d.contactsOpen ? h('button', { class: 'linkbtn', type: 'button', 'aria-label': '참석 신청 회원 연락처', onclick: function () { showContacts(ev); } }, phoneIcon(), '연락처 전체') : null);
+    var pre = inAdm ? '' : '운영진: ';                       // 운영진 메뉴 안에서는 모두 운영진 일이라 머리말을 뺀다
+    var link = function (t, f) { return h('button', { class: 'linkbtn', type: 'button', text: pre + t, onclick: f }); };
+    var mark = ev.started ? ['노쇼 체크', function () { noShowCheck(ev); }] : null, lock = ev.started ? [ev.locked ? '출결 확정 해제' : '출결 확정', function () { confirmAttend(ev); }] : null;
+    var rest = [link('추가 등록', function () { staffAdd(ev); }), link(ev.practiceDay ? '연습데이 해제' : '연습데이 지정', function () { togglePracticeDay(ev); }),
+      d.contactsOpen ? h('button', { class: 'linkbtn', type: 'button', 'aria-label': '참석 신청 회원 연락처', onclick: function () { showContacts(ev); } }, phoneIcon(), '연락처 전체') : null];
+    if (!inAdm) return h('div', { class: 'tools' }, mark ? link(mark[0], mark[1]) : null, lock ? link(lock[0], lock[1]) : null, rest);
+    return [mark ? h('div', { class: 'pair' }, h('button', { class: 'btn btn--ghost', type: 'button', text: mark[0], onclick: mark[1] }),
+      h('button', { class: 'btn' + (ev.locked ? ' btn--ghost' : ''), type: 'button', text: lock[0], onclick: lock[1] })) : null, h('div', { class: 'tools' }, rest)];
   }
 
   /** 참석 신청한 회원(게스트 제외)의 연락처. 누를 때만 서버에서 받아 온다. */
@@ -2739,25 +2781,131 @@
       });
   }
 
-  function adminView(d) {
+  /* 첫 화면(admHome)에는 단추만 두고, 누르면 그 일만 따로 연다(admPage).
+   * 순서는 실제로 쓰는 횟수대로: 출결 확정(거의 매일) > 회비 승인·월 정산(월말마다) > 모임 만들기·평가(가끔) > 입금 자동확인·게스트 직접 신청(거의 안 씀 → [더 보기]) */
+  var ADM = {
+    attend: { t: '출석 체크', s: '노쇼 · 출결 확정', view: recentView,
+      tip: '노쇼 체크 시작 시각이 지난 모임(오늘 포함 최근 10일)이 나와요. [노쇼 체크]로 안 나온 사람을 한 번에 고르거나, 이름을 눌러 한 명씩 표시하세요. 표시가 없으면 참석 확정자는 나온 것으로, 대기자는 안 나온 것으로 정산돼요.' },
+    fee: { t: '회비 신청 승인', s: '입금 확인 후 승인', view: feeReviewView,
+      tip: '회원이 낸 월회비 신청 목록이에요. 들어온 금액과 신청이 맞는지 확인하고 [승인]을 누르면 입금 확인으로 표시되고 정산에 반영돼요(승인 전에는 지정요일 무료가 적용되지 않음). 중도 신청은 신청한 날부터 지정요일이 무료로 계산돼요.' },
+    bill: { t: '월 정산', s: '정산 · 공지 만들기', view: billView,
+      tip: '끝난 모임만 계산해 스프레드시트에 "정산 (월)" 시트를 만들어요. 지정요일·운영진은 참석비 무료, 그 외 일 참석비·급참비·노쇼비·게스트비가 회원별로 합산됩니다. 그 달 안 나온 회원도 0원으로 줄이 생겨요. 11월 정산부터는 지난 달 시트의 총계(안 낸 돈)가 미납(S)으로 자동으로 넘어오고, 낸 돈을 그 달 시트 납부(Q) 칸에 적으면 미납에서 바로 빠져요(총계 = 당월 합계 + 미납). 다시 누르면 그 달 시트를 새로 채우고, 미납·납부는 남아요(카톡 로그인 전인 사람은 [이월] 시트에 이름으로 적어 두면 가입 뒤 자동 연결). 정산 공지는 이미 만든 "정산 (월)" 시트를 그대로 읽어(손으로 고친 금액·미납·납부 포함) 대화명·지정요일·참석·합계만 담은 모바일용 정산표 이미지를 만들어요.' },
+    notice: { t: '이벤트 공지', s: '회식 · 단체 주문', view: noticeAdminView,
+      tip: '만들면 모든 회원 화면 맨 위에 띠 배너로 보이고(여러 개면 새로 올린 것이 위), 눌러서 신청·취소를 할 수 있어요(정산과 무관). 행사일·마감일 밤까지 보이고, [닫기]를 누르면 바로 사라져요. 끝난 것은 운영진 메뉴의 [더 보기 → 지난 이벤트]에 모여요.' },
+    days: { t: '월회비 지정요일 관리', view: feeDaysView,
+      tip: '회원의 월회비 지정요일을 운영진이 직접 고치거나, 신청 안 한 회원을 넣거나, 해제할 수 있어요. 정산은 마지막으로 정한 요일로 계산돼요(운영진이 정한 건 승인 없이 바로 반영).' },
+    create: { t: '모임 만들기', view: createView },
+    rate: { t: '선수 평가 · 키 · 포지션', view: rateAdminView,
+      tip: '운영진 전원(과 따로 정한 평가위원)이 회원을 공격·수비·활동량 0~5점으로 매기고, 매긴 사람들 점수의 평균으로 팀을 나눠요. 평가하는 사람은 자기 점수만 보고, 운영진은 사람별 점수를 모두 보고 평균을 ±0.1씩 보정할 수 있어요.' },
+    gprof: { t: '게스트 선수 정보', view: profileView,
+      tip: '게스트의 포지션(1~5)·키와 공격·수비·활동량(0~5)을 보고 고쳐요. 운영진만 볼 수 있어요. 팀 구성 화면에서도 바로 넣을 수 있고, 점수를 안 넣으면 2.5점으로 계산해요. 회원의 포지션·키는 [선수 평가 · 키 · 포지션]에서 고쳐요. 최근 60일 명단에 나온 게스트와 저장된 게스트가 나와요. 게스트 방 형식 이름(실명/키/포지션/나이)은 키·포지션을 이름에서 미리 채워요. 공격·수비·활동량(3 = 모임 평균)은 세 칸을 모두 적거나 모두 비워요. 적어 두면 같은 게스트가 다시 올 때 그대로 써요(이름 뒤 나이·포지션 글자가 달라져도 실명으로 찾아요). 흐린 숫자는 예전에 넣은 점수예요.' },
+    guest: { t: '게스트 직접 신청', view: guestAdminView,
+      tip: '게스트 방에서 비회원이 직접 신청한 내역이에요(내일 모임만, 입금 확인 후 참석 확정). 게스트 페이지 주소: https://gtb-team.github.io/guest.html' },
+    dep: { t: '입금 자동확인', view: depositView,
+      tip: '페이액션 알림 메일로 들어온 입금을 월회비 신청과 자동으로 맞춰요. 이름·금액이 맞지 않은 입금은 여기서 직접 연결하거나 "회비 아님"으로 정리해요.' },
+    fill: { t: '연락처·년생 명부 연결', view: fillView },
+    past: { t: '지난 이벤트', view: pastView },
+    help: { t: '시트에서 하는 일', view: helpView }
+  };
+  function adminView(d) { return S.adm && ADM[S.adm] ? admPage(d) : admHome(d); }
+
+  function admHome(d) {
+    var st = d.staff || {}, todo = st.todo || {}, live = liveNotices(d).length, past = pastCount(d), rp = st.rp && st.rp.open ? st.rp : null;
+    function tile(k, need) {                                    // need: 할 일이 있으면 그 말(빨간 글씨)
+      return h('button', { class: 'atile' + (need ? ' is-todo' : ''), type: 'button', onclick: function () { openAdm(k); } }, h('b', { text: ADM[k].t }), h('span', { text: need || ADM[k].s }));
+    }
+    function row(k, note) { return h('button', { class: 'arow', type: 'button', onclick: function () { openAdm(k); } }, ADM[k].t, note ? h('small', { text: note }) : null); }
+    var sheets = h('nav', { class: 'asheets', 'aria-label': '운영진 시트 바로가기' }, h('span', { text: '시트' }), [
+      ['참석관리', 'https://docs.google.com/spreadsheets/d/1EkbnAh2DTWCyX_BWEkJVzTjaoozUQOAZL1ixnQxKkEw/edit?usp=sharing'],
+      ['회원현황', 'https://docs.google.com/spreadsheets/d/1x_nYaCb0oebXcVQH2E8iZdZ2CT6nLSTJfRGewEjdkjM/edit?usp=sharing'],
+      ['가입신청', 'https://docs.google.com/spreadsheets/d/1r9xidcRqDNlPwkfBJsWbzZSm048gcApNig4aRe7F4L4/edit?usp=sharing']].map(function (l) {
+        return h('a', { href: l[1], target: '_blank', rel: 'noopener noreferrer', text: l[0] });
+      }));
+    var more = h('details', { class: 'amore' }, h('summary', { text: '더 보기 (게스트 · 입금 자동확인 · 명부 연결 등)' }),
+      row('gprof', '팀 나누기용'), row('guest'), row('dep'), row('fill'), past ? row('past', past + '개') : null, row('help'));
+    if (S.admMore) more.open = true;
+    more.addEventListener('toggle', function () { S.admMore = more.open; });
+    var tiles = h('div', { class: 'atiles' }, tile('attend', todo.attend ? '확정 전 모임 ' + todo.attend + '개' : ''), tile('fee', todo.fee ? '승인 대기 ' + todo.fee + '건' : ''), tile('bill'), tile('notice'));
+    if (live) tiles.lastChild.lastChild.textContent = '진행 중 ' + live + '개';
+    return [sheets, pendingView(d), tiles,
+      h('div', { class: 'arows' },
+        rp ? h('button', { class: 'arow', type: 'button', onclick: openRpAlbum }, '💌 롤링페이퍼 모아보기', h('small', { text: rp.count + '명 참여' })) : null,
+        row('days'), row('create'), row('rate'),
+        h('button', { class: 'arow', type: 'button', onclick: function () { S.asMember = true; S.tab = 'events'; S.scroll = { mode: 'anchor' }; load(); } }, '회원 화면으로 보기', h('small', { text: '일반 회원에게 보이는 모습' }))),
+      more];
+  }
+  /** 승인을 기다리는 사람이 있을 때만 맨 위에 */
+  function pendingView(d) {
+    var list = (d.admin && d.admin.pending) || [];
+    if (!list.length) return null;
+    return h('section', { class: 'atodo' }, h('h2', { text: '가입 승인 대기 ' + list.length + '명' }),
+      h('p', { text: '오픈채팅방에 같은 대화명으로 같은 번호가 올라왔는지 확인하고 승인해 주세요.' }),
+      list.map(function (m) {
+        return h('div', { class: 'req' },
+          h('div', { class: 'req__who' }, h('b', { text: m.nickname }), h('span', { text: String(m.at || '').slice(5, 16) })),
+          h('div', { class: 'req__code', 'aria-label': '인증번호 ' + m.code, text: m.code }),
+          h('button', { class: 'btn', type: 'button', text: '승인', onclick: function () { act('adminMember', { memberId: m.id, approve: true }, m.nickname + ' 님을 승인했어요'); } }),
+          h('button', { class: 'btn btn--ghost', type: 'button', text: '거절', onclick: function () { act('adminMember', { memberId: m.id, approve: false }, '거절했어요'); } }));
+      }));
+  }
+
+  /** 한 가지 일만 여는 화면. 제목은 위쪽 띠에 있으므로 칸 안의 제목은 뺀다 */
+  function admPage(d) {
+    var box = ADM[S.adm].view(d), t = box.firstChild;
+    if (t && t.tagName === 'H2') box.removeChild(t);
+    if (S.admTip && ADM[S.adm].tip) box.insertBefore(h('p', { class: 'atip', text: ADM[S.adm].tip }), box.firstChild);
+    box.className += ' apage';
+    return box;
+  }
+  function admBar() {
+    var a = ADM[S.adm] || {};
+    return h('div', { class: 'tabs tabs--sub' }, h('button', { class: 'aback', type: 'button', text: '‹ 운영진 메뉴', onclick: closeAdm }), h('b', { text: a.t || '' }),
+      a.tip ? h('button', { class: 'ahelp', type: 'button', 'aria-expanded': String(!!S.admTip), text: S.admTip ? '설명 닫기' : '설명', onclick: function () { S.admTip = !S.admTip; if (S.admTip) S.scroll = { mode: 'top' }; render(); } }) : null);
+  }
+  /** 휴대폰의 뒤로 가기를 누르면 앱이 닫히지 않고 운영진 메뉴로 돌아오게, 열 때 방문 기록을 하나 넣는다 */
+  function pushPage() {
+    if (!REMOTE) return;
+    try { if ('scrollRestoration' in window.history) window.history.scrollRestoration = 'manual'; window.history.pushState({ adm: 1 }, ''); S.admPushed = true; } catch (e) { S.admPushed = false; }   // 자리는 앱이 직접 맞춘다
+  }
+  function dropPage() { if (!S.admPushed) return; S.admPushed = false; try { window.history.back(); } catch (e) { /* 무시 */ } }
+  function openAdm(k) {
+    if (!S.adm) { S.admY = scrollTop_(); pushPage(); }
+    S.tab = 'admin'; S.adm = k; S.admNew = true; S.admTip = false; S.scroll = { mode: 'top' }; render();
+  }
+  function leaveAdm() { S.adm = ''; S.admNew = false; S.scroll = { mode: 'keep', y: S.admY || 0 }; render(); }
+  function closeAdm() { leaveAdm(); dropPage(); }
+  if (REMOTE) window.addEventListener('popstate', function () {
+    if (!S.adm || !S.admPushed) return;
+    S.admPushed = false;
+    var v = document.querySelector('.veil');
+    if (v) { pushPage(); v.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); return; }      // 창이 떠 있으면 창만 닫는다
+    if (S.view !== 'main') { pushPage(); S.view = 'main'; S.scroll = { mode: 'top' }; render(); return; }   // 정산 공지처럼 한 겹 더 들어간 화면이면 그 화면만 닫는다
+    leaveAdm();
+  });
+  /** 화면을 새로 열었을 때 한 번만 참(자료를 저절로 불러온다) */
+  function admFresh() { var v = S.admNew; S.admNew = false; return v; }
+  function autoLoad(fn) {
+    if (!admFresh()) return;
+    var k = S.adm, n = 0;
+    window.setTimeout(function go() {                         // 다른 저장이 진행 중이면 끝난 뒤에 불러온다
+      if (S.adm !== k) return;
+      if (document.body.classList.contains('is-busy') && n++ < 200) { window.setTimeout(go, 100); return; }
+      fn();
+    }, 0);
+  }
+  function awaiting(again) {
+    return h('p', { class: 'awaiting' }, h('span', { class: 'awaiting__load', text: '불러오는 중이에요…' }),
+      h('span', { class: 'awaiting__fail' }, '불러오지 못했어요. ', h('button', { class: 'linkbtn', type: 'button', text: '다시 불러오기', onclick: again })));
+  }
+
+  function createView(d) {
     var f = S.form || (S.form = { date: d.tomorrow, time: '', title: '정기모임(5:30~7:30)', place: '', capacity: '24', memo: '', repeat: '1' });   // 기본 제목·정원은 미리 넣어 두고 고칠 수 있게. 시간은 쓰지 않음
     function bind(name, attrs, tag) {
       var el = h(tag || 'input', attrs); el.value = f[name];
       el.addEventListener('input', function () { f[name] = el.value; });
       return el;
     }
-    var pending = h('section', { class: 'panel' }, h('h2', { text: '승인 대기' }),
-      h('p', { text: '오픈채팅방에 같은 대화명으로 같은 번호가 올라왔는지 확인하고 승인해 주세요.' }));
-    if (!d.admin.pending.length) pending.appendChild(h('p', { text: '기다리는 회원이 없어요.' }));
-    d.admin.pending.forEach(function (m) {
-      pending.appendChild(h('div', { class: 'req' },
-        h('div', { class: 'req__who' }, h('b', { text: m.nickname }), h('span', { text: m.at })),
-        h('div', { class: 'req__code', 'aria-label': '인증번호 ' + m.code, text: m.code }),
-        h('button', { class: 'btn', type: 'button', text: '승인', onclick: function () { act('adminMember', { memberId: m.id, approve: true }, m.nickname + ' 님을 승인했어요'); } }),
-        h('button', { class: 'btn btn--ghost', type: 'button', text: '거절', onclick: function () { act('adminMember', { memberId: m.id, approve: false }, '거절했어요'); } })));
-    });
-
-    var create = h('section', { class: 'panel' }, h('h2', { text: '모임 만들기' }),
+    return h('section', { class: 'panel' }, h('h2', { text: '모임 만들기' }),
       h('p', { text: '같은 모임을 여러 날 이어서 열려면 아래 "며칠 연속"을 늘려 주세요.' }),
       h('label', { class: 'field' }, h('span', { text: '날짜' }), bind('date', { type: 'date', min: d.today })),
       h('label', { class: 'field' }, h('span', { text: '제목' }), bind('title', { type: 'text', maxlength: '60', placeholder: '정기모임(5:30~7:30)' })),
@@ -2769,24 +2917,21 @@
       h('button', { class: 'btn', type: 'button', text: '모임 만들기', onclick: function () {
         if (!f.date) { toast('날짜를 골라 주세요.'); return; }
         if (!f.title.trim()) { toast('모임 제목을 입력해 주세요.'); return; }
-        act('adminCreate', f, '모임을 만들었어요').then(function (ok) { if (ok) { S.form = null; S.tab = 'events'; render(); } });
+        act('adminCreate', f, '모임을 만들었어요').then(function (ok) { if (ok) { S.form = null; S.tab = 'events'; S.adm = ''; dropPage(); S.scroll = { mode: 'anchor' }; render(); } });
       } }));
-
-    var help = h('section', { class: 'panel' }, h('h2', { text: '시트에서 하는 일' }),
-      h('p', { text: '회원 대화명 고치기, 이용 막기(상태 칸을 "차단"으로), 등급("운영진"이라고 적으면 참석비 무료 + 이 운영진 메뉴 전체 사용), 후순위(Y를 적으면 신청 순번이 맨 뒤, 안 쓰면 비워 둠), 이름(정산용, 대화명이 실명이면 비워 둠), 연락처, 년생은 스프레드시트의 [회원] 시트에서 직접 바꾸면 바로 반영돼요. 요금과 마감 시각은 [설정] 시트에 있습니다. 모임을 취소하려면 [모임] 시트에서 그 줄의 상태 칸을 "취소"로 바꾸세요. 날짜별 참석·대기·연습 명단은 [모임] 시트에, 신청·취소 기록은 [신청로그] 시트에 쌓입니다. 모임 화면에서 이름을 누르면 운영진 권한으로 취소 처리하거나 노쇼를 표시할 수 있어요.' }));
-    var preview = h('section', { class: 'panel' }, h('h2', { text: '회원 화면 미리보기' }),
-      h('p', { text: '일반 회원에게 어떻게 보이는지 확인해요. 미리보기 동안은 운영진 권한도 꺼지므로 실제 회원과 똑같이 동작합니다. 위쪽 노란 띠의 [운영진 화면으로]로 돌아옵니다.' }),
-      h('button', { class: 'btn btn--ghost', type: 'button', text: '회원 화면으로 보기', onclick: function () { S.asMember = true; S.tab = 'events'; S.scroll = { mode: 'anchor' }; load(); } }));
-    var sheetLinks = [
-      ['참석관리', 'https://docs.google.com/spreadsheets/d/1EkbnAh2DTWCyX_BWEkJVzTjaoozUQOAZL1ixnQxKkEw/edit?usp=sharing'],
-      ['회원현황', 'https://docs.google.com/spreadsheets/d/1x_nYaCb0oebXcVQH2E8iZdZ2CT6nLSTJfRGewEjdkjM/edit?usp=sharing'],
-      ['가입신청', 'https://docs.google.com/spreadsheets/d/1r9xidcRqDNlPwkfBJsWbzZSm048gcApNig4aRe7F4L4/edit?usp=sharing']];
-    var links = h('nav', { class: 'admin-links', 'aria-label': '운영진 시트 바로가기' },
-      sheetLinks.map(function (l, i) {
-        return [i ? h('span', { class: 'admin-links__sep', 'aria-hidden': 'true', text: '|' }) : null,
-          h('a', { href: l[1], target: '_blank', rel: 'noopener noreferrer', text: l[0] })];
-      }));
-    return [links, pending, rpAdminView(d), noticeAdminView(d), recentView(d), rateAdminView(), profileView(), guestAdminView(), depositView(), feeReviewView(), feeDaysView(), billView(d), fillView(), preview, create, help, pastView(d)];
+  }
+  function helpView() {
+    return h('section', { class: 'panel' }, h('h2', { text: '시트에서 하는 일' }),
+      h('p', { text: '스프레드시트에서 직접 바꾸면 바로 반영돼요.' }),
+      h('ul', { class: 'result' }, [
+        ['회원 탭', '대화명 고치기, 연락처, 년생, 이름(정산용, 대화명이 실명이면 비워 둠)'],
+        ['회원 탭의 상태', '"차단"이라고 적으면 이용을 막아요'],
+        ['회원 탭의 등급', '"운영진"이라고 적으면 참석비 무료 + 이 운영진 메뉴 전체 사용'],
+        ['회원 탭의 후순위', 'Y를 적으면 신청 순번이 맨 뒤(안 쓰면 비워 둠)'],
+        ['설정 탭', '요금과 마감 시각'],
+        ['모임 탭', '날짜별 참석·대기·연습 명단. 모임을 취소하려면 그 줄의 상태 칸을 "취소"로'],
+        ['신청로그 탭', '신청·취소 기록']].map(function (x) { return h('li', null, h('b', { text: x[0] }), ' ' + x[1]); })),
+      h('p', { text: '모임 화면에서 이름을 누르면 운영진 권한으로 취소 처리하거나 노쇼를 표시할 수 있어요.' }));
   }
 
   /* ---------- 운영진: 출석 체크(지난 모임) ---------- */
@@ -2798,19 +2943,23 @@
   }
 
   function recentView(d) {
-    var box = h('section', { class: 'panel' }, h('h2', { text: '출석 체크' }),
-      h('p', { text: '노쇼 체크 시작 시각이 지난 모임(오늘 포함 최근 10일)이 나옵니다. [운영진: 노쇼 체크]를 눌러 안 나온 사람을 한 번에 고르거나, 이름을 눌러 한 명씩 표시하세요. 표시가 없으면 참석 확정자는 나온 것으로, 대기자는 안 나온 것으로 정산됩니다.' }));
-    if (!S.recent) {
-      box.appendChild(h('button', { class: 'btn btn--ghost', type: 'button', text: '최근 모임 불러오기', onclick: function () { loadRecent(); } }));
-      return box;
-    }
-    if (!S.recent.events.length) box.appendChild(h('p', { text: '아직 시작된 모임이 없어요.' }));
-    S.recent.events.forEach(function (ev) {
-      var p = ymd(ev.date);
-      box.appendChild(h('div', { class: 'rec' },
-        h('h3', null, p.m + '/' + p.d + '(' + DOW[p.dow] + ') ' + ev.title, ev.practiceDay ? h('span', { class: 'pday', text: '연습데이' }) : null, h('small', { text: ev.date === S.recent.today ? '오늘' : '' })),
+    if (S.admNew) S.recOpen = {};
+    autoLoad(function () { loadRecent(); });
+    var box = h('section', { class: 'panel' }, h('h2', { text: '출석 체크' }));
+    if (!S.recent) { box.appendChild(awaiting(function () { loadRecent(); })); return box; }
+    var evs = S.recent.events, need = function (ev) { return !ev.locked && !ev.practiceDay && ev.confirmed.length + ev.waiting.length > 0; };
+    if (!evs.length) box.appendChild(h('p', { text: '아직 시작된 모임이 없어요.' }));
+    var first = evs.filter(need)[0] || evs[0];
+    evs.forEach(function (ev) {
+      var p = ymd(ev.date), open = S.recOpen[ev.id];
+      var one = h('details', { class: 'fold' }, h('summary', null, p.m + '/' + p.d + '(' + DOW[p.dow] + ')' + (ev.date === S.recent.today ? ' 오늘' : ''),
+        h('small', { text: '참석 ' + ev.confirmed.length + '명' }), h('small', { class: need(ev) ? 'is-todo' : null, text: '· ' + (ev.practiceDay ? '연습데이' : ev.locked ? '출결 확정' : '확정 전') })),
+        h('p', { class: 'fine', style: 'margin:0 0 8px;color:var(--ink-2)', text: ev.title + (ev.locked ? ' · 확정 ' + ev.locked : '') }),
         group('참석 확정', ev.confirmed, 'confirmed', ev, d), group('대기', ev.waiting, 'waiting', ev, d), group('연습', ev.practice, 'practice', ev, d),
-        staffTools(ev)));
+        staffTools(ev, true));
+      if (open === undefined ? ev === first : open) one.open = true;
+      one.addEventListener('toggle', function () { S.recOpen[ev.id] = one.open; });
+      box.appendChild(one);
     });
     box.appendChild(h('div', { class: 'tools' }, h('button', { class: 'linkbtn', type: 'button', text: '새로 불러오기', onclick: function () { loadRecent('최신 상태예요.'); } })));
     return box;
@@ -2829,6 +2978,7 @@
             + (r.unmatched.length ? '\n\n명부에서 찾지 못했거나 동명이인이라 비워 둔 회원 ' + r.unmatched.length + '명\n' + r.unmatched.slice(0, 20).join(', ') + '\n[회원] 시트의 연락처·년생 칸에 직접 적어 주세요.' : '') });
       }, function (err) { setBusy(false); if (!handleAuth(err)) ask({ title: '채우지 못했어요', text: err.message || '', ok: false, cancel: '확인' }); });
     }
+    admFresh();
     return h('section', { class: 'panel' }, h('h2', { text: '연락처·년생 명부 연결' }),
       h('p', { text: '회원 명부에서 대화명과 같은 이름을 찾아 [회원] 시트의 연락처·년생 칸을 명부와 연결해요. 연결된 칸은 명부가 바뀌면 저절로 바뀌고, 그 칸에 값을 직접 적으면 그 칸만 연결이 끊겨 적은 값이 쓰입니다. 새로 등록하는 회원은 자동으로 연결돼요.' }),
       h('button', { class: 'btn btn--ghost', type: 'button', text: '명부와 연결하기', onclick: run }));
@@ -2910,20 +3060,16 @@
     box.appendChild(saveBtn);
     box.appendChild(h('button', { class: 'btn btn--ghost', type: 'button', text: '닫기', onclick: function () {
       if (changedIds().length && !confirm('저장하지 않은 변경이 있어요. 닫을까요?')) return;
-      if (kind === 'm') S.prof = null; else S.gprof = null;
-      render();
+      if (kind === 'm') { S.prof = null; render(); } else { S.gprof = null; closeAdm(); }
     } }));
     return box;
   }
   /** 게스트 선수 정보(포지션·키·공격·수비·활동량): 게스트는 선수 평가가 없어서 운영진이 적어 둔 값으로 팀을 나눈다 */
   function profileView() {
+    if (S.gprof) admFresh(); else autoLoad(function () { profLoad('g'); });            // 고치던 내용이 있으면 그대로 둔다
     var box = h('section', { class: 'panel' }, h('h2', { text: '게스트 선수 정보 (팀 나누기용)' }));
-    if (!S.gprof) {
-      box.appendChild(h('p', { text: '게스트의 포지션(1~5)·키와 공격·수비·활동량(0~5)을 보고 고쳐요. 운영진만 볼 수 있어요. 팀 구성 화면에서도 바로 넣을 수 있고, 점수를 안 넣으면 2.5점으로 계산해요. 회원의 포지션·키는 위 [선수 평가]에서 고쳐요.' }));
-      box.appendChild(h('button', { class: 'btn btn--ghost', type: 'button', text: '게스트 선수 정보 불러오기', onclick: function () { profLoad('g'); } }));
-      return box;
-    }
-    box.appendChild(h('p', { class: 'fine', style: 'margin:0 0 6px', text: '최근 60일 명단에 나온 게스트와 저장된 게스트 ' + S.gprof.rows.length + '명이에요. 게스트 방 형식 이름(실명/키/포지션/나이)은 키·포지션을 이름에서 미리 채워요. 공격·수비·활동량(0~5, 3 = 모임 평균. 세 칸을 모두 적거나 모두 비워요)을 적어 두면 같은 게스트가 다시 올 때 그대로 써요(이름 뒤 나이·포지션 글자가 달라져도 실명으로 찾아요). 흐린 숫자는 예전에 넣은 점수예요. 제목을 누르면 정렬, 칸을 고치고 아래 [저장].' }));
+    if (!S.gprof) { box.appendChild(awaiting(function () { profLoad('g'); })); return box; }
+    box.appendChild(h('p', { class: 'fine', style: 'margin:0 0 6px', text: '게스트 ' + S.gprof.rows.length + '명. 제목을 누르면 정렬되고, 칸을 고친 뒤 맨 아래 [저장]을 눌러요.' }));
     box.appendChild(profEditor('g'));
     return box;
   }
@@ -2931,17 +3077,14 @@
   /* ---------- 운영진: 게스트 방 직접 신청 ---------- */
   function guestAdminView() {
     var box = h('section', { class: 'panel' }, h('h2', { text: '게스트 직접 신청' }));
+    autoLoad(function () { send(); });
     function send(payload, msg) {
       if (document.body.classList.contains('is-busy')) return;
       setBusy(true);
       call(payload ? 'guestAdminAct' : 'guestAdmin', payload || {}).then(function (r) { setBusy(false); S.gadm = r; render(); if (msg) toast(msg); },
         function (err) { setBusy(false); if (!handleAuth(err)) toast(err.message || '처리하지 못했어요.'); });
     }
-    if (!S.gadm) {
-      box.appendChild(h('p', { text: '게스트 방에서 비회원이 직접 신청한 내역이에요(내일 모임만, 입금 확인 후 참석 확정). 게스트 페이지 주소: https://gtb-team.github.io/guest.html' }));
-      box.appendChild(h('button', { class: 'btn btn--ghost', type: 'button', text: '게스트 신청 보기', onclick: function () { send(); } }));
-      return box;
-    }
+    if (!S.gadm) { box.appendChild(awaiting(function () { send(); })); return box; }
     var r = S.gadm, av = r.avail;
     if (av) box.appendChild(h('p', { class: 'fine', style: 'margin:0 0 8px', text: dayLabel(av.date) + ' ' + av.title + ' · 게스트 신청 ' + (av.open ? '열림' : '닫힘(' + av.reason + ')') + ' · 회원 ' + av.members + '명 · 게스트 ' + av.guests + '명 · 입금 대기 ' + av.pending + '건' }));
     if (!r.apps.length) box.appendChild(h('p', { class: 'fine', text: '신청이 없어요.' }));
@@ -2965,7 +3108,8 @@
 
   /* ---------- 운영진: 입금 확인(페이액션 메일 자동확인) ---------- */
   function depositView() {
-    var box = h('section', { class: 'panel' }, h('h2', { text: '입금 확인' }));
+    var box = h('section', { class: 'panel' }, h('h2', { text: '입금 자동확인' }));
+    autoLoad(function () { load(); });
     function load(msg) {
       if (document.body.classList.contains('is-busy')) return;
       setBusy(true);
@@ -2978,11 +3122,7 @@
       call(action, payload).then(function (r) { setBusy(false); S.dep = r; render(); toast(msg); },
         function (err) { setBusy(false); if (!handleAuth(err)) toast(err.message || '처리하지 못했어요.'); });
     }
-    if (!S.dep) {
-      box.appendChild(h('p', { text: '페이액션 알림 메일로 들어온 입금을 월회비 신청과 자동으로 맞춰요. 이름·금액이 맞지 않은 입금은 여기서 직접 연결하거나 "회비 아님"으로 정리합니다.' }));
-      box.appendChild(h('button', { class: 'btn btn--ghost', type: 'button', text: '입금 확인 목록 보기', onclick: function () { load(); } }));
-      return box;
-    }
+    if (!S.dep) { box.appendChild(awaiting(function () { load(); })); return box; }
     var r = S.dep;
     box.appendChild(h('p', { class: 'fine', style: 'margin:0 0 8px' }, r.on ? '자동확인 켜짐(5분마다)' : '자동확인 꺼짐 — 스프레드시트 [모임관리] > [입금 자동확인] 메뉴에서 켜세요', r.last ? ' · 마지막 확인 ' + r.last : ''));
     box.appendChild(h('h3', { text: '확인 필요 ' + r.review.length + '건' }));
@@ -3016,18 +3156,15 @@
   /** 확인 필요 입금을 회비 신청(여러 건 가능)에 연결하는 창. 금액·이름이 비슷한 신청을 위로, 합계가 맞으면 알려 준다 */
   /** 월회비 신청 승인: 운영진이 입금을 확인하고 승인한 것만 정산에 반영(승인 = 입금 확인, 중도 신청은 신청한 날부터 무료) */
   function feeReviewView() {
-    var box = h('section', { class: 'panel' }, h('h2', { text: '신청 승인' }));
+    var box = h('section', { class: 'panel' }, h('h2', { text: '회비 신청 승인' }));
+    autoLoad(function () { send('feeReviewState', {}); });
     function send(action, payload, msg) {
       if (document.body.classList.contains('is-busy')) return;
       setBusy(true);
-      call(action, payload).then(function (r) { setBusy(false); S.frev = r; render(); if (msg) toast(msg); },
+      call(action, payload).then(function (r) { setBusy(false); S.frev = r; if (S.data.staff && S.data.staff.todo) S.data.staff.todo.fee = r.wait.length; render(); if (msg) toast(msg); },
         function (err) { setBusy(false); if (!handleAuth(err)) toast(err.message || '처리하지 못했어요.'); });
     }
-    if (!S.frev) {
-      box.appendChild(h('p', { text: '회원이 낸 월회비 신청 목록이에요. 들어온 금액과 신청이 맞는지 확인하고 [승인]을 누르면 입금 확인으로 표시되고 정산에 반영돼요(승인 전에는 지정요일 무료가 적용되지 않음). 중도 신청은 신청한 날부터 지정요일이 무료로 계산돼요.' }));
-      box.appendChild(h('button', { class: 'btn btn--ghost', type: 'button', text: '승인 목록 보기', onclick: function () { send('feeReviewState', {}); } }));
-      return box;
-    }
+    if (!S.frev) { box.appendChild(awaiting(function () { send('feeReviewState', {}); })); return box; }
     var r = S.frev;
     function item(x) {
       var mm = Number(x.month.slice(5, 7));
@@ -3057,10 +3194,12 @@
     if (!r.wait.length) box.appendChild(h('p', { class: 'fine', text: '없어요.' }));
     r.wait.forEach(function (x) { box.appendChild(item(x)); });
     if (r.done.length) {
-      box.appendChild(h('h3', { text: '처리한 신청' }));
-      r.done.forEach(function (x) { box.appendChild(item(x)); });
+      var done = h('details', { class: 'fold' }, h('summary', null, '처리한 신청', h('small', { text: r.done.length + '건' })), r.done.map(item));
+      if (S.frevDone) done.open = true;
+      done.addEventListener('toggle', function () { S.frevDone = done.open; });
+      box.appendChild(done);
     }
-    box.appendChild(h('p', { class: 'fine', style: 'margin-top:10px', text: '승인·반려 뒤 이미 만든 정산이 있으면 월말 정산의 [그 달 정산] 버튼을 다시 눌러 주세요(그 달 정산 시트를 덮어써요).' }));
+    box.appendChild(h('p', { class: 'fine', style: 'margin-top:10px', text: '승인·반려 뒤 이미 만든 정산이 있으면 [월 정산]에서 그 달 정산을 다시 만들어 주세요(그 달 정산 시트를 덮어써요).' }));
     box.appendChild(h('button', { class: 'btn btn--ghost', type: 'button', text: '새로고침', onclick: function () { send('feeReviewState', {}); } }));
     return box;
   }
@@ -3068,17 +3207,15 @@
   /** 운영진: 회원별 월회비 지정요일 고치기·새로 넣기·해제. 마지막 줄이 정산에 쓰인다(기존 줄은 기록으로 남음) */
   function feeDaysView() {
     var box = h('section', { class: 'panel' }, h('h2', { text: '월회비 지정요일 관리' }));
+    if (S.admNew) S.fdaysQ = '';
+    autoLoad(function () { send('feeAdminState', S.fdays ? { month: S.fdays.month } : {}); });
     function send(action, payload, msg) {
       if (document.body.classList.contains('is-busy')) return;
       setBusy(true);
       call(action, payload).then(function (r) { setBusy(false); S.fdays = r; render(); if (msg) toast(msg); },
         function (err) { setBusy(false); if (!handleAuth(err)) toast(err.message || '처리하지 못했어요.'); });
     }
-    if (!S.fdays) {
-      box.appendChild(h('p', { text: '회원의 월회비 지정요일을 운영진이 직접 고치거나, 신청 안 한 회원을 넣거나, 해제할 수 있어요. 정산은 마지막으로 정한 요일로 계산돼요(운영진이 정한 건 승인 없이 바로 반영).' }));
-      box.appendChild(h('button', { class: 'btn btn--ghost', type: 'button', text: '지정요일 목록 보기', onclick: function () { send('feeAdminState', {}); } }));
-      return box;
-    }
+    if (!S.fdays) { box.appendChild(awaiting(function () { send('feeAdminState', {}); })); return box; }
     var r = S.fdays, mm = Number(r.month.slice(5, 7));
     box.appendChild(monthSeg(r.months, r.month, function (x) { send('feeAdminState', { month: x }); }, '지정요일을 고칠 달'));
     function edit(who, cur) {
@@ -3100,19 +3237,25 @@
     var shown = r.list.filter(function (x) { return !x.off; });
     box.appendChild(h('h3', { text: mm + '월 지정요일 ' + shown.length + '명' }));
     if (!r.list.length) box.appendChild(h('p', { class: 'fine', text: '이 달 신청이 없어요.' }));
+    var rows = [], find = h('input', { type: 'search', class: 'rate-search', placeholder: '이름으로 찾기', value: S.fdaysQ || '', 'aria-label': '이름으로 찾기' });
+    var filt = function () { var q = String(S.fdaysQ || '').replace(/\s+/g, ''); rows.forEach(function (o) { o.el.hidden = !!q && o.name.replace(/\s+/g, '').indexOf(q) < 0; }); };
+    find.addEventListener('input', function () { S.fdaysQ = find.value; filt(); });
+    if (r.list.length > 8) box.appendChild(find); else S.fdaysQ = '';
     r.list.forEach(function (x) {
       var st = x.off ? '해제됨' : x.review === 'wait' ? '승인 대기' : x.review === 'no' ? '반려' : '';
-      box.appendChild(h('div', { class: 'dep' },
-        h('div', { class: 'dep__top' }, h('span', { class: 'dep__who', text: x.name }), h('span', { class: 'dep__amt', text: x.off ? '-' : won(x.amount) })),
-        h('p', { class: 'dep__sub', text: (x.off ? '지정 없음' : (x.days.join(', ') || '요일 없음') + (x.plan ? ' · ' + x.plan : '')) + (st ? ' · ' + st : '') + (x.note ? ' · ' + x.note : '') + ' · ' + x.at + ' · ' + (x.paid ? '입금 확인됨' : '입금 확인 전') }),
+      var row = h('div', { class: 'dep drow' },
+        h('div', { class: 'drow__who' }, h('span', { class: 'dep__who', text: x.name }), h('span', { text: x.off ? '지정 없음' : won(x.amount) })),
+        h('p', { class: 'dep__sub', text: (x.off ? '' : (x.days.join('') || '요일 없음') + (x.plan ? ' · ' + x.plan : '') + ' · ') + (st ? st + ' · ' : '') + (x.paid ? '입금 확인됨' : '입금 확인 전') + ' · ' + String(x.at).slice(0, 5) + (x.note && x.note !== '기한 내 신청' ? ' · ' + x.note : '') }),
         x.byName ? h('p', { class: 'dep__sub', text: '예전 설문에서 가져온 신청이라 여기서 고칠 수 없어요. 시트에서 직접 고쳐 주세요.' }) :
         h('div', { class: 'dep__act' },
-          h('button', { class: 'btn', type: 'button', text: x.off ? '다시 지정' : '수정', onclick: function () { edit(x, x.off ? [] : x.days); } }),
+          h('button', { class: 'btn btn--ghost', type: 'button', text: x.off ? '다시 지정' : '수정', onclick: function () { edit(x, x.off ? [] : x.days); } }),
           x.off ? null : h('button', { class: 'btn btn--ghost', type: 'button', text: '해제', onclick: function () {
             ask({ title: x.name + ' · ' + mm + '월 지정요일 해제', ok: '해제', danger: true, text: '해제하면 ' + mm + '월 정산에서 지정요일 없이(모든 참석 유료) 계산돼요. 입금한 회비가 있으면 따로 환불·정산해 주세요.' })
               .then(function (yes) { if (yes) send('feeAdminSet', { month: r.month, memberId: x.memberId, days: [] }, x.name + ' 님 지정요일을 해제했어요'); });
-          } }))));
+          } })));
+      rows.push({ el: row, name: x.name }); box.appendChild(row);
     });
+    filt();
     if (r.others.length) {
       var sel = h('select', { 'aria-label': '회원 고르기' }, h('option', { value: '', text: '신청 안 한 회원 고르기' }), r.others.map(function (m) { return h('option', { value: m.memberId, text: m.name }); }));
       box.appendChild(h('h3', { text: '회원 추가' }));
@@ -3122,7 +3265,7 @@
         edit(m, []);
       } })));
     }
-    box.appendChild(h('p', { class: 'fine', style: 'margin-top:10px', text: '고친 뒤 이미 만든 정산이 있으면 월말 정산의 [그 달 정산]을 다시 눌러 주세요. 이번 달을 고치면 그 달 1일부터 지정요일로 계산돼요.' }));
+    box.appendChild(h('p', { class: 'fine', style: 'margin-top:10px', text: '고친 뒤 이미 만든 정산이 있으면 [월 정산]에서 그 달 정산을 다시 만들어 주세요. 이번 달을 고치면 그 달 1일부터 지정요일로 계산돼요.' }));
     return box;
   }
 
@@ -3191,13 +3334,12 @@
         .then(function (yes) { if (yes) run(); });
     }
     return h('section', { class: 'panel' }, h('h2', { text: '월 정산' }),
-      h('p', { text: '끝난 모임만 계산해 스프레드시트에 "정산 (월)" 시트를 만들어요. 지정요일·운영진은 참석비 무료, 그 외 일 참석비·급참비·노쇼비·게스트비가 회원별로 합산됩니다. 그 달 안 나온 회원도 0원으로 줄이 생겨요. 11월 정산부터는 지난 달 시트의 총계(안 낸 돈)가 미납(S)으로 자동으로 넘어오고, 낸 돈을 그 달 시트 납부(Q) 칸에 적으면 미납에서 바로 빠져요(총계 = 당월 합계 + 미납). 다시 누르면 그 달 시트를 새로 채우고, 미납·납부는 남아요(카톡 로그인 전인 사람은 [이월] 시트에 이름으로 적어 두면 가입 뒤 자동 연결).' }),
       h('p', { class: 'fine', style: 'margin:0 0 4px', text: '정산할 달' }),
       monthSeg(months, month, function (m) { S.billMonth = m; render(); }, '정산할 달'),
       h('div', { class: 'pair' },
         h('button', { class: 'btn btn--ghost', type: 'button', text: mm + '월 정산 만들기', onclick: confirmRun }),
         h('button', { class: 'btn', type: 'button', text: mm + '월 정산 공지 만들기', onclick: function () { openBillNotice(month); } })),
-      h('p', { class: 'fine', style: 'margin:8px 0 0', text: '정산 공지: 이미 만든 "정산 (월)" 시트를 그대로 읽어(손으로 고친 금액·미납·납부 포함) 대화명·지정요일·참석·합계만 담은 모바일용 정산표 이미지를 만들어요. 정산을 다시 누르면 손으로 고친 금액은 지워지니(미납·납부는 남음) 주의하세요.' }),
+      h('p', { class: 'fine', style: 'margin:8px 0 0', text: '정산을 다시 만들면 시트에서 손으로 고친 금액은 지워져요(미납·납부는 남음).' }),
       pdayBox(month));
   }
 
@@ -3316,7 +3458,7 @@
 
   function renderBillNotice() {
     var r = S.bn, m = billNoticeModel(r, S.bnAll);
-    var back = h('button', { class: 'linkbtn', type: 'button', text: '운영진 메뉴로', onclick: function () { S.view = 'main'; S.scroll = { mode: 'anchor' }; render(); } });
+    var back = h('button', { class: 'linkbtn', type: 'button', text: S.adm ? '월 정산으로' : '운영진 메뉴로', onclick: function () { S.view = 'main'; S.scroll = { mode: 'anchor' }; render(); } });
     var root = h('div', { class: 'sheet' },
       h('div', { class: 'stick', id: 'stick' }, h('header', { class: 'top' }, h('div', { class: 'top__text' }, h('h1', { text: m.title + ' 공지' }), h('p', { text: m.sub })), back)));
     var panel = h('section', { class: 'panel' });
@@ -3854,7 +3996,7 @@
   }
   /** 그날 모임으로 이동. 불러온 구간 밖이면 그 날짜까지 넓혀서 다시 받아 온다 */
   function goToDay(date, retried) {
-    if (S.tab !== 'events') { S.tab = 'events'; render(); }
+    if (S.tab !== 'events') { S.tab = 'events'; S.adm = ''; dropPage(); render(); }
     var el = document.getElementById('day-' + date);
     if (el) {
       window.scrollTo(0, Math.max(0, Math.round(scrollTop_() + el.getBoundingClientRect().top - stickHeight_() - 8)));

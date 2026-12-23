@@ -1077,6 +1077,7 @@
         function () { solo(h('h1', { text: '연결하지 못했어요' }), h('button', { class: 'btn', type: 'button', text: '다시 시도', onclick: function () { renderLogin(msg, byUser); } })); });
       return;
     }
+    var forGame = ATFAST && /^game=/.test(session('gtb.deep'));       // 농구 게임에서 [카카오 로그인]을 누르고 온 경우
     tellWrapper(byUser ? 'logout' : 'login', { loginUrl: BOOT.loginUrl });
     if (REMOTE) {
       if (byUser) session(TRIED, '1');
@@ -1089,12 +1090,20 @@
         window.location.href = BOOT.loginUrl + '&prompt=none';
         return;
       }
+      if (forGame && !byUser && !CAME_BACK && !session(TRIED) && /^https:\/\/kauth\.kakao\.com\/oauth\/authorize\?/.test(BOOT.loginUrl || '')) {
+        // PC 나 다른 브라우저: 게임에서 이미 버튼을 눌렀으므로 여기서 또 묻지 않고 바로 카카오 로그인으로 간다. 취소하고 돌아오면 아래 화면을 본다.
+        session(TRIED, '1');
+        solo(h('p', { text: '카카오 로그인으로 가는 중…' }));
+        window.location.href = BOOT.loginUrl;
+        return;
+      }
     }
-    solo(h('h1', { text: BOOT.clubName }),
-      h('p', { text: '카카오 로그인으로 본인을 확인한 뒤 모임을 신청해요. 이름을 직접 적지 않으니 다른 사람 이름으로 신청할 수 없어요.' }),
+    solo(h('h1', { text: forGame ? 'GTB 농구 게임' : BOOT.clubName }),
+      h('p', { text: forGame ? '카카오로 로그인하면 내 이름과 내 캐릭터로 시작하고, 경기 기록이 저장돼요.' : '카카오 로그인으로 본인을 확인한 뒤 모임을 신청해요. 이름을 직접 적지 않으니 다른 사람 이름으로 신청할 수 없어요.' }),
       msg ? h('p', { class: 'err', role: 'alert', text: msg }) : null,
       h('a', { class: 'kakao', href: BOOT.loginUrl, target: '_top' }, kakaoSymbol(), '카카오 로그인'),
-      h('p', { class: 'fine', text: '카카오 회원번호만 확인해요. 이름·전화번호·프로필 사진은 받지 않습니다.' }));
+      h('p', { class: 'fine', text: '카카오 회원번호만 확인해요. 이름·전화번호·프로필 사진은 받지 않습니다.' }),
+      forGame ? h('p', { class: 'fine' }, h('a', { href: gameUrl(), onclick: function () { session('gtb.deep', ''); session('gtb.skip', '1'); }, text: '로그인 없이 게임하기' })) : null);
   }
 
   function kakaoSymbol() {

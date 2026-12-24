@@ -827,6 +827,12 @@
 
   /* 결산 카드 */
   .recap-img { display: block; width: 100%; height: auto; margin: 2px 0 12px; border-radius: 14px; background: #10161d; box-shadow: 0 10px 28px rgba(10, 14, 20, .28); -webkit-touch-callout: default; }
+  .recap-wrap { position: relative; margin: 2px 0 12px; }
+  .recap-wrap .recap-img { margin: 0; }
+  .recap-wrap--mine .recap-img { cursor: pointer; }
+  /* 그림 속 내 선수 카드(오른쪽 위)의 모서리에 얹는 단추. 카드 자리는 recapCanvas 의 좌표(1080×1350 가운데 x 678~1008, y 204~666)와 같다 */
+  .recap-edit { position: absolute; top: calc(15.11% + 8px); right: calc(6.67% + 8px); display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; background: rgba(10, 14, 20, .6); color: #fff; }
+  .recap-edit svg { width: 14px; height: 14px; }
   .recap-acts { display: flex; gap: 8px; }
   .recap-acts .btn { margin: 0; }
 
@@ -5450,6 +5456,10 @@
     text((r.final ? '올해 ' : '올해 지금까지 ') + num(r.club.members) + '명이 ' + num(r.club.visits) + '번 나왔어요', W - P, H - 40, '600 24px ' + KO, DIM, 'right');
     return cv;
   }
+  /** 결산 그림에서 내 선수 카드가 놓인 자리(그림 크기에 대한 비율). recapCanvas 의 cx·cy·cw·ch 와 맞춘다: W 1080, H 1350, 카드 x 678 · y 204 · 330×462 */
+  var RECAP_CARD = { x0: 678 / 1080, x1: 1008 / 1080, y0: 204 / 1350, y1: 666 / 1350 };
+  /** 이 결산이 로그인한 회원 본인의 것인지. 지금은 서버가 본인 것만 주지만(mine), 남의 결산을 보여 주는 길이 생기면 그 응답에 self: false 를 실어 꾸미기 연결을 끈다 */
+  function recapIsMine(r) { return !!(S.me && S.me.recap === r && S.me.self !== false && r.self !== false); }
   function renderRecap() {
     var r = S.me.recap, src = S.recapImg;
     var root = h('div', { class: 'sheet' }, subTop(r.final ? r.year + ' 결산 카드' : '내 기록 카드', S.me.name + (r.final ? ' 님의 한 해' : ' 님의 ' + r.year + '년, 지금까지'), '내 기록으로', function () { S.view = 'me'; S.scroll = { mode: 'top' }; render(); }));
@@ -5458,7 +5468,18 @@
     if (!src) { p.appendChild(h('p', { text: '카드를 그리는 중이에요…' })); mount(root); return; }
     if (src === 'x') { p.appendChild(h('p', { text: '이 브라우저에서는 카드를 그리지 못했어요. 카카오톡 안에서 다시 열어 주세요.' })); mount(root); return; }
     p.appendChild(h('p', { class: 'fine', style: 'margin:0 0 10px;color:var(--ink-2)', text: '그림을 길게 눌러 저장한 뒤 단톡방에 올려 보세요. (PC는 [이미지 저장])' }));
-    p.appendChild(h('img', { class: 'recap-img', src: src, alt: r.year + (r.final ? ' 결산 카드' : ' 기록 카드') + ': 출석 ' + r.came + '회, 출석 ' + r.rank + '위, MVP ' + r.mvpN + '회, 최장 ' + r.streak + '주 연속' }));
+    var pic = h('img', { class: 'recap-img', src: src, alt: r.year + (r.final ? ' 결산 카드' : ' 기록 카드') + ': 출석 ' + r.came + '회, 출석 ' + r.rank + '위, MVP ' + r.mvpN + '회, 최장 ' + r.streak + '주 연속' });
+    // 그림 속 내 선수 카드를 누르면 내 캐릭터 꾸미기(프로필 수정)로. 본인 카드일 때만: 이 화면은 로그인한 회원 자신의 결산만 그리므로(mine 액션) 늘 본인이지만,
+    // 나중에 다른 회원의 카드를 보여 주게 되면 mine 을 false 로 넘겨 남의 프로필에서는 꾸미기로 가지 않게 한다. 짧게 눌렀을 때만 반응해서 "길게 눌러 저장"은 그대로다.
+    var mine = recapIsMine(r) && !!gameUrl();
+    if (mine) pic.addEventListener('click', function (e) {
+      var b = pic.getBoundingClientRect();
+      if (!b.width || !b.height) return;
+      var x = (e.clientX - b.left) / b.width, y = (e.clientY - b.top) / b.height;
+      if (x >= RECAP_CARD.x0 && x <= RECAP_CARD.x1 && y >= RECAP_CARD.y0 && y <= RECAP_CARD.y1) openMyPlayer();
+    });
+    p.appendChild(h('div', { class: 'recap-wrap' + (mine ? ' recap-wrap--mine' : '') }, pic,
+      mine ? h('button', { class: 'recap-edit', type: 'button', 'aria-label': CARD && CARD.own ? '내 캐릭터 꾸미기' : '내 캐릭터 만들기', title: CARD && CARD.own ? '내 캐릭터 꾸미기' : '내 캐릭터 만들기', onclick: openMyPlayer }, penIcon()) : null));
     var file = null;
     try {
       var bin = atob(src.split(',')[1]), u = new Uint8Array(bin.length);

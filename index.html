@@ -835,6 +835,8 @@
   .recap-edit svg { width: 14px; height: 14px; }
   .recap-acts { display: flex; gap: 8px; }
   .recap-acts .btn { margin: 0; }
+  .panel > .recap-note { margin: 10px 0 0; padding: 10px 12px; border-radius: 10px; background: var(--note-bg); color: var(--ink); font-size: 13.5px; }   /* 저장을 누른 뒤의 안내(.panel > p 의 여백보다 앞서게) */
+  .recap-note .linkbtn { padding: 0; font-size: inherit; }
 
   /* 이용 안내 */
   .guide { padding-top: 14px; }
@@ -5178,9 +5180,10 @@
    * 게임이 없는 주소(Apps Script 직접 화면)거나 받아 오지 못하면 그림 없이 보여 준다. */
   var CARD = null;                                            // { src } | { sprite, i } (+ num, pos, h, own) | { none: true }
   function gameBase() { return !REMOTE ? null : ATFAST ? '' : (fastUrl() || null); }
-  function gamePost(a) {
-    return fetch(gameBase() + '/game/api', { method: 'POST', credentials: 'omit', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ a: a, t: S.token, d: {} }) })
-      .then(function (r) { return r.json(); }).then(function (r) { if (r && r.ok) return r.data; throw r || {}; });
+  function gamePost(a, d, ms) {
+    var ac = ms && window.AbortController ? new window.AbortController() : null, timer = ac ? window.setTimeout(function () { ac.abort(); }, ms) : 0;
+    return fetch(gameBase() + '/game/api', { method: 'POST', credentials: 'omit', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ a: a, t: S.token, d: d || {} }), signal: ac ? ac.signal : undefined })
+      .then(function (r) { return r.json(); }).then(function (r) { window.clearTimeout(timer); if (r && r.ok) return r.data; throw r || {}; }, function (e) { window.clearTimeout(timer); throw e; });
   }
   function rosterIndex(R, name, as) {
     var nk = function (s) { return String(s == null ? '' : s).normalize('NFC').replace(/\(.*?\)/g, '').replace(/\s/g, '').toLowerCase(); };
@@ -5331,7 +5334,7 @@
     mount(root);
   }
 
-  /* ---------- 결산 카드: 한 해 기록을 한 장 그림으로(길게 눌러 저장 → 단톡방에) ---------- */
+  /* ---------- 결산 카드: 한 해 기록을 한 장 그림으로(저장 → 단톡방에) ---------- */
   var RECAP_TYPE = {
     king: ['출석왕', function () { return '올해 가장 많이 나온 세 사람 안에 들었어요'; }],
     mvp: ['MVP 수집가', function (r) { return 'MVP에 ' + r.mvpN + '번 뽑혔어요'; }],
@@ -5351,8 +5354,9 @@
       S.recapImg = ''; S.view = 'recap'; S.scroll = { mode: 'top' }; render(); window.scrollTo(0, 0);
       var fonts = document.fonts && document.fonts.load ? document.fonts.load('700 100px "Barlow Condensed"', '0123456789').then(null, function () {}) : Promise.resolve();
       Promise.all([loadMyCard().then(cardImage), fonts]).then(function (x) {
-        try { S.recapImg = recapCanvas(r.recap, CARD, x[0]).toDataURL('image/jpeg', 0.92); }
-        catch (e) { try { S.recapImg = recapCanvas(r.recap, null, null).toDataURL('image/jpeg', 0.92); } catch (e2) { S.recapImg = 'x'; } }   // 다른 주소의 그림이라 못 그리면 캐릭터 없이
+        var jpeg = function (cv) { var q = [0.92, 0.86, 0.78, 0.68], u = ''; for (var i = 0; i < q.length; i++) { u = cv.toDataURL('image/jpeg', q[i]); if (u.length < 640000) break; } return u; };   // 서버에 잠깐 맡길 수 있는 크기 안으로(보통 첫 값에서 200KB 안팎)
+        try { S.recapImg = jpeg(recapCanvas(r.recap, CARD, x[0])); }
+        catch (e) { try { S.recapImg = jpeg(recapCanvas(r.recap, null, null)); } catch (e2) { S.recapImg = 'x'; } }   // 다른 주소의 그림이라 못 그리면 캐릭터 없이
         if (S.view === 'recap') render();
       });
     };
@@ -5460,6 +5464,41 @@
   var RECAP_CARD = { x0: 678 / 1080, x1: 1008 / 1080, y0: 204 / 1350, y1: 666 / 1350 };
   /** 이 결산이 로그인한 회원 본인의 것인지. 지금은 서버가 본인 것만 주지만(mine), 남의 결산을 보여 주는 길이 생기면 그 응답에 self: false 를 실어 꾸미기 연결을 끈다 */
   function recapIsMine(r) { return !!(S.me && S.me.recap === r && S.me.self !== false && r.self !== false); }
+  /* 결산 카드 저장: 기기마다 되는 길이 다르다. 눌러도 저장되지 않는 [이미지 저장] 단추는 두지 않는다.
+   *  · 아이폰·아이패드: 웹 화면은 사진 앱에 바로 넣지 못한다 → [저장 · 공유]로 공유 창을 열고 거기서 [이미지 저장]을 고른다(카카오톡으로 바로 보낼 수도 있다).
+   *    내려받기 링크(download)는 쓰지 않는다: 사진 앱이 아니라 '파일' 앱에 들어가고, 카카오톡 안에서는 아무 일도 일어나지 않는다.
+   *  · 안드로이드 브라우저·PC: 파일로 내려받는다(갤러리의 다운로드, PC는 다운로드 폴더).
+   *  · 안드로이드의 카카오톡 같은 앱 안 브라우저: 화면에서 만든 그림(data:, blob:)은 내려받지 못한다
+   *    → 그림을 서버에 잠깐 맡기고(game.js 의 recap, 2시간 뒤 지움) 그 주소를 내려받는다. 화면의 그림도 그 주소로 바꿔 두어 길게 눌러 저장하기도 된다.
+   *  어느 길도 없으면 단추 없이 "길게 눌러 저장"만 안내한다. */
+  function saveEnv() {
+    var ua = window.navigator.userAgent || '';
+    var ios = /iPhone|iPad|iPod/.test(ua) || (window.navigator.platform === 'MacIntel' && window.navigator.maxTouchPoints > 1);
+    var android = !ios && /Android/.test(ua);
+    return { ios: ios, android: android, inapp: android && /; wv\)|KAKAOTALK|NAVER\(inapp|DaumApps|Line\/|FBAN|FBAV|FB_IAB|Instagram/.test(ua), kakao: /KAKAOTALK/.test(ua) };
+  }
+  /** 결산 카드 그림을 서버에 잠깐 맡기고 그 주소를 받는다(같은 그림은 한 번만). 게임 서버가 없는 주소(Apps Script 직접 화면)에서는 못 한다 */
+  function recapHosted(r) {
+    var img = S.recapImg, base = gameBase(), now = Date.now();
+    if (S.recapUrl && S.recapUrl.img === img && now < S.recapUrl.until) return Promise.resolve(S.recapUrl.url);   // 서버가 알려 준 시간(보통 2시간)에서 15분을 남기고 다시 맡긴다
+    if (S.recapWait && S.recapWait.img === img) return S.recapWait.p;
+    if (base === null || !window.fetch || !img || img === 'x') return Promise.reject(new Error('none'));
+    var p = gamePost('recap', { img: img.split(',')[1] }, 25000).then(function (x) {
+      S.recapUrl = { img: img, url: (base || window.location.origin) + '/recap/' + x.k + '/GTB_' + r.year + '.jpg', until: Date.now() + Math.max(1, (Number(x.min) || 60) - 15) * 60000 };
+      if (S.recapWait && S.recapWait.p === p) S.recapWait = null;
+      return S.recapUrl.url;
+    }, function (e) { if (S.recapWait && S.recapWait.p === p) S.recapWait = null; throw e; });
+    S.recapWait = { img: img, p: p };
+    return p;
+  }
+  /** 화면에서 만든 그림을 내려받을 주소(같은 그림이면 한 번 만든 것을 다시 쓴다) */
+  function recapBlobUrl(src, blob) {
+    if (S.recapBlob && S.recapBlob.src === src) return S.recapBlob.url;
+    try { if (S.recapBlob) window.URL.revokeObjectURL(S.recapBlob.url); } catch (e) { /* 무시 */ }
+    S.recapBlob = null;
+    try { S.recapBlob = { src: src, url: window.URL.createObjectURL(blob) }; } catch (e) { return src; }
+    return S.recapBlob.url;
+  }
   function renderRecap() {
     var r = S.me.recap, src = S.recapImg;
     var root = h('div', { class: 'sheet' }, subTop(r.final ? r.year + ' 결산 카드' : '내 기록 카드', S.me.name + (r.final ? ' 님의 한 해' : ' 님의 ' + r.year + '년, 지금까지'), '내 기록으로', function () { S.view = 'me'; S.scroll = { mode: 'top' }; render(); }));
@@ -5467,8 +5506,10 @@
     root.appendChild(p);
     if (!src) { p.appendChild(h('p', { text: '카드를 그리는 중이에요…' })); mount(root); return; }
     if (src === 'x') { p.appendChild(h('p', { text: '이 브라우저에서는 카드를 그리지 못했어요. 카카오톡 안에서 다시 열어 주세요.' })); mount(root); return; }
-    p.appendChild(h('p', { class: 'fine', style: 'margin:0 0 10px;color:var(--ink-2)', text: '그림을 길게 눌러 저장한 뒤 단톡방에 올려 보세요. (PC는 [이미지 저장])' }));
-    var pic = h('img', { class: 'recap-img', src: src, alt: r.year + (r.final ? ' 결산 카드' : ' 기록 카드') + ': 출석 ' + r.came + '회, 출석 ' + r.rank + '위, MVP ' + r.mvpN + '회, 최장 ' + r.streak + '주 연속' });
+    var hint = h('p', { class: 'fine', style: 'margin:0 0 10px;color:var(--ink-2)' });
+    p.appendChild(hint);
+    var up = S.recapUrl && S.recapUrl.img === src && Date.now() < S.recapUrl.until ? S.recapUrl.url : '';
+    var pic = h('img', { class: 'recap-img', src: up || src, alt: r.year + (r.final ? ' 결산 카드' : ' 기록 카드') + ': 출석 ' + r.came + '회, 출석 ' + r.rank + '위, MVP ' + r.mvpN + '회, 최장 ' + r.streak + '주 연속' });
     // 그림 속 내 선수 카드를 누르면 내 캐릭터 꾸미기(프로필 수정)로. 본인 카드일 때만: 이 화면은 로그인한 회원 자신의 결산만 그리므로(mine 액션) 늘 본인이지만,
     // 나중에 다른 회원의 카드를 보여 주게 되면 mine 을 false 로 넘겨 남의 프로필에서는 꾸미기로 가지 않게 한다. 짧게 눌렀을 때만 반응해서 "길게 눌러 저장"은 그대로다.
     var mine = recapIsMine(r) && !!gameUrl();
@@ -5478,19 +5519,70 @@
       var x = (e.clientX - b.left) / b.width, y = (e.clientY - b.top) / b.height;
       if (x >= RECAP_CARD.x0 && x <= RECAP_CARD.x1 && y >= RECAP_CARD.y0 && y <= RECAP_CARD.y1) openMyPlayer();
     });
+    if (up) pic.onerror = function () { pic.onerror = null; pic.src = src; };   // 맡겨 둔 그림을 못 받으면 화면에서 만든 그림으로
     p.appendChild(h('div', { class: 'recap-wrap' + (mine ? ' recap-wrap--mine' : '') }, pic,
       mine ? h('button', { class: 'recap-edit', type: 'button', 'aria-label': CARD && CARD.own ? '내 캐릭터 꾸미기' : '내 캐릭터 만들기', title: CARD && CARD.own ? '내 캐릭터 꾸미기' : '내 캐릭터 만들기', onclick: openMyPlayer }, penIcon()) : null));
-    var file = null;
+    var name = 'GTB_' + r.year + (r.final ? '_결산' : '_기록') + '.jpg', file = null, blob = null;
     try {
       var bin = atob(src.split(',')[1]), u = new Uint8Array(bin.length);
       for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
-      file = new File([u], 'GTB_' + r.year + (r.final ? '_결산' : '_기록') + '.jpg', { type: 'image/jpeg' });
-    } catch (e) { file = null; }
+      blob = new Blob([u], { type: 'image/jpeg' });
+      try { file = new File([u], name, { type: 'image/jpeg' }); } catch (e) { file = null; }
+    } catch (e) { blob = null; file = null; }
     var canShare = false;
-    try { canShare = !!(file && navigator.canShare && navigator.canShare({ files: [file] })); } catch (e) { canShare = false; }
-    p.appendChild(h('div', { class: 'recap-acts' },
-      canShare ? h('button', { class: 'btn', type: 'button', text: '공유하기', onclick: function () { navigator.share({ files: [file], title: 'GTB ' + r.year + (r.final ? ' 결산' : ' 기록') }).then(null, function () {}); } }) : null,
-      h('a', { class: 'btn' + (canShare ? ' btn--ghost' : ''), href: src, download: 'GTB_' + r.year + (r.final ? '_결산' : '_기록') + '.jpg', text: '이미지 저장' })));
+    try { canShare = !!(file && navigator.share && navigator.canShare && navigator.canShare({ files: [file] })); } catch (e) { canShare = false; }
+    var env = saveEnv(), hosted = env.inapp && gameBase() !== null && !!window.fetch;
+    var acts = h('div', { class: 'recap-acts' }), note = h('p', { class: 'fine recap-note', role: 'status', hidden: true });
+    var say = function () {
+      note.textContent = '';
+      for (var i = 0; i < arguments.length; i++) note.appendChild(typeof arguments[i] === 'string' ? document.createTextNode(arguments[i]) : arguments[i]);
+      note.hidden = !arguments.length;
+    };
+    var share = function () {
+      var done;
+      try { done = navigator.share({ files: [file] }); } catch (e) { done = Promise.reject(e); }
+      done.then(null, function (e) { if (!e || e.name !== 'AbortError') say('공유 창을 열지 못했어요. 그림을 길게 눌러 저장해 주세요.'); });   // 창을 그냥 닫은 것(AbortError)은 알리지 않는다
+    };
+    var shareBtn = function (text, ghost) { return h('button', { class: 'btn' + (ghost ? ' btn--ghost' : ''), type: 'button', text: text, onclick: share }); };
+    if (env.ios) {
+      if (canShare) {
+        hint.textContent = '아래 [저장 · 공유]를 누르고, 나오는 창에서 [이미지 저장]을 고르면 사진 앱에 저장돼요. 카카오톡을 고르면 단톡방에 바로 보낼 수 있어요.';
+        acts.appendChild(shareBtn('저장 · 공유'));
+      } else hint.textContent = '그림을 길게 눌러 저장한 뒤 단톡방에 올려 보세요.';
+    } else if (hosted) {
+      hint.textContent = '아래 [이미지 저장]을 누르면 휴대폰에 저장돼요. 그림을 길게 눌러 저장해도 됩니다. 저장한 그림은 단톡방에 올려 보세요.';
+      var sv = h('button', { class: 'btn', type: 'button', text: '이미지 저장' });
+      sv.onclick = function () {
+        sv.disabled = true; sv.textContent = '준비하는 중…'; say();
+        recapHosted(r).then(function (url) {
+          sv.disabled = false; sv.textContent = '이미지 저장';
+          if (S.view !== 'recap' || S.recapImg !== src) return;
+          window.location.href = url + '?dl=1';                                   // 파일로 내려받는 주소: 화면은 그대로 있고 내려받기만 시작된다
+          var out = env.kakao ? h('button', { class: 'linkbtn', type: 'button', text: '다른 브라우저로 저장', onclick: function () { window.location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(url + '?dl=1'); } }) : null;
+          if (out) say('저장을 시작했어요. 갤러리의 다운로드에서 확인해 주세요. 보이지 않으면 ', out, '을 누르거나 그림을 길게 눌러 저장해 주세요.');
+          else say('저장을 시작했어요. 갤러리의 다운로드에서 확인해 주세요. 보이지 않으면 그림을 길게 눌러 저장해 주세요.');
+        }, function () {
+          sv.disabled = false; sv.textContent = '이미지 저장';
+          say('지금은 저장할 준비를 하지 못했어요. 잠시 뒤 다시 누르거나 그림을 길게 눌러 저장해 주세요.');
+        });
+      };
+      acts.appendChild(sv);
+      if (canShare) acts.appendChild(shareBtn('공유하기', true));
+      if (!up) recapHosted(r).then(function (url) {                               // 미리 맡겨 두고 화면의 그림도 그 주소로: 누르면 바로 내려받고, 길게 눌러 저장하기도 된다
+        var pre = new window.Image();
+        pre.onload = function () { if (pic.isConnected !== false && S.recapImg === src) { pic.onerror = function () { pic.onerror = null; pic.src = src; }; pic.src = url; } };
+        pre.src = url;
+      }, function () { /* 못 맡겼으면 누를 때 다시 해 본다 */ });
+    } else if (blob && !env.inapp && 'download' in document.createElement('a')) {
+      hint.textContent = env.android ? '아래 [이미지 저장]을 누르면 휴대폰에 저장돼요(갤러리의 다운로드). 저장한 그림은 단톡방에 올려 보세요.' : '아래 [이미지 저장]을 누르면 다운로드 폴더에 저장돼요. 저장한 그림은 단톡방에 올려 보세요.';
+      acts.appendChild(h('a', { class: 'btn', href: recapBlobUrl(src, blob), download: name, text: '이미지 저장', onclick: function () { say(env.android ? '저장을 시작했어요. 갤러리의 다운로드(Download)에서 볼 수 있어요.' : '저장을 시작했어요. 다운로드 폴더에서 볼 수 있어요.'); } }));
+      if (canShare) acts.appendChild(shareBtn('공유하기', true));
+    } else {
+      hint.textContent = '그림을 길게 눌러 저장한 뒤 단톡방에 올려 보세요.';
+      if (canShare) acts.appendChild(shareBtn('공유하기'));
+    }
+    if (acts.firstChild) p.appendChild(acts);
+    p.appendChild(note);
     p.appendChild(h('p', { class: 'fine', style: 'margin:12px 0 0;color:var(--ink-2)', text: dots(r.first) + '부터 ' + dots(r.last) + '까지 앱에 남은 기록으로 만들었어요. 노쇼 횟수는 카드에 넣지 않아요.' }));
     mount(root);
   }

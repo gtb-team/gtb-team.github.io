@@ -317,6 +317,65 @@
   .merow b { display: block; font-size: 15px; font-weight: 800; }
   .merow small { display: block; margin-top: 1px; font-size: 13px; color: var(--ink-2); }
   .merow i { flex: none; font-style: normal; font-size: 20px; line-height: 1; color: var(--ink-2); }
+  /* 나만 보여요: 내 이름을 눌렀을 때 나에게만 보이는 정산 칸. 창이 먼저 뜨고 이 칸은 받아 오는 대로 채워진다 */
+  .onlyme { margin: 2px 0 10px; padding: 12px 14px 2px; border: 1px solid var(--ink); border-radius: 12px; }
+  .onlyme__head { display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 800; }
+  .onlyme__head svg { flex: none; }
+  .onlyme p.onlyme__sub { margin: 2px 0 8px; font-size: 13px; color: var(--ink-2); white-space: normal; }
+  .onlyme p.onlyme__wait { margin: 0; padding: 14px 0 16px; border-top: 1px solid var(--line); font-size: 14px; color: var(--ink-2); white-space: normal; }
+  .onlyme__row { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 11px 0; border-top: 1px solid var(--line); font-size: 15px; }
+  .onlyme__row > span:first-child { min-width: 0; }
+  .onlyme__row small { font-size: 12.5px; color: var(--ink-2); }
+  .onlyme__val { flex: none; max-width: 68%; text-align: right; font-size: 14px; }
+  .onlyme__val b { font: 700 21px/1 var(--num); }
+  .onlyme__val b.big { font-size: 28px; }
+  .onlyme__val b.txt { font: inherit; font-size: 15px; font-weight: 700; }
+  .onlyme__tag { margin-left: 6px; font-size: 13px; font-weight: 800; white-space: nowrap; }
+  .onlyme__tag--ok { color: var(--go); }
+  .onlyme__tag--due { color: var(--sun); }
+  .onlyme__tag--wait { color: var(--ink-2); font-weight: 400; }
+  .onlyme__row--due b { color: var(--sun); }
+  .onlyme p.onlyme__warn { margin: 0; padding: 10px 0 12px; border-top: 1px solid var(--line); font-size: 13px; color: var(--sun); white-space: normal; }
+  .onlyme__more { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 46px; padding: 0; border: 0; border-top: 1px solid var(--line); background: none; color: var(--ink); font-size: 15px; font-weight: 700; text-align: left; }
+  .onlyme__more i { font-style: normal; font-size: 20px; line-height: 1; color: var(--ink-2); }
+  /* 내 정산 자세히(따로 열리는 화면) */
+  .bill .bill-lock { display: inline-flex; align-items: center; gap: 5px; }
+  .bill .bill-lock svg { flex: none; }
+  .bill-card { margin: 0 0 22px; padding: 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--note-bg); }
+  .bill-card--due { border-color: var(--sun); background: none; }
+  .bill-card__label { font-size: 13px; color: var(--ink-2); }
+  .bill-card__sum { margin: 2px 0 0; font-size: 15px; }
+  .bill-card__sum b { font: 700 38px/1.1 var(--num); }
+  .bill-card--due .bill-card__sum b { color: var(--sun); }
+  .bill-card p { margin: 6px 0 0; font-size: 13px; color: var(--ink-2); }
+  .bill-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .bill-acts button { min-height: 40px; padding: 0 14px; border: 1px solid var(--ink); border-radius: 20px; background: none; color: var(--ink); font-size: 14px; font-weight: 700; }
+  .bill-sec { margin: 0 0 26px; }
+  .bill-sec__head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+  .bill .bill-sec h2 { margin: 0; }
+  .bill-sec h2 small { margin-left: 6px; font-size: 13px; font-weight: 400; color: var(--ink-2); }
+  .bill-sec__sum { flex: none; font-size: 14px; }
+  .bill-sec__sum b { font: 700 28px/1 var(--num); }
+  .bill-items { margin: 10px 0 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+  .bill-items li { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
+  .bill-items small { margin-left: 4px; font-size: 13px; color: var(--ink-2); }
+  .bill-items b { flex: none; font: 700 19px/1 var(--num); }
+  .bill-items .free { flex: none; font-size: 14px; color: var(--go); font-weight: 700; }
+  .bill-sub { margin: 16px 0 0; font-size: 14px; font-weight: 800; }
+  .bill-lines { margin: 6px 0 0; padding: 0; list-style: none; }
+  .bill-line { display: flex; align-items: baseline; gap: 10px; width: 100%; min-height: 44px; padding: 8px 0; border: 0; border-bottom: 1px solid var(--line); background: none; color: var(--ink); font-size: 15px; text-align: left; }
+  .bill-line .d { flex: none; width: 76px; font: 700 17px/1.2 var(--num); }
+  .bill-line .d small { margin-left: 3px; font: 400 12.5px/1 var(--body); color: var(--ink-2); }
+  .bill-line .w { flex: 1; min-width: 0; }
+  .bill-line .w small { display: block; font-size: 12.5px; color: var(--ink-2); }
+  .bill-line .a { flex: none; font: 700 17px/1.2 var(--num); }
+  .bill-line .a.free { font: 700 13px/1.4 var(--body); color: var(--go); }
+  .bill-line .a.minus { color: var(--go); }
+  .bill .fine { color: var(--ink-2); }
+  .bill-kv { margin: 10px 0 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+  .bill-kv li { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
+  .bill-kv li > span:last-child { text-align: right; font-weight: 700; }
+  .bill-kv small { margin-left: 6px; font-size: 13px; font-weight: 400; color: var(--ink-2); }
   .who a { flex: none; color: var(--sat); font: 700 20px/1 var(--num); text-decoration: none; }
   .who small { flex: none; color: var(--ink-2); }
   .leaf__mvp { display: block; width: 100%; padding: 4px 3px 5px; border: 0; border-top: 1px solid var(--line); background: none; font-family: inherit; font-size: 11px; line-height: 1.25; color: var(--ink-2); text-align: center; }
@@ -699,6 +758,7 @@
   var KEY = REMOTE ? 'gtb.token' : 'moim.session.v1';
   var TRIED = 'gtb.autoTried';                 // 이번 접속에서 카카오 자동 로그인을 이미 시도했는지(반복 방지)
   var FASTKEY = 'gtb.fast';                    // 빠른 읽기(Cloudflare Worker) 주소. Apps Script 가 알려 주면 기억해 둔다
+  var GAS_DIRECT = { myBill: 1 };                                            // 구글 쪽 시트(정산)를 읽어야 답할 수 있는 요청
   var READ_FAST = { state: 1, moreEvents: 1, draftState: 1, teamsState: 1, teamsCheck: 1, mvpState: 1, freethrowRank: 1, rankState: 1, contactOne: 1, contacts: 1, rateList: 1 };
   function fastUrl() { try { return REMOTE ? (window.localStorage.getItem(FASTKEY) || '') : ''; } catch (e) { return ''; } }
   function rememberFast(u) {
@@ -708,7 +768,7 @@
   var CAME_BACK = false;                       // 카카오 로그인에서 방금 돌아온 접속인지
   var DOW = ['일', '월', '화', '수', '목', '금', '토'];
   var app = document.getElementById('app');
-  var S = { token: '', data: null, srv: false, warn: null, tab: 'events', adm: '', admNew: false, admTip: false, admPushed: false, admY: 0, admMore: false, nopen: false, recOpen: {}, mvp: null, mvpKey: null, mvpAt: 0, mvpPick: '', mvpSeq: 0, mvpY: -1, mvpPushed: false, mvpTimer: null, mvpBusy: false, mvpIntro: '', justApplied: '', form: null, editName: false, recent: null, view: 'main', fee: null, feePick: null, drafts: {}, asMember: false, contacts: {}, dep: null, frev: null, fdays: null, gadm: null, prof: null, gprof: null, draft: null, draftTimer: null, capPick: {},
+  var S = { token: '', data: null, srv: false, warn: null, tab: 'events', adm: '', admNew: false, admTip: false, admPushed: false, admY: 0, admMore: false, nopen: false, recOpen: {}, mvp: null, mvpKey: null, mvpAt: 0, mvpPick: '', mvpSeq: 0, mvpY: -1, mvpPushed: false, mvpTimer: null, mvpBusy: false, mvpIntro: '', myBill: null, myBillAt: 0, myBillWait: null, bill: null, billY: -1, justApplied: '', form: null, editName: false, recent: null, view: 'main', fee: null, feePick: null, drafts: {}, asMember: false, contacts: {}, dep: null, frev: null, fdays: null, gadm: null, prof: null, gprof: null, draft: null, draftTimer: null, capPick: {},
     range: null, loadingMore: false, scroll: { mode: 'anchor' } };
   var memToken = '';
 
@@ -885,6 +945,7 @@
     payload = payload || {};
     if (S.range) { payload.from = S.range.from; payload.to = S.range.to; }   // 위·아래로 더 불러온 구간을 유지
     if (S.asMember) payload.asMember = true;                                 // 운영진의 회원 화면 미리보기
+    if (REMOTE && GAS_DIRECT[action]) return post(action, S.token, payload);   // 정산 시트를 읽는 일: 구글만 답할 수 있다(서버에 들르지 않는다)
     if (REMOTE && (READ_FAST[action] || S.srv) && fastUrl()) {               // S.srv: 저장 서버가 켜져 있음 → 바꾸는 요청도 서버로(시트를 기다리지 않는다)
       return fastPost(action, S.token, payload, !READ_FAST[action]).then(null, function (e) { if (e && e.final) throw e; return post(action, S.token, payload); });   // 안 되면(옛 판 포함) 원본에 묻는다
     }
@@ -1414,7 +1475,7 @@
     var stick = h('div', { class: 'stick', id: 'stick' },
       h('header', { class: 'top' },
         h('div', { class: 'top__text' }, h('h1', { text: d.clubName }),
-          h('p', { class: 'top__me' }, gameUrl() ? h('button', { class: 'melink', type: 'button', 'aria-label': d.me.nickname + ', 내 선수 꾸미기 열기', title: '내 선수 꾸미기', onclick: openMe }, h('b', { text: d.me.nickname }), penIcon()) : h('b', { text: d.me.nickname }), h('span', { text: '\u00a0님 이름으로 신청돼요' }))),
+          h('p', { class: 'top__me' }, h('button', { class: 'melink', type: 'button', 'aria-label': d.me.nickname + ', 내 정보 열기', title: '내 정보', onclick: openMeMenu }, h('b', { text: d.me.nickname }), gameUrl() ? penIcon() : null), h('span', { text: '\u00a0님 이름으로 신청돼요' }))),
         h('div', { class: 'top__acts' + (d.rate || (GAME_BTN && gameUrl()) ? ' top__acts--more' : '') },
           d.rate ? rateBtn(d.rate) : null,
           GAME_BTN && gameUrl() ? h('button', { class: 'iconbtn', type: 'button', 'aria-label': 'GTB 농구 게임', title: 'GTB 농구 게임', onclick: function () { window.location.href = gameUrl(); } }, ballIcon()) : null,
@@ -2679,6 +2740,7 @@
     var boxes = [], body = h('div', null, who), mark = null;
     if (a.me && !isGuest && gameUrl()) body.appendChild(h('button', { class: 'merow', type: 'button', onclick: openMe },   // 내 이름을 눌렀을 때: 내 프로필(게임 속 내 선수)로
       h('span', null, h('b', { text: '내 선수 꾸미기' }), h('small', { text: '얼굴, 머리 모양, 키, 등번호' })), h('i', { text: '›', 'aria-hidden': 'true' })));
+    if (a.me && !isGuest) body.appendChild(myBillBox(function () { var open = body.closest('.veil'); if (open) open.remove(); }));   // 나에게만: 내 정산 요약
     // 지금 할 수 없는 항목은 흐리게 보여 주고 언제 되는지 알려 준다(기능이 있다는 걸 평소에도 알 수 있게)
     var markWhy = ev.canMark ? '' : !ev.started ? (ev.isPast ? '지난 모임이에요' : '모임 당일 ' + (d.noShowFrom || '05:30') + '부터 체크할 수 있어요') : '운영진이 출결을 확정했어요';
     var offRow = function (label, why) {
@@ -4218,6 +4280,195 @@
     if (y) window.scrollTo(0, y);
   }
 
+  /* ---------- 내 정산(나만 보여요) ----------
+   * 내 이름(머리글 또는 명단의 내 이름)을 누르면 나에게만 보이는 칸이 붙는다. 누구 것인지는 서버가 로그인 정보로만 정한다(화면은 이름·번호를 보내지 않는다).
+   * 정산 시트를 읽어야 해서 구글 쪽에서 몇 초 걸린다: 창은 먼저 뜨고 이 칸만 늦게 채운다. 한 번 받은 것은 1분 동안 다시 쓰고, 새로 고침하면 다시 받는다.
+   * 남은 돈(입금 확인·미납)은 설정 [내 정산 잔액 공개]를 켰을 때만 서버가 보낸다. 꺼져 있으면 "운영진 확인 전"으로만 보인다. */
+  function lockIcon(size) {
+    var ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg'), n = size || 18;
+    svg.setAttribute('width', n); svg.setAttribute('height', n); svg.setAttribute('viewBox', '0 0 20 20'); svg.setAttribute('aria-hidden', 'true');
+    svg.setAttribute('fill', 'none'); svg.setAttribute('stroke', 'currentColor'); svg.setAttribute('stroke-width', '1.8'); svg.setAttribute('stroke-linecap', 'round'); svg.setAttribute('stroke-linejoin', 'round');
+    var r = document.createElementNS(ns, 'rect'); r.setAttribute('x', '4'); r.setAttribute('y', '9'); r.setAttribute('width', '12'); r.setAttribute('height', '8'); r.setAttribute('rx', '2'); svg.appendChild(r);
+    var p = document.createElementNS(ns, 'path'); p.setAttribute('d', 'M7 9V6.5a3 3 0 0 1 6 0V9'); svg.appendChild(p);
+    return svg;
+  }
+  function loadMyBill(force) {
+    if (!force && S.myBill && Date.now() - S.myBillAt < 60000) return Promise.resolve(S.myBill);
+    if (S.myBillWait) return S.myBillWait;
+    S.myBillWait = call('myBill').then(function (r) { S.myBillWait = null; S.myBill = r; S.myBillAt = Date.now(); return r; }, function (e) { S.myBillWait = null; throw e; });
+    return S.myBillWait;
+  }
+  function billMonth(m) { return Number(String(m).slice(5, 7)) + '월'; }
+  /** 정산 줄의 내용을 회원이 읽기 쉽게: "참석 노쇼" → "노쇼", "참석 급참" → "급참", "참석(대기참)" → "참석 (대기였다가 나옴)" */
+  function billWhat(w) { w = String(w || ''); return w === '참석 노쇼' ? '노쇼' : w === '참석 급참' ? '급참' : w.replace(/\(대기참\)$/, ' (대기였다가 나옴)'); }
+  function billNote(l) { return l.note || (/노쇼$/.test(l.what) && l.amount > 0 ? '노쇼비' : ''); }
+  function billNum(n) { return won(n).slice(0, -1); }
+  /** 지정요일 글자: "월수금" → "월, 수, 금". 운영진은 요일과 상관없이 전체 무료 */
+  function billDays(x) { return x.staff ? '운영진 (전체 무료)' : String(x.days || '').replace(/[^월화수목금토일]/g, '').split('').join(', '); }
+  function feeReviewWords(mine) { return !mine ? '' : mine.review === 'ok' ? '승인됨' : mine.review === 'wait' ? '승인 대기' : mine.review === 'no' ? '반려됨' : ''; }
+  /** 지난 달 줄에 붙는 꼬리표: 잔액을 공개하지 않을 때는 "운영진 확인 전" */
+  function billPrevTag(r) {
+    if (!r.prev.final || r.prev.none || !r.prev.total) return null;
+    if (!r.open || r.owe === null || r.owe === undefined) return h('span', { class: 'onlyme__tag onlyme__tag--wait', text: '운영진 확인 전' });
+    return r.owe > 0 ? h('span', { class: 'onlyme__tag onlyme__tag--due', text: '미납' }) : h('span', { class: 'onlyme__tag onlyme__tag--ok', text: '입금 확인' });
+  }
+  /** 나만 보이는 칸. leave: [정산 내역 자세히]를 누를 때 지금 떠 있는 창을 닫는 함수 */
+  function myBillBox(leave) {
+    var body = h('div', { class: 'onlyme__body' });
+    var box = h('section', { class: 'onlyme', 'aria-label': '나만 보이는 내 정산' },
+      h('div', { class: 'onlyme__head' }, lockIcon(18), h('span', { text: '나만 보여요' })),
+      h('p', { class: 'onlyme__sub', text: '다른 회원이 내 이름을 눌러도 이 칸은 나오지 않아요.' }), body);
+    var go = function () {
+      body.textContent = '';
+      body.appendChild(h('p', { class: 'onlyme__wait', 'aria-live': 'polite', text: '내 정산을 불러오는 중이에요. 몇 초 걸려요.' }));
+      loadMyBill().then(function (r) {
+        try { fillMyBill(body, r, leave); } catch (e) { body.textContent = ''; body.appendChild(h('p', { class: 'onlyme__wait', text: '표시 오류: ' + ((e && e.message) || e) })); }
+      }, function (err) {
+        if (handleAuth(err)) return;
+        body.textContent = '';
+        body.appendChild(h('p', { class: 'onlyme__wait' }, (err && err.message ? err.message : '정산을 불러오지 못했어요.') + ' ', h('button', { class: 'linkbtn', type: 'button', text: '다시 시도', onclick: go })));
+      });
+    };
+    go();
+    return box;
+  }
+  function fillMyBill(body, r, leave) {
+    var now = r.now, prev = r.prev, rows = [];
+    var amount = function (n, big) { return [h('b', { class: big ? 'big' : null, text: billNum(n) }), '원']; };
+    var row = function (label, small, val, cls) { return h('div', { class: 'onlyme__row' + (cls ? ' ' + cls : '') }, h('span', null, label, small ? [' ', h('small', { text: small })] : null), h('span', { class: 'onlyme__val' }, val)); };
+    var due = r.open && r.owe > 0, prevOn = !prev.none && !!prev.total;
+    if (!now.total && !prevOn && !due) rows.push(row('정산', '', h('b', { class: 'txt', text: '낼 돈이 없어요' })));       // 0원 줄을 늘어놓지 않는다
+    else {
+      rows.push(row(billMonth(now.month) + ' 정산', '지금까지 예상', amount(now.total, true)));
+      if (prevOn) rows.push(row(billMonth(prev.month) + (prev.final ? ' 청구' : ' 정산'), prev.final ? '' : '확정 전 예상', [amount(prev.total), billPrevTag(r)]));
+      if (due) rows.push(row('안 낸 돈', '지난 정산까지', amount(r.owe), 'onlyme__row--due'));
+    }
+    var cur = r.fee && r.fee.cur ? r.fee.cur.mine : null, days = billDays(now);
+    var waitDays = !days && cur && cur.review === 'wait' ? cur.days.join(', ') : '';     // 아직 승인 전인 신청
+    rows.push(row('월회비 지정요일', '', days ? [h('b', { class: 'txt', text: days }), !now.staff && feeReviewWords(cur) ? [' ', h('small', { text: feeReviewWords(cur) })] : null]
+      : waitDays ? [h('b', { class: 'txt', text: waitDays }), ' ', h('small', { text: '승인 대기' })] : h('b', { class: 'txt', text: '없음' })));
+    rows.push(row('이달 노쇼와 급참', '', ['노쇼 ', h('b', { text: String(now.n.noshow) }), '회, 급참 ', h('b', { text: String(now.n.late) }), '회']));
+    if (r.penalized) rows.push(h('p', { class: 'onlyme__warn', text: '지금 신청 순번이 맨 뒤로 적용되고 있어요(후순위). 회비 정산이 확인되면 풀려요. 입금했다면 총무에게 알려 주세요.' }));
+    rows.push(h('button', { class: 'onlyme__more', type: 'button', onclick: function () { if (leave) leave(); openMyBill(); } }, h('span', { text: '정산 내역 자세히' }), h('i', { text: '›', 'aria-hidden': 'true' })));
+    body.textContent = '';
+    add(body, rows);
+  }
+  /** 머리글의 내 이름을 눌렀을 때: 내 선수 꾸미기와 나만 보이는 칸 */
+  function openMeMenu() {
+    var d = S.data;
+    if (!d || !d.me) return;
+    var body = h('div', null);
+    var shut = function () { var v = body.closest('.veil'); if (v) v.remove(); };
+    if (gameUrl()) body.appendChild(h('button', { class: 'merow', type: 'button', onclick: openMe },
+      h('span', null, h('b', { text: '내 선수 꾸미기' }), h('small', { text: '얼굴, 머리 모양, 키, 등번호' })), h('i', { text: '›', 'aria-hidden': 'true' })));
+    body.appendChild(myBillBox(shut));
+    ask({ title: d.me.nickname, body: body, ok: false, cancel: '닫기' });
+  }
+  /** 내 정산 자세히 화면을 연다(받아 둔 것이 있으면 바로) */
+  function openMyBill() {
+    if (document.body.classList.contains('is-busy')) return;
+    var y = window.pageYOffset || 0;
+    var show = function (r) { S.bill = r; if (S.view !== 'bill') S.billY = y; S.view = 'bill'; S.scroll = { mode: 'top' }; render(); window.scrollTo(0, 0); };
+    if (S.myBill && Date.now() - S.myBillAt < 60000) { show(S.myBill); return; }
+    setBusy(true);
+    loadMyBill().then(function (r) { setBusy(false); show(r); }, function (err) { setBusy(false); if (!handleAuth(err)) toast(err.message || '정산을 불러오지 못했어요.'); });
+  }
+  function closeMyBill() { S.view = 'main'; S.scroll = S.billY >= 0 ? { mode: 'keep', y: S.billY } : { mode: 'anchor' }; render(); }
+  /** 한 달 치 묶음: 합계, 항목(0이 아닌 것만), 날짜별 줄 */
+  function billSection(r, x, isNow) {
+    var p = r.prices, mm = billMonth(x.month), kind = isNow ? '지금까지 예상' : x.final ? '청구(확정)' : '확정 전 예상';
+    var sec = h('section', { class: 'bill-sec' },
+      h('div', { class: 'bill-sec__head' }, h('h2', null, mm, h('small', { text: kind })), h('span', { class: 'bill-sec__sum' }, h('b', { text: billNum(x.total) }), '원')));
+    if (x.none) { sec.appendChild(h('p', { class: 'fine', style: 'margin:8px 0 0', text: mm + ' 정산에는 내 줄이 없어요(그 달에는 회원이 아니었거나 나온 날이 없어요).' })); return sec; }
+    var items = [];
+    var item = function (label, n, unit, fee) {
+      if (!n && !fee) return;
+      items.push(h('li', null, h('span', null, label + ' ' + n + '회', unit && fee === n * unit ? h('small', { text: '× ' + billNum(unit) }) : null), h('span', null, h('b', { text: billNum(fee) }), '원')));
+    };
+    if (x.n.free) items.push(h('li', null, h('span', null, (x.staff ? '운영진 참석 ' : '지정요일 참석 ') + x.n.free + '회'), h('span', { class: 'free', text: '무료' })));
+    item('평일 참석', x.n.wd, p.weekday, x.fee.wd);
+    item('주말 참석', x.n.we, p.weekend, x.fee.we);
+    item('급참', x.n.late, p.late, x.fee.late);
+    item('노쇼', x.n.noshow, p.noshow, x.fee.noshow);
+    if (x.n.guest) items.push(h('li', null, h('span', null, '게스트 ' + x.n.guest + '명', x.fee.guest === x.n.guest * p.guest ? h('small', { text: '× ' + billNum(p.guest) }) : null), x.fee.guest ? h('span', null, h('b', { text: billNum(x.fee.guest) }), '원') : h('span', { class: 'free', text: '무료' })));
+    if (x.etc) items.push(h('li', null, h('span', { text: '기타(운영진 조정)' }), h('span', null, h('b', { text: billNum(x.etc) }), '원')));
+    if (items.length) sec.appendChild(h('ul', { class: 'bill-items' }, items));
+    if (x.lines.length) {
+      sec.appendChild(h('h3', { class: 'bill-sub', text: '날짜별' }));
+      sec.appendChild(h('ul', { class: 'bill-lines' }, x.lines.map(function (l) {
+        var when = l.date ? Number(l.date.slice(5, 7)) + '/' + Number(l.date.slice(8, 10)) : '조정';
+        var paid = l.amount !== 0;
+        var note = billNote(l);
+        return h('li', null, h('button', { class: 'bill-line', type: 'button', 'aria-label': when + ' ' + billWhat(l.what) + ' ' + (paid ? won(l.amount) : '무료') + ', 실제와 다르면 누르기', onclick: function () { billAsk(r, l); } },
+          h('span', { class: 'd' }, when, l.dow ? h('small', { text: l.dow }) : null),
+          h('span', { class: 'w' }, billWhat(l.what), note ? h('small', { text: note }) : null),
+          h('span', { class: 'a' + (paid ? (l.amount < 0 ? ' minus' : '') : ' free'), text: paid ? billNum(l.amount) : (/정산 제외/.test(l.note) ? '제외' : '무료') })));
+      })));
+    } else sec.appendChild(h('p', { class: 'fine', style: 'margin:10px 0 0', text: isNow ? '이번 달에 끝난 모임 가운데 나온 날이 아직 없어요.' : mm + '에는 나온 날이 없어요.' }));
+    sec.appendChild(h('p', { class: 'fine', style: 'margin:10px 0 0', text: isNow ? '끝난 모임 ' + x.events + '회까지 계산했어요. 달이 끝나고 운영진이 정산하면 확정돼요.'
+      : x.final ? '운영진이 ' + (x.madeAt ? Number(x.madeAt.slice(5, 7)) + '/' + Number(x.madeAt.slice(8, 10)) + '에 ' : '') + '정산한 금액이에요.' : '아직 운영진이 정산하기 전이에요. 정산하면 확정 금액이 보여요.' }));
+    return sec;
+  }
+  /** 실제와 다른 줄: 총무에게 보낼 글을 복사해 준다(앱 안에서 보내는 길은 아직 없다) */
+  function billAsk(r, l) {
+    var when = l.date ? Number(l.date.slice(5, 7)) + '/' + Number(l.date.slice(8, 10)) + '(' + l.dow + ')' : '조정';
+    var what = when + ' ' + billWhat(l.what) + (billNote(l) ? ' · ' + billNote(l) : '') + ' · ' + (l.amount ? won(l.amount) : '0원');
+    ask({ title: '이 기록이 실제와 다른가요?', text: what + '\n\n총무에게 보낼 글을 복사해 드려요. 카톡에 붙여 넣고 어떻게 다른지 적어 보내 주세요.', ok: '보낼 글 복사', cancel: '닫기' }).then(function (yes) {
+      if (yes) copyText('[GTB 정산 확인 요청] ' + r.nickname + '\n' + what + '\n실제와 다른 점: ', '복사했어요. 카톡으로 총무에게 보내 주세요.');
+    });
+  }
+  function renderMyBill() {
+    var r = S.bill, now = r.now, prev = r.prev;
+    var back = h('button', { class: 'linkbtn', type: 'button', text: '참석신청으로', onclick: closeMyBill });
+    var root = h('div', { class: 'sheet' },
+      h('div', { class: 'stick', id: 'stick' }, h('header', { class: 'top' },
+        h('div', { class: 'top__text' }, h('h1', { text: '내 정산' }), h('p', { class: 'bill-lock' }, lockIcon(13), '나만 보여요. 다른 회원에게는 보이지 않아요')), back)));
+    var panel = h('section', { class: 'panel bill' });
+    root.appendChild(panel);
+    // 남은 돈(잔액을 공개할 때만 서버가 보낸다)
+    if (r.open && r.owe !== null && r.owe !== undefined) {
+      if (r.owe > 0) {
+        panel.appendChild(h('div', { class: 'bill-card bill-card--due' },
+          h('div', { class: 'bill-card__label', text: '지금 낼 돈 (지난 정산까지)' }), h('div', { class: 'bill-card__sum' }, h('b', { text: billNum(r.owe) }), '원'),
+          h('p', { text: '입금하고 총무가 확인하면 여기에서 빠져요.' }),
+          h('div', { class: 'bill-acts' }, h('button', { type: 'button', text: '금액 복사', onclick: function () { copyText(String(r.owe), won(r.owe) + ' 복사했어요' ); } }),
+            r.account ? h('button', { type: 'button', text: '계좌 복사', onclick: function () { copyText(r.account, '계좌를 복사했어요'); } }) : null)));
+      } else {
+        panel.appendChild(h('div', { class: 'bill-card' }, h('div', { class: 'bill-card__sum' }, h('b', { style: 'font:800 20px/1.3 var(--body)', text: '밀린 돈이 없어요' })),
+          r.owe < 0 ? h('p', { text: '더 낸 돈 ' + won(-r.owe) + '은 다음 정산에서 빠져요.' }) : null));
+      }
+    }
+    panel.appendChild(billSection(r, now, true));
+    panel.appendChild(billSection(r, prev, false));
+    if (r.open && prev.final && !prev.none && (prev.pay || prev.carry)) {
+      panel.lastChild.appendChild(h('ul', { class: 'bill-kv' },
+        prev.pay ? h('li', null, h('span', { text: '납부(총무 확인)' }), h('span', { text: won(prev.pay) })) : null,
+        h('li', null, h('span', { text: billMonth(prev.month) + '까지 남은 돈' }), h('span', { text: won(prev.grand) }))));
+    }
+    // 월회비
+    var fee = r.fee, sec = h('section', { class: 'bill-sec' }, h('h2', { text: '월회비' })), kv = [];
+    var feeLine = function (label, f, effective) {
+      var m = f && f.mine, days = effective || (m ? m.days.join(', ') : '');
+      kv.push(h('li', null, h('span', { text: label }), h('span', null, days || '신청 안 함', days && m && feeReviewWords(m) && !now.staff ? h('small', { text: feeReviewWords(m) }) : null)));
+    };
+    feeLine(billMonth(now.month) + ' 지정요일', fee && fee.cur, billDays(now));
+    if (fee && fee.next && !now.staff) feeLine(billMonth(fee.next.month) + ' 지정요일', fee.next, '');
+    sec.appendChild(h('ul', { class: 'bill-kv' }, kv));
+    if (!now.staff && fee && !fee.legacy) sec.appendChild(h('div', { class: 'bill-acts' }, h('button', { type: 'button', text: fee.next && fee.next.mine ? '월회비 신청 보기' : billMonth(fee.next ? fee.next.month : now.month) + ' 월회비 신청하기', onclick: openFee })));
+    panel.appendChild(sec);
+    // 입금 계좌
+    if (r.account) {
+      var acc = h('section', { class: 'bill-sec' }, h('h2', { text: '입금 계좌' }),
+        h('ul', { class: 'bill-kv' }, h('li', null, h('span', { text: '계좌' }), h('span', { text: r.account })), h('li', null, h('span', { text: '입금자명' }), h('span', { text: r.payName }))));
+      acc.appendChild(h('div', { class: 'bill-acts' }, h('button', { type: 'button', text: '계좌 복사', onclick: function () { copyText(r.account, '계좌를 복사했어요'); } })));   // 금액 복사는 남은 돈을 아는 때(잔액 공개)에만 위 카드에 둔다: 지난 달 금액만 복사하면 이전 미납이 빠질 수 있다
+      panel.appendChild(acc);
+    }
+    if (!r.open) panel.appendChild(h('p', { class: 'note', style: 'margin:0 0 18px', text: '입금 확인 여부와 남은 금액(이전 달 미납 포함)은 운영진 확인이 끝나면 여기에 보여요. 그 전에는 총무에게 물어봐 주세요.' }));
+    if (r.penalized) panel.appendChild(h('p', { class: 'note note--warn', style: 'margin:0 0 18px', text: '지금 신청 순번이 맨 뒤로 적용되고 있어요(후순위). 회비 정산이 확인되면 풀려요. 입금했다면 총무에게 알려 주세요.' }));
+    panel.appendChild(h('p', { class: 'fine', style: 'margin:0 0 20px', text: '기록이 실제와 다른 날이 있으면 그 줄을 눌러 주세요. 총무에게 보낼 글을 복사해 드려요.' }));
+    mount(root);
+  }
+
   /* ---------- MVP 먼저: 오늘 나온 회원이 모임이 끝난 뒤 앱을 열면 투표 창을 먼저 띄운다 ----------
    * 투표가 있던 날에도 나온 회원 다섯 가운데 한 명만 투표했다. 운동 직후 앱을 여는 그 순간에 묻는다.
    * 조건(모두 참): 오늘 모임이 끝났고(모임 종료 시각) · 투표가 열려 있고 · 내가 나온 회원이고 · 아직 안 뽑았다.
@@ -4660,6 +4911,7 @@
     if (S.view === 'billNotice' && S.bn && d.stage === 'ready') return renderBillNotice();
     if (S.view === 'rank' && S.rank && d.stage === 'ready') return renderRank();
     if (S.view === 'mvp' && S.mvp && d.stage === 'ready') return renderMvp();
+    if (S.view === 'bill' && S.bill && d.stage === 'ready') return renderMyBill();
     if (S.view === 'rate' && S.rate && d.stage === 'ready') return renderRate();
     if (S.view === 'draft' && S.draft && d.stage === 'ready') return renderDraft();
     if (S.view === 'teams' && S.team && d.stage === 'ready') return renderTeams();

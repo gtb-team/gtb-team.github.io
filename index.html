@@ -738,6 +738,187 @@
   .fold > .grp:first-of-type { margin-top: 0; }
   .fold .fine, .adjust .fine { color: var(--ink-2); }
   .fold .pair { margin-bottom: 4px; }
+  /* ===== 내 기록 · 결산 카드 · 배지 · 신입 안내 · 경기 기록 ===== */
+  /* 명단 이름 옆 표시: 첫 참석 · N회째 · 오랜만 */
+  .tagx--new { color: var(--go); }
+  .tagx--mile { color: #8a5a00; border-color: #e0a800; }
+  .tagx--back { color: var(--sat); }
+  @media (prefers-color-scheme: dark) { .tagx--mile, .tagx--ft { color: #f2c14e; border-color: #b58a1b; } }
+  /* 맨 위 띠: 결산 카드(연말), 처음 온 회원 안내 */
+  .nband--recap { background: #17202B; color: #fff; }
+  .nband--recap .nband__go { background: #f2871b; color: #17202B; }
+  .nband--hi { background: var(--go-bg); color: var(--go); }
+  .nband--hi .nband__go { background: var(--go); color: #fff; }
+  @media (prefers-color-scheme: dark) { .nband--recap { background: #232d3a; color: #fff; } .nband--recap .nband__go { background: #f2871b; color: #17202B; } .nband--hi { background: var(--go-bg); color: var(--go); } .nband--hi .nband__go { background: var(--go); color: #0E1216; } }
+  .nband-wrap { position: relative; }
+  .nband-wrap .nband { padding-right: 46px; }
+  .nband__x { position: absolute; top: 0; right: 0; bottom: 0; width: 42px; border: 0; background: none; color: var(--go); font-size: 20px; line-height: 1; opacity: .75; }
+  .nband-wrap--recap .nband__x { color: #fff; }
+
+  /* 내 기록 */
+  .me { padding-top: 16px; }
+  .me h2 { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 24px 0 8px; font-size: 16px; }
+  .me h2 small { font-size: 12.5px; font-weight: 400; color: var(--ink-2); }
+  .me-hero { display: grid; grid-template-columns: 136px minmax(0, 1fr); gap: 16px; margin: 0 0 14px; }
+  .pcard { position: relative; display: block; width: 100%; aspect-ratio: 220 / 308; padding: 0; border: 0; border-radius: 12px; overflow: hidden; background: #3a3531; color: #fff; text-align: left;
+    box-shadow: 0 0 0 1px rgba(10, 14, 20, .12), 0 8px 20px rgba(10, 14, 20, .2); }
+  .pcard__img { position: absolute; inset: 0; background-repeat: no-repeat; background-size: cover; background-position: center; }
+  .pcard__img--sprite { background-size: 1200% 900%; }
+  .pcard__tag { position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: baseline; gap: 6px; padding: 22px 10px 8px; background: linear-gradient(rgba(10, 14, 20, 0), rgba(10, 14, 20, .86)); }
+  .pcard__no { font: 700 28px/1 var(--num); }
+  .pcard__pos { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11.5px; font-weight: 700; opacity: .92; }
+  .pcard__edit { position: absolute; top: 6px; right: 6px; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: rgba(10, 14, 20, .55); color: #fff; }
+  .pcard--empty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 10px; background: var(--note-bg); color: var(--ink-2); text-align: center; font-size: 12px; line-height: 1.4; box-shadow: inset 0 0 0 1px var(--line); }
+  .pcard--empty svg { width: 44px; height: 44px; opacity: .55; }
+  .pcard--empty b { font-size: 12.5px; color: var(--ink); }
+  .me-hero__side { min-width: 0; display: flex; flex-direction: column; }
+  .me-hero__name { margin: 2px 0 0; font-size: 19px; line-height: 1.25; font-weight: 800; overflow-wrap: anywhere; }
+  .me-hero__sub { margin: 3px 0 0; font-size: 12.5px; color: var(--ink-2); }
+  .me-hero__rank { margin: 8px 0 0; font-size: 13px; color: var(--ink-2); }
+  .me-hero__rank b { font-size: 14.5px; color: var(--ink); }
+  .me-big { display: flex; align-items: baseline; gap: 6px; margin: auto 0 0; padding-top: 10px; }
+  .me-big b { font: 700 68px/.86 var(--num); letter-spacing: -0.01em; }
+  .me-big span { font-size: 14px; font-weight: 700; color: var(--ink-2); }
+  .me-streak { margin: 8px 0 0; font-size: 13.5px; font-weight: 700; }
+  .me-streak small { margin-left: 4px; font-size: 12.5px; font-weight: 400; color: var(--ink-2); }
+  .me-streak--on { color: var(--sun); }
+  .me-acts { display: flex; gap: 8px; margin: 0 0 16px; }
+  .me-acts .btn { min-height: 42px; padding: 8px 10px; font-size: 14.5px; }
+  .me-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .me-stat { min-width: 0; padding: 10px 10px 9px; border: 1px solid var(--line); border-radius: 10px; }
+  .me-stat span { display: block; font-size: 12px; font-weight: 700; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .me-stat b { display: block; margin-top: 5px; font: 700 27px/1 var(--num); white-space: nowrap; }
+  .me-stat b small { margin-left: 1px; font: 700 13px/1 var(--body); }
+  .me-stat i { display: block; margin-top: 5px; font-style: normal; font-size: 11.5px; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cal { padding: 10px 8px 10px; border: 1px solid var(--line); border-radius: 12px; }
+  .cal__head { display: flex; align-items: center; justify-content: space-between; margin: 0 4px 6px; }
+  .cal__head b { font-size: 15px; font-weight: 800; }
+  .cal__head b small { margin-left: 6px; font-size: 12.5px; font-weight: 600; color: var(--ink-2); }
+  .cal__head .iconbtn { width: 34px; height: 34px; font-size: 20px; line-height: 1; }
+  .cal__head .iconbtn:disabled { opacity: .3; }
+  .cal__grid { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; }
+  .cal__dow { padding: 2px 0 4px; font-size: 11px; font-weight: 700; color: var(--ink-2); }
+  .cal__d { display: grid; place-items: center; height: 36px; font: 600 15px/1 var(--num); color: var(--ink-2); }
+  .cal__d i { display: grid; place-items: center; width: 31px; height: 31px; border-radius: 50%; font-style: normal; }
+  .cal__d.is-sun, .cal__dow.is-sun { color: var(--sun); }
+  .cal__d.is-sat, .cal__dow.is-sat { color: var(--sat); }
+  .cal__d.is-on i { background: var(--ink); color: var(--paper); font-weight: 700; }
+  .cal__d.is-next i { box-shadow: inset 0 0 0 1.5px var(--sat); color: var(--sat); font-weight: 700; }
+  .cal__d.is-today i { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 2px; }
+  .cal__legend { display: flex; gap: 14px; margin: 8px 4px 0; font-size: 12px; color: var(--ink-2); }
+  .cal__legend span::before { content: ''; display: inline-block; width: 10px; height: 10px; margin-right: 5px; border-radius: 50%; vertical-align: -1px; background: var(--ink); }
+  .cal__legend span + span::before { background: none; box-shadow: inset 0 0 0 1.5px var(--sat); }
+  .me .price { margin: 0; }
+  .me .price__row span:first-child { color: var(--ink-2); }
+  .me .price__row.is-free span:last-child { color: var(--go); font-weight: 700; }
+  .me .onlyme { margin: 0; }
+  .medals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .medal { display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0; padding: 12px 6px 10px; border: 1px dashed var(--line); border-radius: 12px; color: var(--ink-2); text-align: center; }
+  .medal svg { width: 26px; height: 26px; margin-bottom: 2px; }
+  .medal b { font-size: 13px; line-height: 1.3; font-weight: 800; }
+  .medal small { font-size: 11px; line-height: 1.3; }
+  .medal__bar { width: 78%; height: 4px; margin-top: 4px; border-radius: 2px; background: var(--line); overflow: hidden; }
+  .medal__bar i { display: block; height: 100%; border-radius: 2px; background: var(--ink-2); }
+  .medal.is-got { border-style: solid; border-color: var(--ink); background: var(--note-bg); color: var(--ink); }
+  .medal.is-got small { color: var(--ink-2); }
+  .medal.is-got .medal__bar i { background: var(--ink); }
+  .me-links { margin: 22px 0 0; border-top: 1px solid var(--line); }
+  .me-links .arow:first-child { border-top: 0; }
+
+  /* 결산 카드 */
+  .recap-img { display: block; width: 100%; height: auto; margin: 2px 0 12px; border-radius: 14px; background: #10161d; box-shadow: 0 10px 28px rgba(10, 14, 20, .28); -webkit-touch-callout: default; }
+  .recap-acts { display: flex; gap: 8px; }
+  .recap-acts .btn { margin: 0; }
+
+  /* 이용 안내 */
+  .guide { padding-top: 14px; }
+  .guide__hi { margin: 0 0 14px; padding: 14px; border-radius: 12px; background: var(--go-bg); }
+  .guide__hi b { display: block; font-size: 17px; font-weight: 800; color: var(--go); }
+  .guide__hi p { margin: 4px 0 0; font-size: 14px; color: var(--ink); white-space: pre-line; }
+  .guide__note { margin: 0 0 14px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; }
+  .guide__note b { display: block; margin-bottom: 4px; font-size: 13px; color: var(--ink-2); }
+  .guide__note p { margin: 0; font-size: 14.5px; white-space: pre-line; }
+  .gstep { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 0 12px; padding: 14px 0; border-top: 1px solid var(--line); }
+  .gstep__n { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--ink); color: var(--paper); font: 700 16px/1 var(--num); }
+  .gstep h3 { margin: 3px 0 4px; font-size: 16px; font-weight: 800; }
+  .gstep p { margin: 0 0 4px; font-size: 14px; color: var(--ink-2); }
+  .gstep ul { margin: 0; padding: 0 0 0 18px; font-size: 14px; color: var(--ink-2); }
+  .gstep li { margin: 2px 0; }
+  .gstep b { color: var(--ink); }
+  .gstep .plan { margin: 6px 0 2px; }
+  .welcome ul { margin: 0 0 14px; padding: 0; list-style: none; }
+  .welcome li { display: flex; gap: 10px; padding: 9px 0; border-top: 1px solid var(--line); font-size: 14.5px; }
+  .welcome li:first-child { border-top: 0; }
+  .welcome li i { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--ink); color: var(--paper); font: 700 13px/1 var(--num); font-style: normal; }
+  .welcome li b { display: block; }
+  .welcome li span { color: var(--ink-2); font-size: 13.5px; }
+
+  /* 운영진: 신입 · 쉬는 회원 */
+  .ppl { list-style: none; margin: 0 0 6px; padding: 0; }
+  .ppl li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; padding: 9px 0; border-top: 1px solid var(--line); }
+  .ppl li:first-child { border-top: 0; }
+  .ppl b { font-size: 15px; font-weight: 700; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ppl i { font-style: normal; font: 700 15px/1.5 var(--num); text-align: right; white-space: nowrap; }
+  .ppl small { grid-column: 1 / -1; font-size: 12.5px; color: var(--ink-2); }
+  .ppl .is-warn { color: var(--sun); font-weight: 700; }
+  .ppl .is-ok { color: var(--go); font-weight: 700; }
+  .psum { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 0 0 14px; }
+  .psum div { padding: 9px 4px 8px; border: 1px solid var(--line); border-radius: 10px; text-align: center; }
+  .psum b { display: block; font: 700 24px/1 var(--num); }
+  .psum span { display: block; margin-top: 4px; font-size: 11.5px; color: var(--ink-2); }
+
+  /* 경기 기록 */
+  .gboard { display: grid; gap: 6px; margin: 0 0 14px; }
+  .gboard--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .gboard--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .gteam { min-width: 0; padding: 10px 8px 9px; border: 1px solid var(--line); border-radius: 12px; text-align: center; }
+  .gteam.is-top { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+  .gteam__name { display: flex; align-items: center; justify-content: center; gap: 5px; font-size: 13px; font-weight: 800; }
+  .gteam b { display: block; margin-top: 6px; font: 700 30px/1 var(--num); }
+  .gteam b small { font: 700 13px/1 var(--body); margin: 0 3px 0 1px; }
+  .gteam__meta { display: block; margin-top: 4px; font-size: 11.5px; color: var(--ink-2); }
+  .gnew { margin: 0 0 18px; padding: 12px; border: 2px solid var(--ink); border-radius: 14px; }
+  .gnew__t { display: flex; align-items: baseline; justify-content: space-between; margin: 0 0 8px; font-size: 15px; font-weight: 800; }
+  .gnew__t small { font-size: 12.5px; font-weight: 400; color: var(--ink-2); }
+  .gpair { display: flex; gap: 6px; margin: 0 0 10px; }
+  .gpair button { flex: 1; min-width: 0; min-height: 38px; padding: 0 4px; border: 1px solid var(--line); border-radius: 999px; background: none; font-size: 13px; font-weight: 700; color: var(--ink-2); white-space: nowrap; }
+  .gpair button[aria-pressed="true"] { border-color: var(--ink); color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+  .gwin { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .gwin button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 76px; padding: 8px 4px; border: 1px solid var(--line); border-radius: 12px; background: var(--note-bg); color: var(--ink); font-size: 18px; font-weight: 800; }
+  .gwin button:active { transform: scale(.97); }
+  .gwin button span { display: flex; align-items: center; gap: 6px; }
+  .gwin button small { font-size: 12px; font-weight: 600; color: var(--ink-2); }
+  .gmore { margin: 10px 0 0; }
+  .gmore > summary { padding: 4px 2px; cursor: pointer; font-size: 13.5px; color: var(--ink-2); }
+  .gmore__acts { display: grid; grid-template-columns: 2fr 1fr; gap: 8px; }
+  .gmore .fine { margin: 8px 0 0; color: var(--ink-2); }
+  .melink svg { color: var(--sat); }
+  .melink svg path { stroke-width: 2.4; }
+  .gsc { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: end; gap: 8px; margin: 8px 0 10px; }
+  .gsc label { display: flex; flex-direction: column; gap: 4px; min-width: 0; font-size: 13px; font-weight: 700; }
+  .gsc label span { display: flex; align-items: center; gap: 5px; }
+  .gsc input { width: 100%; min-height: 52px; padding: 4px 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); color: var(--ink); font: 700 28px/1 var(--num); text-align: center; -moz-appearance: textfield; appearance: textfield; }
+  .gsc input::-webkit-outer-spin-button, .gsc input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  .gsc input:placeholder-shown { font: 500 15px/1 var(--body); }                    /* 빈 칸: 안내 글자("점수")가 칸 가운데에 오게 글자 크기를 낮춘다(숫자를 적으면 큰 숫자 글꼴) */
+  .gsc input::placeholder { color: var(--ink-2); opacity: .8; }
+  .gsc > b { padding-bottom: 12px; font: 700 24px/1 var(--num); color: var(--ink-2); }
+  .glist { list-style: none; margin: 0; padding: 0; }
+  .glist li { border-top: 1px solid var(--line); }
+  .glist li:first-child { border-top: 0; }
+  .grow { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto minmax(0, 1fr) 34px; align-items: center; gap: 6px; width: 100%; min-height: 50px; padding: 6px 0; border: 0; background: none; color: var(--ink); font: inherit; text-align: left; }
+  .grow__no { font: 700 14px/1 var(--num); color: var(--ink-2); }
+  .grow__t { display: flex; align-items: center; gap: 5px; min-width: 0; font-size: 14.5px; font-weight: 600; color: var(--ink-2); }
+  .grow__t.is-win { font-weight: 800; color: var(--ink); }
+  .grow__t--b { justify-content: flex-end; }
+  .grow__s { font: 700 20px/1 var(--num); white-space: nowrap; }
+  .grow__s small { font: 700 12px/1 var(--body); color: var(--ink-2); }
+  .grow__me { font-size: 11px; font-weight: 800; text-align: right; white-space: nowrap; }
+  .grow__me.is-w { color: var(--go); } .grow__me.is-l { color: var(--sun); } .grow__me.is-d { color: var(--ink-2); }
+  .grow__by { grid-column: 2 / -1; margin-top: -4px; font-size: 11.5px; color: var(--ink-2); }
+  .gsides { margin: 16px 0 0; }
+  .gsides > summary { padding: 8px 2px; cursor: pointer; font-size: 13.5px; color: var(--ink-2); }
+  .gsides p { margin: 4px 0 8px; font-size: 13.5px; color: var(--ink-2); }
+  .gsides p b { color: var(--ink); }
 </style>
 </head>
 <body>
@@ -819,6 +1000,7 @@
   var SNAP = 'gtb.lastState';        // 마지막으로 받은 화면 내용(내 주소에서 열린 경우만). 다음에 열 때 먼저 보여 주고 곧바로 최신으로 바꾼다
   function keepRange(data) {
     var prev = S.range;
+    if (data && data.events) tagEntries(data.events);
     S.data = data;
     S.fetchedDay = kstToday();                                 // 이 화면을 받은 날(한국 시각). 자정이나 마감 시각을 넘기면 옛 화면이다
     S.fetchedHM = kstHM();
@@ -921,7 +1103,7 @@
   }
 
   /* ---------- 페이지 주소(공유 링크) ----------
-   * ?notice=공지ID · ?rank=YYYY-MM&tab=mvp|came|noshow|ft · ?day=YYYY-MM-DD(모임) · ?draft=날짜 · ?teams=날짜 · ?fee=1 · ?bill=YYYY-MM(운영진)
+   * ?notice=공지ID · ?rank=YYYY-MM&tab=mvp|came|noshow|ft · ?day=YYYY-MM-DD(모임) · ?draft=날짜 · ?teams=날짜 · ?games=날짜(경기 기록) · ?fee=1 · ?bill=YYYY-MM(운영진) · ?me=1(내 기록) · ?recap=1(결산 카드) · ?guide=1(이용 안내)
    * ?mvp=1(오늘의 MVP: 가장 최근에 열린 모임의 투표·결과. 날짜가 없어 봇이 날마다 같은 주소를 올려도 된다) · ?next=1(다가오는 모임)
    * 로그인이 필요하면 카카오 로그인을 거쳐 돌아와서 그 화면을 연다. */
   function pageLink(qs) { return REMOTE && selfUrl ? selfUrl + '?' + qs : ''; }
@@ -1475,7 +1657,7 @@
     var stick = h('div', { class: 'stick', id: 'stick' },
       h('header', { class: 'top' },
         h('div', { class: 'top__text' }, h('h1', { text: d.clubName }),
-          h('p', { class: 'top__me' }, h('button', { class: 'melink', type: 'button', 'aria-label': d.me.nickname + ', 내 정보 열기', title: '내 정보', onclick: openMeMenu }, h('b', { text: d.me.nickname }), gameUrl() ? penIcon() : null), h('span', { text: '\u00a0님 이름으로 신청돼요' }))),
+          h('p', { class: 'top__me' }, h('button', { class: 'melink', type: 'button', 'aria-label': d.me.nickname + ', 내 기록 열기', title: '내 기록', onclick: function () { openMine(); } }, h('b', { text: d.me.nickname }), icon(['M4 16.5V10M10 16.5V3.5M16 16.5V7'], 12)), h('span', { text: '\u00a0님 이름으로 신청돼요' }))),
         h('div', { class: 'top__acts' + (d.rate || (GAME_BTN && gameUrl()) ? ' top__acts--more' : '') },
           d.rate ? rateBtn(d.rate) : null,
           GAME_BTN && gameUrl() ? h('button', { class: 'iconbtn', type: 'button', 'aria-label': 'GTB 농구 게임', title: 'GTB 농구 게임', onclick: function () { window.location.href = gameUrl(); } }, ballIcon()) : null,
@@ -1489,6 +1671,7 @@
     if (d.me.isStaff && S.warn) stick.appendChild(h('div', { class: 'preview', role: 'status' }, h('span', { text: srvWarnText(S.warn) })));
     if (d.rp && !(d.me.isStaff && S.tab === 'admin')) stick.appendChild(rpBand(d.rp));
     if (d.notices && d.notices.length && !(d.me.isStaff && S.tab === 'admin')) d.notices.forEach(function (x) { stick.appendChild(noticeBand(x)); });
+    if (!(d.me.isStaff && S.tab === 'admin') && !S.asMember) { add(stick, recapBand(d)); add(stick, hiBand(d)); }   // 결산 카드(연말) · 처음 온 회원 안내
     var root = h('div', { class: 'sheet' }, stick);
     if (d.me.isStaff) {
       var n = d.admin ? d.admin.pending.length : 0;
@@ -1541,6 +1724,7 @@
   /** 첫 화면의 안내 팝업들: MVP 투표(오늘 나온 회원) → 롤링페이퍼 → (닫으면) 선수 평가 */
   function startIntros() {
     if (maybeMvpIntro()) return;                                             // 오늘 나온 회원에게는 MVP 투표가 먼저다(다른 안내는 다음에 열 때)
+    if (maybeWelcome()) return;                              // 새로 가입해 아직 한 번도 안 나온 회원: 환영 안내 하나만
     var p = maybeRpIntro('main');
     if (p && p.then) p.then(function (yes) { if (!yes) window.setTimeout(maybeRateIntro, 250); });
     else maybeRateIntro();
@@ -2278,6 +2462,7 @@
     setBusy(true);
     call('moreEvents', { dir: dir, cursor: cursor }).then(function (r) {
       S.loadingMore = false; setBusy(false);
+      tagEntries(r.events);
       if (dir === 'past') {
         d.events = r.events.concat(d.events);
         d.hasPast = r.hasMore;
@@ -2401,6 +2586,10 @@
                 'aria-label': (done ? '팀구성(확정): ' : saved ? '팀구성(저장됨): ' : '팀구성: ') + e.title, onclick: function () { openTeams(e); } },
               teamsIcon(), h('span', { class: 'leaf__teams-label' }, '팀구성', done ? ' ✓' : ''));
           }),
+          byDate[date].filter(function (e) { return e.games && (e.games.n || e.games.can); }).map(function (e) {   // 경기 기록: 시작된 모임이고 팀이 있으면. 적힌 경기가 있으면 판 수
+            return h('button', { class: 'leaf__mvp' + (e.games.can && !e.games.n ? ' leaf__mvp--todo' : ''), type: 'button', 'aria-label': '경기 기록: ' + e.title + (e.games.n ? ', ' + e.games.n + '판 적힘' : ''), onclick: function () { openGames(e); } },
+              '🏀 경기', h('b', { text: e.games.n ? e.games.n + '판 기록' : '기록하기' }));
+          }),
           byDate[date].filter(function (e) { return e.mvp; }).map(function (e) {              // MVP: 확정 뒤엔 이름·표, 투표 중엔 투표 버튼
             if (!e.mvp.open) return h('button', { class: 'leaf__mvp', type: 'button', 'aria-label': 'MVP 결과 보기: ' + e.title + ' ' + e.mvp.name, onclick: function () { openMvpResult(e); } },
               '🏆 MVP', h('b', { text: e.mvp.name }), h('i', { text: (e.mvp.co > 1 ? '공동 · ' : '') + e.mvp.votes + '표' }));
@@ -2423,7 +2612,8 @@
       h('p', { text: '신청한 순서대로 정원까지 참석 확정, 그 뒤는 대기예요.' + (d.guestCutoff ? ' 모임 전날 ' + d.guestCutoff + ' 전에는 회원이 게스트보다 앞 순번입니다.' : '') }),
       h('p', { text: '취소는 모임 전날 ' + closeWords() + '까지. 그 뒤로는 취소할 수 없고(대기는 언제든 가능, 안 나오면 노쇼), 그 뒤 신청은 급참으로 기록돼요.' }),
       h('p', { text: '🏆 MVP 투표는 모임 당일 ' + (d.noShowFrom || '05:30') + '부터 그날 나온 회원끼리 하고, ' + mvpCloseWords() + '에 마감돼요.' }),
-      h('button', { class: 'linkbtn', type: 'button', text: '로그아웃', onclick: function () { store.clear(); S.token = ''; S.data = null; S.contacts = {}; renderLogin('', true); } })));
+      h('button', { class: 'linkbtn', type: 'button', text: '이용 안내', onclick: openGuide }), ' ',
+      h('button', { class: 'linkbtn', type: 'button', text: '로그아웃', onclick: function () { store.clear(); S.token = ''; S.data = null; S.contacts = {}; S.me = null; CARD = null; renderLogin('', true); } })));
     return out;
   }
 
@@ -2461,6 +2651,8 @@
       if (a.mark === '노쇼') parts.push(h('span', { class: 'tagx tagx--no', text: '노쇼' }));
       if (a.mark === '참석' && where === 'waiting') parts.push(h('span', { class: 'tagx tagx--came', text: '나옴' }));
       if (a.ft) parts.push(h('span', { class: 'tagx tagx--ft', text: '🥤 꼴찌' }));
+      var chip = a.tag && a.mark !== '노쇼' ? tagChip(a.tag) : null;                 // 첫 참석 · N회째 · 오랜만
+      if (chip) parts.push(chip);
       ul.appendChild(h('li', { class: (a.me ? 'is-me' : '') + (a.bday ? ' is-bday' : '') + (a.pending ? ' is-pending' : '') || null },
         h('button', { type: 'button', 'aria-label': a.name + (d.me.isStaff ? ' 운영진 메뉴' : ' 상세'), onclick: function () { entryMenu(ev, a, where); } }, parts),
         a.bday ? h('i', { class: 'plus1', text: '+1', title: '생일 이벤트 +1', 'aria-label': '생일 이벤트 +1' }) : null));
@@ -2738,8 +2930,8 @@
     var who = h('div', { class: 'who' }, h('div', null, nameEl, subText ? h('span', { class: 'who__sub', text: subText }) : null),
       d.contactsOpen && !isGuest ? h('small', { text: '연락처 확인 중…' }) : null);
     var boxes = [], body = h('div', null, who), mark = null;
-    if (a.me && !isGuest && gameUrl()) body.appendChild(h('button', { class: 'merow', type: 'button', onclick: openMe },   // 내 이름을 눌렀을 때: 내 프로필(게임 속 내 선수)로
-      h('span', null, h('b', { text: '내 선수 꾸미기' }), h('small', { text: '얼굴, 머리 모양, 키, 등번호' })), h('i', { text: '›', 'aria-hidden': 'true' })));
+    if (a.me && !isGuest) body.appendChild(h('button', { class: 'merow', type: 'button', onclick: function () { openMine(); } },   // 내 이름을 눌렀을 때: 내 기록(출석·MVP·배지와 내 캐릭터)으로
+      h('span', null, h('b', { text: '내 기록' }), h('small', { text: '출석 · MVP · 승패 · 배지' })), h('i', { text: '›', 'aria-hidden': 'true' })));
     if (a.me && !isGuest) body.appendChild(myBillBox(function () { var open = body.closest('.veil'); if (open) open.remove(); }));   // 나에게만: 내 정산 요약
     // 지금 할 수 없는 항목은 흐리게 보여 주고 언제 되는지 알려 준다(기능이 있다는 걸 평소에도 알 수 있게)
     var markWhy = ev.canMark ? '' : !ev.started ? (ev.isPast ? '지난 모임이에요' : '모임 당일 ' + (d.noShowFrom || '05:30') + '부터 체크할 수 있어요') : '운영진이 출결을 확정했어요';
@@ -2949,6 +3141,8 @@
       tip: '게스트 방에서 비회원이 직접 신청한 내역이에요(내일 모임만, 입금 확인 후 참석 확정). 게스트 페이지 주소: https://gtb-team.github.io/guest.html' },
     dep: { t: '입금 자동확인', view: depositView,
       tip: '페이액션 알림 메일로 들어온 입금을 월회비 신청과 자동으로 맞춰요. 이름·금액이 맞지 않은 입금은 여기서 직접 연결하거나 "회비 아님"으로 정리해요.' },
+    people: { t: '신입 · 쉬는 회원', view: peopleView,
+      tip: '가입을 승인한 뒤 45일 동안은 신입으로 보여요(나온 횟수, 첫 참석, 다음 신청). 2주가 지나도 신청이 없는 신입은 빨갛게 표시되니 먼저 연락해 보세요. 마지막으로 나온 지 8주가 넘은 회원과 나온 기록이 없는 회원은 아래에 접혀 있어요(출석은 앱에 기록이 남은 때부터 셉니다). 새로 가입해 아직 안 나온 회원에게는 이용 안내가 한 번 저절로 뜨고, 맨 위 띠와 화면 아래 [이용 안내]로 다시 볼 수 있어요.' },
     fill: { t: '연락처·년생 명부 연결', view: fillView },
     past: { t: '지난 이벤트', view: pastView },
     help: { t: '시트에서 하는 일', view: helpView }
@@ -2977,6 +3171,7 @@
       h('div', { class: 'arows' },
         rp ? h('button', { class: 'arow', type: 'button', onclick: openRpAlbum }, '💌 롤링페이퍼 모아보기', h('small', { text: rp.count + '명 참여' })) : null,
         row('days'), row('create'), row('rate'),
+        row('people', st.people ? (st.people.quiet ? '신입 ' + st.people.fresh + '명 · 신청 없는 신입 ' + st.people.quiet + '명' : '신입 ' + st.people.fresh + '명') : ''),
         h('button', { class: 'arow', type: 'button', onclick: function () { S.asMember = true; S.tab = 'events'; S.scroll = { mode: 'anchor' }; load(); } }, '회원 화면으로 보기', h('small', { text: '일반 회원에게 보이는 모습' }))),
       more];
   }
@@ -3874,6 +4069,9 @@
         call('teamsConfirm', { eventId: r.eventId, on: on, base: r.saved.ver }).then(function (x) { setBusy(false); S.team = teamStateFrom(x); render(); toast(on ? '팀 구성을 확정했어요' : '확정을 풀었어요'); },
           function (err) { setBusy(false); if (handleAuth(err)) return; toast(err.message || '처리하지 못했어요.'); if (err.code === 'CONFLICT') openTeams({ id: r.eventId, title: r.title }); });
       };
+      if (r.games) panel.appendChild(h('div', { class: 'act', style: 'margin-top:12px' },                       // 시작된 모임: 경기마다 이긴 팀(과 점수) 적기
+        h('button', { class: 'btn' + (r.canConfirm ? ' btn--ghost' : ''), type: 'button', text: r.games.n ? '🏀 경기 기록 · ' + r.games.n + '판' : '🏀 경기 기록하기', onclick: function () { openGames({ id: r.eventId }); } })));
+      else if (!r.ended) panel.appendChild(h('p', { class: 'fine', style: 'margin:10px 0 0;color:var(--ink-2)', text: '모임 당일 ' + ((S.data && S.data.noShowFrom) || '05:30') + '부터 여기서 경기마다 이긴 팀을 적을 수 있어요.' }));
       panel.appendChild(h('div', { class: 'act', style: 'margin-top:12px' },
         r.canConfirm ? h('button', { class: 'btn', type: 'button', text: '이 구성으로 확정', onclick: function () {
           ask({ title: '이 팀 구성으로 확정할까요?', text: '확정하면 지난 일정에서도 이 구성이 그대로 보여요. 고치려면 확정한 사람이나 운영진이 확정을 풀어야 해요.', ok: '확정' })
@@ -4373,7 +4571,17 @@
     setBusy(true);
     loadMyBill().then(function (r) { setBusy(false); show(r); }, function (err) { setBusy(false); if (!handleAuth(err)) toast(err.message || '정산을 불러오지 못했어요.'); });
   }
-  function closeMyBill() { S.view = 'main'; S.scroll = S.billY >= 0 ? { mode: 'keep', y: S.billY } : { mode: 'anchor' }; render(); }
+  function closeMyBill() {
+    if (S.billFrom === 'me' && S.me) {                                             // 내 기록에서 열었으면 내 기록의 보던 자리로
+      var y = S.billY >= 0 ? S.billY : 0;
+      S.billFrom = ''; S.view = 'me'; render();
+      window.scrollTo(0, y);
+      var at = scrollTop_();
+      if (at !== y) loadMyBill().then(function () { if (S.view === 'me' && scrollTop_() === at) window.scrollTo(0, y); }, function () {});   // 정산 칸이 다시 채워져 화면이 길어진 뒤에 한 번 더 맞춘다(그 사이 손으로 움직였으면 그대로 둔다)
+      return;
+    }
+    S.billFrom = ''; S.view = 'main'; S.scroll = S.billY >= 0 ? { mode: 'keep', y: S.billY } : { mode: 'anchor' }; render();
+  }
   /** 한 달 치 묶음: 합계, 항목(0이 아닌 것만), 날짜별 줄 */
   function billSection(r, x, isNow) {
     var p = r.prices, mm = billMonth(x.month), kind = isNow ? '지금까지 예상' : x.final ? '청구(확정)' : '확정 전 예상';
@@ -4419,7 +4627,7 @@
   }
   function renderMyBill() {
     var r = S.bill, now = r.now, prev = r.prev;
-    var back = h('button', { class: 'linkbtn', type: 'button', text: '참석신청으로', onclick: closeMyBill });
+    var back = h('button', { class: 'linkbtn', type: 'button', text: S.billFrom === 'me' && S.me ? '내 기록으로' : '참석신청으로', onclick: closeMyBill });
     var root = h('div', { class: 'sheet' },
       h('div', { class: 'stick', id: 'stick' }, h('header', { class: 'top' },
         h('div', { class: 'top__text' }, h('h1', { text: '내 정산' }), h('p', { class: 'bill-lock' }, lockIcon(13), '나만 보여요. 다른 회원에게는 보이지 않아요')), back)));
@@ -4582,6 +4790,10 @@
     var D = /^\d{4}-\d{2}-\d{2}$/, M = /^\d{4}-\d{2}$/, d = S.data;
     if (D.test(p.draft || '')) openDraft({ date: p.draft });
     else if (D.test(p.teams || '')) openTeams({ date: p.teams });
+    else if (D.test(p.games || '')) openGames({ date: p.games });
+    else if (p.recap !== undefined) openRecap();
+    else if (p.me !== undefined) openMine();
+    else if (p.guide !== undefined) openGuide();
     else if (p.notice) {
       var hit = (d.notices || []).concat((d.staff && d.staff.notices) || []).some(function (n) { return n.id === p.notice; });
       if (hit) openNotice(p.notice); else toast('끝났거나 닫힌 공지예요.');
@@ -4904,9 +5116,650 @@
   }
 
   /* ---------- 시작 ---------- */
+  /* ==========================================================================
+   * 내 기록 · 결산 카드 · 배지 · 신입 안내 · 경기 기록
+   * ======================================================================== */
+  function icon(paths, size, fill) {
+    var ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('width', String(size || 20)); svg.setAttribute('height', String(size || 20)); svg.setAttribute('viewBox', '0 0 20 20'); svg.setAttribute('aria-hidden', 'true');
+    paths.forEach(function (d) {
+      var p = document.createElementNS(ns, 'path');
+      p.setAttribute('d', d);
+      if (fill) p.setAttribute('fill', 'currentColor');
+      else { p.setAttribute('fill', 'none'); p.setAttribute('stroke', 'currentColor'); p.setAttribute('stroke-width', '1.6'); p.setAttribute('stroke-linecap', 'round'); p.setAttribute('stroke-linejoin', 'round'); }
+      svg.appendChild(p);
+    });
+    return svg;
+  }
+  var MEDAL_ICON = {
+    att: ['M10 2.2a7.8 7.8 0 1 0 0 15.6 7.8 7.8 0 0 0 0-15.6z', 'M10 2.2v15.6M2.2 10h15.6', 'M4.6 4.4c2.6 3 2.6 8.2 0 11.2M15.4 4.4c-2.6 3-2.6 8.2 0 11.2'],
+    streak: ['M10 2.4c.5 2.7 3.9 4.2 3.9 7.9a3.9 3.9 0 0 1-7.8 0c0-1.5.6-2.5 1.5-3.4.2 1.1.8 1.8 1.6 2.1-.4-2.3 0-4.7.8-6.6z', 'M7 17.4h6'],
+    mvp: ['M6 3h8v4a4 4 0 0 1-8 0V3z', 'M6 5H3.5a2.5 2.5 0 0 0 3 3M14 5h2.5a2.5 2.5 0 0 1-3 3', 'M10 11v3M7 17h6M8 14h4v3H8z'],
+    month: ['M2.5 14.5h15', 'M5.4 14.5a4.6 4.6 0 0 1 9.2 0', 'M10 5.2v1.9M4.3 8.4l1.3 1.3M15.7 8.4l-1.3 1.3', 'M6.5 17.3h7'],
+    guest: ['M7 9.2a2.7 2.7 0 1 0 0-5.4 2.7 2.7 0 0 0 0 5.4zM13.6 9.6a2.3 2.3 0 1 0 0-4.6 2.3 2.3 0 0 0 0 4.6z', 'M2.4 16.2c.3-2.6 2.2-4.2 4.6-4.2s4.3 1.6 4.6 4.2M12.6 12.3c2.4-.5 4.6 1 5 3.9'],
+    ft: ['M5.8 5.2h8.4l-.9 11.6H6.7L5.8 5.2z', 'M5.2 8h9.6', 'M9.2 5.2l1.4-3 1.8.4'],
+    play: ['M3 5.2h14v9.6H3z', 'M10 5.2v9.6', 'M10 8a2 2 0 1 0 0 4 2 2 0 0 0 0-4z', 'M3 7.6h2.2v4.8H3M17 7.6h-2.2v4.8H17'],
+    win: ['M5.2 17.6V3', 'M5.2 3.6h9.6l-2.3 3 2.3 3H5.2'],
+    run: ['M11.2 2.4L4.6 11h4.2l-1 6.6 6.6-8.6h-4.2z']
+  };
+  var MEDAL_HOW = { att: '10번 나오면', streak: '4주 연속 나오면', mvp: 'MVP로 뽑히면', month: '한 달에 10번 나오면', guest: '게스트를 데려오면', ft: '자유투 꼴찌를 하면', play: '뛴 경기가 10판 적히면', win: '경기에서 이기면', run: '3판을 내리 이기면' };
+  var MEDAL_WORD = { att: function (n) { return '출석 ' + n + '회'; }, streak: function (n) { return n + '주 연속'; }, mvp: function (n) { return 'MVP ' + n + '회'; },
+    month: function (n) { return '월 10회 출석 ' + n + '번'; }, guest: function (n) { return '게스트 ' + n + '명'; }, ft: function (n) { return '음료수 ' + n + '번'; }, play: function (n) { return n + '경기'; }, win: function (n) { return n + '승'; }, run: function (n) { return n + '연승'; } };
+  function md(s) { return s ? Number(s.slice(5, 7)) + '/' + Number(s.slice(8, 10)) : ''; }                // 2026-12-05 → 12/5
+  function dots(s) { return s ? s.slice(0, 4) + '.' + s.slice(5, 7) + '.' + s.slice(8, 10) : ''; }      // 2026-12-05 → 2026.12.05
+  function daysBetween(a, b) { return Math.round((Date.parse(b + 'T00:00:00Z') - Date.parse(a + 'T00:00:00Z')) / 86400000); }
+  function tidyName(s) { return String(s == null ? '' : s).replace(/[\s\-_./]*\d(?:[\s\-.]?\d){6,}/g, '').trim() || '회원'; }   // 대화명 뒤 전화번호는 빼고
+  /** 서버가 모임마다 따로 보낸 "이름 옆 표시"({ c: { 순번: 표시 } … })를 명단 한 줄 한 줄에 옮겨 둔다(먼저 보여 주기로 줄이 움직여도 표시가 따라가게) */
+  function tagEntries(events) {
+    (events || []).forEach(function (e) {
+      if (!e || !e.tags) return;
+      [['c', e.confirmed], ['w', e.waiting], ['p', e.practice]].forEach(function (g) {
+        var t = e.tags[g[0]];
+        if (t && g[1]) Object.keys(t).forEach(function (i) { if (g[1][i]) g[1][i].tag = t[i]; });
+      });
+      delete e.tags;
+    });
+  }
+  function tagChip(t) {
+    if (t === 'new') return h('span', { class: 'tagx tagx--new', text: '첫 참석' });
+    if (t === 'back') return h('span', { class: 'tagx tagx--back', text: '오랜만' });
+    var m = /^m(\d+)$/.exec(t || '');
+    return m ? h('span', { class: 'tagx tagx--mile', text: m[1] + '회째' }) : null;
+  }
+
+  /* ---------- 내 선수 카드(게임에서 꾸민 캐릭터) ----------
+   * 게임이 서버에 맡겨 둔 카드 한 장을 받아 온다. 아직 꾸미지 않았으면 게임 명단의 기본 모습(미리 그려 둔 카드 묶음의 한 칸)을 쓴다.
+   * 게임이 없는 주소(Apps Script 직접 화면)거나 받아 오지 못하면 그림 없이 보여 준다. */
+  var CARD = null;                                            // { src } | { sprite, i } (+ num, pos, h, own) | { none: true }
+  function gameBase() { return !REMOTE ? null : ATFAST ? '' : (fastUrl() || null); }
+  function gamePost(a) {
+    return fetch(gameBase() + '/game/api', { method: 'POST', credentials: 'omit', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ a: a, t: S.token, d: {} }) })
+      .then(function (r) { return r.json(); }).then(function (r) { if (r && r.ok) return r.data; throw r || {}; });
+  }
+  function rosterIndex(R, name, as) {
+    var nk = function (s) { return String(s == null ? '' : s).normalize('NFC').replace(/\(.*?\)/g, '').replace(/\s/g, '').toLowerCase(); };
+    var base = function (s) { var m = nk(s).match(/^[가-힣]{2,5}/); return m ? m[0] : nk(s); };
+    var i, q = nk(name), find = function (f) { for (var k = 0; k < R.length; k++) if (f(R[k])) return k; return -1; };
+    if (as === '') return -1;
+    if (as) return find(function (r) { return r.n + r.no === as; });
+    i = find(function (r) { return nk(r.n) === q; });
+    if (i < 0) i = find(function (r) { return /\d$/.test(r.n) && q.indexOf(nk(r.n)) === 0 && !/^\d/.test(q.slice(r.n.length)); });
+    if (i < 0) i = find(function (r) { return nk(r.n) === base(name); });
+    return i;
+  }
+  function loadMyCard() {
+    if (CARD) return Promise.resolve(CARD);
+    var base = gameBase(), none = { none: true };
+    if (base === null || !window.fetch) return Promise.resolve(CARD = none);
+    var team = 'b';
+    try { var t = window.localStorage.getItem('gtb-team') || ''; if (/w/.test(t)) team = 'w'; else if (/o/.test(t)) team = 'o'; } catch (e) { /* 무시 */ }
+    return gamePost('mycard').then(null, function () { return null; }).then(function (x) {
+      if (x && x.img) return (CARD = { src: 'data:image/jpeg;base64,' + x.img, num: x.num, pos: x.pos, h: x.h, own: true });
+      return fetch(base + '/game/roster.js').then(function (r) { return r.text(); }).then(function (text) {
+        var m = /const ROSTER=(\[[\s\S]*\]);/.exec(text), R = m ? JSON.parse(m[1]) : [];
+        var i = rosterIndex(R, (x && x.name) || tidyName(S.data.me.nickname), x ? x.as : undefined);
+        if (i < 0 || i >= 108) return (CARD = { none: true, own: !!(x && x.own) });
+        return (CARD = { sprite: base + '/game/data/cards_' + team + '.webp', i: i, num: (x && x.own ? x.num : R[i].no) || '', pos: (x && x.own ? x.pos : R[i].p) || '', h: (x && x.own ? x.h : R[i].h) || 0, own: !!(x && x.own) });
+      }).then(null, function () { return (CARD = { none: true, own: !!(x && x.own) }); });
+    });
+  }
+  /** 캔버스에 그릴 수 있게 카드 그림을 미리 읽어 둔다. 못 읽으면 null */
+  function cardImage(c) {
+    return new Promise(function (resolve) {
+      if (!c || c.none) { resolve(null); return; }
+      var im = new Image();
+      im.onload = function () { resolve(im); }; im.onerror = function () { resolve(null); };
+      im.src = c.src || c.sprite;
+    });
+  }
+  function openMyPlayer() { if (gameUrl()) window.location.href = gameUrl(1); }
+  function cardNode(c, label) {
+    var can = !!gameUrl();
+    var go = can ? openMyPlayer : null;
+    if (!c || c.none) {
+      return h(can ? 'button' : 'div', { class: 'pcard pcard--empty', type: can ? 'button' : null, 'aria-label': can ? '게임에서 내 캐릭터 만들기' : null, onclick: go },
+        icon(['M10 9.6a3.4 3.4 0 1 0 0-6.8 3.4 3.4 0 0 0 0 6.8z', 'M3.4 17.4c.5-3.5 3.2-5.6 6.6-5.6s6.1 2.1 6.6 5.6'], 44),
+        can ? [h('b', { text: '내 캐릭터 만들기' }), h('span', { text: '사진 한 장이면 돼요' })] : h('span', { text: label || '' }));
+    }
+    var img = h('div', { class: 'pcard__img' + (c.sprite ? ' pcard__img--sprite' : '') });
+    img.style.backgroundImage = 'url("' + (c.src || c.sprite) + '")';
+    if (c.sprite) img.style.backgroundPosition = ((c.i % 12) / 11 * 100) + '% ' + (Math.floor(c.i / 12) / 8 * 100) + '%';
+    var sub = [c.pos, c.h ? c.h + 'cm' : ''].filter(String).join(' · ');
+    return h(can ? 'button' : 'div', { class: 'pcard', type: can ? 'button' : null, 'aria-label': can ? '내 캐릭터 꾸미기' : null, title: can ? '내 캐릭터 꾸미기' : null, onclick: go },
+      img, can ? h('span', { class: 'pcard__edit' }, penIcon()) : null,
+      h('span', { class: 'pcard__tag' }, c.num !== '' && c.num != null ? h('b', { class: 'pcard__no', text: String(c.num) }) : null, sub ? h('span', { class: 'pcard__pos', text: sub }) : null));
+  }
+
+  /* ---------- 내 기록 ---------- */
+  function openMine(then) {
+    if (document.body.classList.contains('is-busy')) return;
+    var v = document.querySelector('.veil'); if (v) v.remove();
+    S.billFrom = '';
+    setBusy(true);
+    call('mine', {}).then(function (r) {
+      setBusy(false); S.me = r; S.meCal = r.today.slice(0, 7);
+      if (typeof then === 'function') { then(r); return; }
+      S.view = 'me'; S.scroll = { mode: 'top' }; render(); window.scrollTo(0, 0);
+      if (!CARD) loadMyCard().then(function () { if (S.view === 'me') render(); });
+    }, function (err) { setBusy(false); if (!handleAuth(err)) toast(err.code === 'INPUT' ? '앱을 새로 올리는 중이에요. 5분쯤 뒤에 다시 열어 주세요.' : (err.message || '기록을 불러오지 못했어요.')); });
+  }
+  function backToMain() { S.billFrom = ''; S.view = 'main'; S.scroll = { mode: 'anchor' }; render(); }
+  function subTop(title, sub, backText, back) {
+    return h('div', { class: 'stick', id: 'stick' }, h('header', { class: 'top' },
+      h('div', { class: 'top__text' }, h('h1', { text: title }), sub ? h('p', { text: sub }) : null),
+      h('button', { class: 'linkbtn', type: 'button', text: backText || '참석신청으로', onclick: back || backToMain })));
+  }
+  function monthAdd(ym, n) { var y = Number(ym.slice(0, 4)), m = Number(ym.slice(5, 7)) - 1 + n; y += Math.floor(m / 12); m = ((m % 12) + 12) % 12; return y + '-' + (m < 9 ? '0' : '') + (m + 1); }
+  function calendarBox(r) {
+    var ym = S.meCal || r.today.slice(0, 7), y = Number(ym.slice(0, 4)), m = Number(ym.slice(5, 7));
+    var first = new Date(y, m - 1, 1).getDay(), days = new Date(y, m, 0).getDate();
+    var on = {}, nx = {};
+    (r.dates || []).forEach(function (d) { if (d.slice(0, 7) === ym) on[Number(d.slice(8, 10))] = true; });
+    (r.next || []).forEach(function (d) { if (d.slice(0, 7) === ym) nx[Number(d.slice(8, 10))] = true; });
+    var count = Object.keys(on).length;
+    var lo = (r.first || r.today).slice(0, 7), hi = monthAdd(r.today.slice(0, 7), (r.next || []).some(function (d) { return d.slice(0, 7) > r.today.slice(0, 7); }) ? 1 : 0);
+    var grid = h('div', { class: 'cal__grid', role: 'grid', 'aria-label': y + '년 ' + m + '월 출석 달력' });
+    DOW.forEach(function (w, i) { grid.appendChild(h('div', { class: 'cal__dow' + (i === 0 ? ' is-sun' : i === 6 ? ' is-sat' : ''), text: w })); });
+    for (var k = 0; k < first; k++) grid.appendChild(h('div', { class: 'cal__d' }));
+    for (var d = 1; d <= days; d++) {
+      var w = (first + d - 1) % 7, date = ym + '-' + (d < 10 ? '0' : '') + d;
+      grid.appendChild(h('div', { class: 'cal__d' + (w === 0 ? ' is-sun' : w === 6 ? ' is-sat' : '') + (on[d] ? ' is-on' : nx[d] ? ' is-next' : '') + (date === r.today ? ' is-today' : ''),
+        'aria-label': m + '월 ' + d + '일' + (on[d] ? ' 출석' : nx[d] ? ' 신청해 둠' : '') }, h('i', { text: String(d) })));
+    }
+    var nav = function (n, label, off) { return h('button', { class: 'iconbtn', type: 'button', 'aria-label': label, disabled: off, onclick: function () { S.meCal = monthAdd(ym, n); S.scroll = { mode: 'keep', y: scrollTop_() }; render(); } }, n < 0 ? '‹' : '›'); };
+    return h('div', { class: 'cal' },
+      h('div', { class: 'cal__head' }, nav(-1, '이전 달', ym <= lo), h('b', null, y + '년 ' + m + '월', h('small', { text: count ? count + '일 출석' : '출석 없음' })), nav(1, '다음 달', ym >= hi)),
+      grid, h('div', { class: 'cal__legend' }, h('span', { text: '나온 날' }), h('span', { text: '신청해 둔 날' })));
+  }
+  function medalNode(x) {
+    var got = x.got > 0, word = MEDAL_WORD[x.k] || function (n) { return x.name + ' ' + n + x.unit; };
+    var goal = x.next || x.got, pct = goal ? Math.max(4, Math.min(100, Math.round(x.v / goal * 100))) : 0;
+    return h('div', { class: 'medal' + (got ? ' is-got' : ''), role: 'listitem', 'aria-label': x.name + ', ' + (got ? word(x.got) + ' 달성' : '아직 없음') + (x.next ? ', 다음 단계 ' + x.next + x.unit : '') },
+      icon(MEDAL_ICON[x.k] || MEDAL_ICON.att, 26),
+      h('b', { text: got ? word(x.got) : x.name }),
+      h('small', { text: !x.next ? '끝까지 다 모았어요' : got || (x.v && x.next > 1) ? x.next + x.unit + '까지 ' + Math.max(0, x.next - x.v) + x.unit : (MEDAL_HOW[x.k] || '') }),
+      x.next && (got || x.v) ? h('span', { class: 'medal__bar', 'aria-hidden': 'true' }, (function () { var i = h('i'); i.style.width = pct + '%'; return i; })()) : null);
+  }
+  function renderMe() {
+    var r = S.me, d = S.data, t = r.total, st = r.streak || { cur: 0, best: 0 };
+    var since = r.old ? (r.since ? dots(r.since) + '부터의 기록' : '')                 // 앱을 쓰기 전부터 있던 회원: 그 전 출석은 기록에 없다 → "첫 참석"이라 하지 않는다
+      : r.first ? dots(r.first) + ' 첫 참석 · ' + (daysBetween(r.first, r.today) + 1) + '일째' : r.joined ? dots(r.joined) + ' 가입 · 아직 첫 참석 전' : '아직 첫 참석 전';
+    var root = h('div', { class: 'sheet' }, subTop('내 기록', d.clubName));
+    var p = h('section', { class: 'panel me' });
+    root.appendChild(p);
+    p.appendChild(h('div', { class: 'me-hero' }, cardNode(CARD, '내 선수 카드'),
+      h('div', { class: 'me-hero__side' },
+        h('p', { class: 'me-hero__name', text: r.name }),
+        since ? h('p', { class: 'me-hero__sub', text: since }) : null,
+        r.recap && r.recap.rank ? h('p', { class: 'me-hero__rank' }, r.recap.year + '년 출석 ', h('b', { text: r.recap.rank + '위' }), ' / ' + r.recap.of + '명') : null,
+        h('div', { class: 'me-big', 'aria-label': '누적 출석 ' + t.came + '회' }, h('b', { text: String(t.came) }), h('span', { text: '회 출석' })),
+        st.cur > 0 ? h('p', { class: 'me-streak me-streak--on' }, '🔥 ' + st.cur + '주 연속 출석 중', st.best > st.cur ? h('small', { text: '최장 ' + st.best + '주' }) : null)
+          : h('p', { class: 'me-streak' }, st.best ? '최장 ' + st.best + '주 연속' : '이번 주에 나오면 1주 연속 시작', st.best ? h('small', { text: '이번 주에 나오면 다시 시작' }) : null))));
+    p.appendChild(h('div', { class: 'me-acts' },
+      r.recap && r.recap.came ? h('button', { class: 'btn', type: 'button', text: r.recap.final ? r.recap.year + ' 결산 카드' : '내 기록 카드', onclick: function () { openRecap(); } }) : null,
+      gameUrl() ? h('button', { class: 'btn btn--ghost', type: 'button', text: CARD && CARD.own ? '캐릭터 꾸미기' : '캐릭터 만들기', onclick: openMyPlayer }) : null));
+    var stat = function (label, value, unit, sub) { return h('div', { class: 'me-stat' }, h('span', { text: label }), h('b', null, String(value), unit ? h('small', { text: unit }) : null), h('i', { text: sub || '\u00a0' })); };
+    var mm = Number(r.month.ym.slice(5, 7)), games = t.w + t.l + t.d;
+    p.appendChild(h('div', { class: 'me-grid' },
+      stat(mm + '월 출석', r.month.came, '회', '모임 ' + r.month.events + '회 중'),
+      stat('MVP', t.mvpN, '회', t.votes ? '받은 표 ' + t.votes + '표' : '받은 표 없음'),
+      r.games ? stat('승패', games ? t.w : '-', games ? '승' : '', games ? t.l + '패' + (t.d ? ' ' + t.d + '무' : '') + ' · ' + (t.w + t.l ? Math.round(t.w / (t.w + t.l) * 100) + '%' : '-') : '경기 기록 없음')
+        : stat('게스트 초대', t.guests, '명', t.guests ? '같이 온 손님' : '아직 없음'),
+      stat('음료수 당번', t.ftN, '회', t.ftN ? '자유투 꼴찌' : '아직 없음'),
+      stat('급참', t.late, '회', '마감 뒤 신청'),
+      stat('노쇼', t.noshow, '회', '신청 ' + t.signed + '회 중')));
+
+    p.appendChild(h('h2', null, '출석 달력'));
+    p.appendChild(calendarBox(r));
+
+    p.appendChild(h('h2', { text: '내 정산' }));                                 // 금액은 여기서 따로 계산하지 않고 [내 정산]의 "나만 보여요" 칸을 그대로 붙인다(숫자가 두 가지로 보이지 않게)
+    p.appendChild(myBillBox(function () { S.billFrom = 'me'; }));              // [정산 내역 자세히]에서 돌아오면 다시 내 기록으로
+
+    p.appendChild(h('h2', null, '배지', h('small', { text: r.badges.filter(function (x) { return x.got; }).length + ' / ' + r.badges.length })));
+    p.appendChild(h('div', { class: 'medals', role: 'list' }, r.badges.map(medalNode)));
+
+    p.appendChild(h('div', { class: 'me-links arows', style: 'margin-left:0;margin-right:0' },
+      h('button', { class: 'arow', type: 'button', onclick: function () { openRank(); } }, '이달의 순위', h('small', { text: 'MVP · 참석왕 · 꼴찌' })),
+      h('button', { class: 'arow', type: 'button', onclick: function () { openGuide(); } }, '이용 안내', h('small', { text: '마감 시각 · 요금' })),
+      h('button', { class: 'arow', type: 'button', onclick: openFee }, '월회비 신청')));
+    mount(root);
+  }
+
+  /* ---------- 결산 카드: 한 해 기록을 한 장 그림으로(길게 눌러 저장 → 단톡방에) ---------- */
+  var RECAP_TYPE = {
+    king: ['출석왕', function () { return '올해 가장 많이 나온 세 사람 안에 들었어요'; }],
+    mvp: ['MVP 수집가', function (r) { return 'MVP에 ' + r.mvpN + '번 뽑혔어요'; }],
+    steady: ['꾸준함의 아이콘', function (r) { return r.streak + '주 연속으로 코트에 섰어요'; }],
+    weekend: ['주말 전사', function () { return '주말 새벽을 지킨 사람'; }],
+    weekday: ['평일 새벽반', function () { return '출근 전 한 게임이 일상'; }],
+    drink: ['음료수 큰손', function (r) { return '자유투 꼴찌 ' + r.ftN + '번, 음료수는 내가 쏜다'; }],
+    late: ['급참의 달인', function () { return '갑자기 나타나 자리를 채우는 사람'; }],
+    host: ['영업 부장', function (r) { return '게스트를 ' + r.guests + '명 데려왔어요'; }],
+    regular: ['GTB 단골', function () { return '코트가 익숙한 얼굴'; }],
+    member: ['든든한 멤버', function () { return '나오면 반가운 사람'; }],
+    rookie: ['이제 시작', function () { return '내년이 더 기대되는 사람'; }]
+  };
+  function openRecap() {
+    var go = function (r) {
+      if (!r.recap || !r.recap.came) { toast('아직 ' + ((r.recap && r.recap.year) || '올해') + ' 출석 기록이 없어요.'); return; }
+      S.recapImg = ''; S.view = 'recap'; S.scroll = { mode: 'top' }; render(); window.scrollTo(0, 0);
+      var fonts = document.fonts && document.fonts.load ? document.fonts.load('700 100px "Barlow Condensed"', '0123456789').then(null, function () {}) : Promise.resolve();
+      Promise.all([loadMyCard().then(cardImage), fonts]).then(function (x) {
+        try { S.recapImg = recapCanvas(r.recap, CARD, x[0]).toDataURL('image/jpeg', 0.92); }
+        catch (e) { try { S.recapImg = recapCanvas(r.recap, null, null).toDataURL('image/jpeg', 0.92); } catch (e2) { S.recapImg = 'x'; } }   // 다른 주소의 그림이라 못 그리면 캐릭터 없이
+        if (S.view === 'recap') render();
+      });
+    };
+    if (S.me) go(S.me); else openMine(go);
+  }
+  function recapCanvas(r, card, img) {
+    var W = 1080, H = 1350, P = 72, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    var g = cv.getContext('2d');
+    var KO = '-apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", Pretendard, "Noto Sans KR", "Noto Sans CJK KR", "Malgun Gothic", sans-serif';
+    var NUM = '"Barlow Condensed", "Roboto Condensed", "Arial Narrow", sans-serif-condensed, ' + KO;
+    var INK = '#0F151C', ORANGE = '#F2871B', WHITE = '#FFFFFF', DIM = 'rgba(255,255,255,.62)', FAINT = 'rgba(255,255,255,.14)';
+    var text = function (s, x, y, font, color, align, maxW) {
+      g.font = font; g.fillStyle = color; g.textAlign = align || 'left';
+      s = String(s);
+      if (maxW && g.measureText(s).width > maxW) { while (s.length > 1 && g.measureText(s + '…').width > maxW) s = s.slice(0, -1); s += '…'; }
+      g.fillText(s, x, y);
+      return g.measureText(s).width;
+    };
+    var rr = function (x, y, w, h2, rad) { g.beginPath(); g.moveTo(x + rad, y); g.arcTo(x + w, y, x + w, y + h2, rad); g.arcTo(x + w, y + h2, x, y + h2, rad); g.arcTo(x, y + h2, x, y, rad); g.arcTo(x, y, x + w, y, rad); g.closePath(); };
+    // 바탕: 밤의 코트
+    var bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#0C1117'); bg.addColorStop(1, '#18212C');
+    g.fillStyle = bg; g.fillRect(0, 0, W, H);
+    g.save(); g.strokeStyle = 'rgba(255,255,255,.055)'; g.lineWidth = 6;
+    g.beginPath(); g.arc(W / 2, H + 250, 760, Math.PI, 0); g.stroke();                               // 3점 라인
+    g.beginPath(); g.arc(W / 2, H + 40, 220, Math.PI, 0); g.stroke();                                // 자유투 원
+    g.strokeRect(W / 2 - 220, H - 330, 440, 420);
+    g.restore();
+    var glow = g.createRadialGradient(W - 220, 380, 20, W - 220, 380, 520); glow.addColorStop(0, 'rgba(242,135,27,.20)'); glow.addColorStop(1, 'rgba(242,135,27,0)');
+    g.fillStyle = glow; g.fillRect(0, 0, W, 900);
+    // 머리말
+    g.textBaseline = 'alphabetic';
+    var num = function (n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); };
+    var x0 = P + text('GTB', P, 104, '900 50px ' + KO, WHITE);
+    text(r.year + (r.final ? ' 결산' : ' 지금까지'), x0 + 16, 104, '700 50px ' + KO, ORANGE);
+    text('BASKETBALL BEFORE BREAKFAST', W - P, 98, '700 22px ' + NUM, DIM, 'right');   // 강남 트리플 B = Basketball Before Breakfast
+    g.fillStyle = FAINT; g.fillRect(P, 128, W - P * 2, 2);
+    text(dots(r.first) + ' – ' + dots(r.last).slice(5) + '  ·  모임 ' + num(r.events) + '회', P, 170, '600 26px ' + KO, DIM);
+    // 내 선수 카드(오른쪽)
+    var cw = 330, ch = 462, cx = W - P - cw, cy = 204;
+    g.save(); g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = 40; g.shadowOffsetY = 18; rr(cx, cy, cw, ch, 26); g.fillStyle = '#2A2622'; g.fill(); g.restore();
+    g.save(); rr(cx, cy, cw, ch, 26); g.clip();
+    if (img && card && card.sprite) g.drawImage(img, (card.i % 12) * 220, Math.floor(card.i / 12) * 308, 220, 308, cx, cy, cw, ch);
+    else if (img) g.drawImage(img, cx, cy, cw, ch);
+    else {
+      var ph = g.createLinearGradient(0, cy, 0, cy + ch); ph.addColorStop(0, '#3A342F'); ph.addColorStop(1, '#201C19'); g.fillStyle = ph; g.fillRect(cx, cy, cw, ch);
+      g.strokeStyle = 'rgba(255,255,255,.22)'; g.lineWidth = 8; g.beginPath(); g.arc(cx + cw / 2, cy + 180, 64, 0, Math.PI * 2); g.stroke();
+      g.beginPath(); g.arc(cx + cw / 2, cy + 440, 150, Math.PI * 1.13, Math.PI * 1.87); g.stroke();
+    }
+    var shade = g.createLinearGradient(0, cy + ch - 150, 0, cy + ch); shade.addColorStop(0, 'rgba(10,14,20,0)'); shade.addColorStop(1, 'rgba(10,14,20,.88)');
+    g.fillStyle = shade; g.fillRect(cx, cy + ch - 150, cw, 150);
+    var tagX = cx + 24;
+    if (card && card.num !== '' && card.num != null && !card.none) tagX += text(String(card.num), tagX, cy + ch - 24, '700 60px ' + NUM, WHITE) + 14;
+    if (card && !card.none) text([card.pos, card.h ? card.h + 'cm' : ''].filter(String).join(' · '), tagX, cy + ch - 28, '700 24px ' + KO, 'rgba(255,255,255,.9)');
+    g.restore();
+    g.save(); rr(cx, cy, cw, ch, 26); g.strokeStyle = 'rgba(255,255,255,.16)'; g.lineWidth = 2; g.stroke(); g.restore();
+    // 이름과 가장 큰 숫자(왼쪽)
+    var lw = cx - P - 40;
+    text(r.name, P, 276, '800 60px ' + KO, WHITE, 'left', lw);
+    text((r.final ? '올해' : '올해 지금까지') + ' 코트에 나온 횟수', P, 330, '600 30px ' + KO, DIM);
+    var nw = text(String(r.came), P - 6, 560, '700 280px ' + NUM, WHITE);
+    text('회', P + nw + 6, 560, '800 64px ' + KO, ORANGE);
+    text(r.rank ? '출석 ' + r.rank + '위  /  ' + num(r.of) + '명' : '', P, 628, '800 38px ' + KO, WHITE, 'left', lw);
+    // 나의 타입
+    var ty = RECAP_TYPE[r.type] || RECAP_TYPE.member, by = 700;
+    rr(P, by, W - P * 2, 120, 28); g.fillStyle = ORANGE; g.fill();
+    text('나의 ' + r.year + ' 타입', P + 36, by + 46, '800 26px ' + KO, 'rgba(15,21,28,.72)');
+    var tw = text(ty[0], P + 36, by + 96, '900 50px ' + KO, INK);
+    text(ty[1](r), W - P - 36, by + 94, '700 30px ' + KO, INK, 'right', W - P * 2 - 72 - tw - 36);
+    // 숫자 네 칸
+    var tiles = [[r.mvpN, '회', 'MVP'], [r.streak, '주', '최장 연속 출석'], [r.mates || 0, '명', '같이 뛴 회원'], [r.ftN, '번', '음료수 당번']];
+    if (r.w + r.l + r.d > 0) tiles[2] = [r.w, '승', r.l + '패' + (r.d ? ' ' + r.d + '무' : '')];
+    var ty0 = 852, tw2 = (W - P * 2 - 3 * 18) / 4;
+    tiles.forEach(function (t, i) {
+      var x = P + i * (tw2 + 18);
+      rr(x, ty0, tw2, 152, 22); g.fillStyle = 'rgba(255,255,255,.07)'; g.fill();
+      var w = text(num(t[0]), x + 22, ty0 + 88, '700 88px ' + NUM, WHITE);
+      text(t[1], x + 22 + w + 6, ty0 + 88, '800 30px ' + KO, DIM);
+      text(t[2], x + 22, ty0 + 128, '600 24px ' + KO, DIM, 'left', tw2 - 40);
+    });
+    // 요일 막대(왼쪽) · 같이 뛴 사람(오른쪽)
+    var y1 = 1062, halfW = (W - P * 2 - 40) / 2, names = ['월', '화', '수', '목', '금', '토', '일'], mx = Math.max.apply(null, r.dow.concat([1]));
+    text('내가 나온 요일', P, y1, '700 26px ' + KO, DIM);
+    r.dow.forEach(function (n, i) {
+      var bw = (halfW - 6 * 12) / 7, x = P + i * (bw + 12), hh = Math.max(6, Math.round(n / mx * 64)), top = n === mx && n > 0;
+      rr(x, y1 + 118 - hh, bw, hh, Math.min(10, hh / 2)); g.fillStyle = top ? ORANGE : 'rgba(255,255,255,.22)'; g.fill();
+      text(names[i], x + bw / 2, y1 + 152, (top ? '800 ' : '600 ') + '24px ' + KO, top ? WHITE : DIM, 'center');
+      if (n) text(String(n), x + bw / 2, y1 + 108 - hh, '700 24px ' + NUM, top ? WHITE : DIM, 'center');
+    });
+    var bx = P + halfW + 40;
+    text('가장 많이 같이 뛴 사람', bx, y1, '700 26px ' + KO, DIM);
+    (r.buddies || []).forEach(function (b, i) {
+      var y = y1 + 56 + i * 46;
+      text(String(i + 1), bx, y, '700 30px ' + NUM, ORANGE);
+      text(b.name, bx + 34, y, '700 30px ' + KO, WHITE, 'left', halfW - 34 - 90);
+      text(b.n + '회', bx + halfW, y, '700 28px ' + KO, DIM, 'right');
+    });
+    if (!(r.buddies || []).length) text('다음에는 같이 뛰어요', bx, y1 + 56, '600 28px ' + KO, DIM);
+    // 꼬리말
+    g.fillStyle = FAINT; g.fillRect(P, H - 88, W - P * 2, 2);
+    text((S.data && S.data.clubName) || 'GTB', P, H - 40, '700 24px ' + KO, DIM, 'left', 300);
+    text((r.final ? '올해 ' : '올해 지금까지 ') + num(r.club.members) + '명이 ' + num(r.club.visits) + '번 나왔어요', W - P, H - 40, '600 24px ' + KO, DIM, 'right');
+    return cv;
+  }
+  function renderRecap() {
+    var r = S.me.recap, src = S.recapImg;
+    var root = h('div', { class: 'sheet' }, subTop(r.final ? r.year + ' 결산 카드' : '내 기록 카드', S.me.name + (r.final ? ' 님의 한 해' : ' 님의 ' + r.year + '년, 지금까지'), '내 기록으로', function () { S.view = 'me'; S.scroll = { mode: 'top' }; render(); }));
+    var p = h('section', { class: 'panel' });
+    root.appendChild(p);
+    if (!src) { p.appendChild(h('p', { text: '카드를 그리는 중이에요…' })); mount(root); return; }
+    if (src === 'x') { p.appendChild(h('p', { text: '이 브라우저에서는 카드를 그리지 못했어요. 카카오톡 안에서 다시 열어 주세요.' })); mount(root); return; }
+    p.appendChild(h('p', { class: 'fine', style: 'margin:0 0 10px;color:var(--ink-2)', text: '그림을 길게 눌러 저장한 뒤 단톡방에 올려 보세요. (PC는 [이미지 저장])' }));
+    p.appendChild(h('img', { class: 'recap-img', src: src, alt: r.year + (r.final ? ' 결산 카드' : ' 기록 카드') + ': 출석 ' + r.came + '회, 출석 ' + r.rank + '위, MVP ' + r.mvpN + '회, 최장 ' + r.streak + '주 연속' }));
+    var file = null;
+    try {
+      var bin = atob(src.split(',')[1]), u = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+      file = new File([u], 'GTB_' + r.year + (r.final ? '_결산' : '_기록') + '.jpg', { type: 'image/jpeg' });
+    } catch (e) { file = null; }
+    var canShare = false;
+    try { canShare = !!(file && navigator.canShare && navigator.canShare({ files: [file] })); } catch (e) { canShare = false; }
+    p.appendChild(h('div', { class: 'recap-acts' },
+      canShare ? h('button', { class: 'btn', type: 'button', text: '공유하기', onclick: function () { navigator.share({ files: [file], title: 'GTB ' + r.year + (r.final ? ' 결산' : ' 기록') }).then(null, function () {}); } }) : null,
+      h('a', { class: 'btn' + (canShare ? ' btn--ghost' : ''), href: src, download: 'GTB_' + r.year + (r.final ? '_결산' : '_기록') + '.jpg', text: '이미지 저장' })));
+    p.appendChild(h('p', { class: 'fine', style: 'margin:12px 0 0;color:var(--ink-2)', text: dots(r.first) + '부터 ' + dots(r.last) + '까지 앱에 남은 기록으로 만들었어요. 노쇼 횟수는 카드에 넣지 않아요.' }));
+    mount(root);
+  }
+
+  /* ---------- 이용 안내(처음 온 회원에게 한 번 띄우고, 언제든 다시 볼 수 있다) ---------- */
+  function openGuide() { var v = document.querySelector('.veil'); if (v) v.remove(); S.guideFrom = S.view === 'me' ? 'me' : 'main'; S.view = 'guide'; S.scroll = { mode: 'top' }; render(); window.scrollTo(0, 0); }
+  function timeWords(t) {
+    var m = /^(\d{1,2}):(\d{2})$/.exec(t || '');
+    if (!m) return t || '';
+    var hh = Number(m[1]), mm = Number(m[2]);
+    if (hh === 24 && !mm) return '밤 12시';
+    var ap = hh < 12 ? '오전 ' : hh === 12 ? '낮 ' : hh < 18 ? '오후 ' : hh < 21 ? '저녁 ' : '밤 ';
+    return ap + (hh > 12 ? hh - 12 : hh) + '시' + (mm ? ' ' + mm + '분' : '');
+  }
+  function renderGuide() {
+    var d = S.data, g = d.guide || {}, fresh = isNewbie(d), lateFee = g.late || d.lateFee || 0;
+    var back = S.guideFrom === 'me' && S.me ? function () { S.view = 'me'; S.scroll = { mode: 'top' }; render(); } : backToMain;
+    var root = h('div', { class: 'sheet' }, subTop('이용 안내', d.clubName, S.guideFrom === 'me' && S.me ? '내 기록으로' : '참석신청으로', back));
+    var p = h('section', { class: 'panel guide' });
+    root.appendChild(p);
+    if (fresh) p.appendChild(h('div', { class: 'guide__hi' }, h('b', { text: d.me.nickname + ' 님, 환영해요' }), h('p', { text: '아래 네 가지만 알면 바로 신청할 수 있어요.' })));
+    if (g.note) p.appendChild(h('div', { class: 'guide__note' }, h('b', { text: '운영진 한마디' }), h('p', { text: g.note })));
+    var step = function (n, title, body) { return h('div', { class: 'gstep' }, h('span', { class: 'gstep__n', 'aria-hidden': 'true', text: String(n) }), h('div', null, h('h3', { text: title }), body)); };
+    var li = function () { var el = h('li'); for (var i = 0; i < arguments.length; i++) add(el, arguments[i]); return el; };
+    var B = function (t) { return h('b', { text: t }); };
+    p.appendChild(step(1, '신청과 대기', h('ul', null,
+      li('모임 칸의 ', B('[신청하기]'), '를 누르면 끝이에요. 신청한 순서대로 정원까지 ', B('참석 확정'), ', 그 뒤는 ', B('대기'), '예요.'),
+      li('앞에서 취소가 나오면 대기 순서대로 자동으로 확정돼요.'),
+      d.guestCutoff ? li('모임 전날 ' + timeWords(d.guestCutoff) + ' 전까지는 회원이 게스트보다 앞 순번이에요.') : null)));
+    p.appendChild(step(2, '취소 마감과 급참', h('ul', null,
+      g.noshow ? li('취소는 모임 ', B('전날 ' + closeWords() + '까지'), '. 그 뒤에는 취소할 수 없고, 안 나오면 ', B('노쇼비 ' + won(g.noshow)), '이 붙어요.')
+        : li('취소는 모임 ', B('전날 ' + closeWords() + '까지'), '. 그 뒤에는 취소할 수 없어요.'),
+      d.sameDayApply ? li('마감 뒤부터 당일 ' + timeWords(d.lateClose || '') + '까지 신청하면 ', B('급참'), '이에요. ', lateFee ? [B('급참비 ' + won(lateFee)), '이 붙고(지정 요일에도) '] : null, '취소할 수 없어요.') : li('마감 시각이 지나면 신청도 함께 마감돼요.'),
+      li('대기 중인 신청은 언제든 취소할 수 있어요.'))));
+    var plan = h('table', { class: 'plan' }, h('tbody', null, [
+      ['평일 1개 요일', g.w1], ['평일 2개 요일', g.w2], ['평일 3개 요일', g.w3], ['평일 전체(4개 요일부터)', g.w5], ['주말 하루', g.e1], ['주말 이틀', g.e2]]
+      .filter(function (x) { return x[1]; }).map(function (x) { return h('tr', null, h('td', { text: x[0] }), h('td', { text: won(x[1]) })); })));
+    p.appendChild(step(3, '요금', [h('ul', null,
+      li(B('월회비'), '로 요일을 정해 두면 그 요일은 참석비가 없어요. 오른쪽 위 ', B('[월회비 신청]'), '에서 매달 ' + (g.due || 28) + '일까지 다음 달 것을 신청해요.'),
+      li('정해 둔 요일이 아닌 날은 ', B('평일 ' + won(g.wd || 0) + ' · 주말 ' + won(g.we || 0)), '.'),
+      g.guest ? li('게스트를 데려오면 ', B('게스트비 ' + won(g.guest)), '이 등록한 회원에게 청구돼요.') : null,
+      li('쓴 만큼 월말에 모아 정산해요. 지금까지 금액은 ', B('[내 기록]'), '에서 볼 수 있어요.')), plan]));
+    p.appendChild(step(4, '모임 날', h('ul', null,
+      li('당일 ' + timeWords(d.noShowFrom || '05:30') + '부터 명단에서 이름을 눌러 ', B('노쇼 · 자유투 꼴찌'), '를 표시하고, 그날 나온 회원끼리 ', B('MVP'), '를 뽑아요(' + mvpCloseWords() + ' 마감).'),
+      li('날짜 아래 ', B('[팀구성]'), '에서 그날 팀을 보고, 경기가 끝나면 ', B('[경기]'), '에서 이긴 팀을 적어요.'),
+      li('맨 위 내 이름을 누르면 ', B('[내 기록]'), ': 출석 · MVP · 배지와 내 캐릭터가 있어요.'))));
+    p.appendChild(h('div', { class: 'act', style: 'margin:16px 0 8px' }, h('button', { class: 'btn', type: 'button', text: fresh ? '첫 모임 신청하러 가기' : '참석신청으로', onclick: backToMain })));
+    mount(root);
+  }
+  function isNewbie(d) { return !!(d && d.mine && !d.mine.came && !d.mine.old); }
+  var HI_KEY = 'gtb.hi';                                     // 처음 온 회원 안내를 본 대화명(이 기기)
+  function hiSeen(k) { try { return window.localStorage.getItem(HI_KEY + k) === S.data.me.nickname; } catch (e) { return false; } }
+  function hiMark(k) { try { window.localStorage.setItem(HI_KEY + k, S.data.me.nickname); } catch (e) { /* 저장 못 해도 괜찮다 */ } }
+  /** 한 번도 안 나온 회원이 처음 열었을 때 한 번: 꼭 알아야 할 세 가지 */
+  function maybeWelcome() {
+    var d = S.data;
+    if (!d || d.stage !== 'ready' || S.view !== 'main' || !isNewbie(d) || S.asMember || document.querySelector('.veil') || hiSeen('.pop')) return null;
+    hiMark('.pop');
+    var g = d.guide || {};
+    var body = h('div', { class: 'welcome' }, h('ul', null,
+      h('li', null, h('i', { text: '1' }), h('div', null, h('b', { text: '[신청하기]만 누르면 돼요' }), h('span', { text: '정원까지 참석 확정, 그 뒤는 대기예요.' }))),
+      h('li', null, h('i', { text: '2' }), h('div', null, h('b', { text: '취소는 전날 ' + closeWords() + '까지' }), h('span', { text: '그 뒤에는 취소가 안 되고' + (g.noshow ? ', 안 나오면 노쇼비 ' + won(g.noshow) + '이 붙어요.' : ', 안 나오면 노쇼예요.') }))),
+      h('li', null, h('i', { text: '3' }), h('div', null, h('b', { text: '요금은 월말에 모아서' }), h('span', { text: '월회비로 정한 요일은 무료, 그 밖의 날은 평일 ' + won(g.wd || 0) + ' · 주말 ' + won(g.we || 0) + '.' })))));
+    return ask({ title: '👋 ' + d.me.nickname + ' 님, 환영해요', body: body, ok: '이용 안내 자세히 보기', cancel: '바로 둘러볼게요' }).then(function (yes) { if (yes) openGuide(); return yes; });
+  }
+  function closableBand(band, onClose, kind) {
+    return h('div', { class: 'nband-wrap nband-wrap--' + kind }, band, h('button', { class: 'nband__x', type: 'button', 'aria-label': '이 안내 닫기', onclick: function (e) { e.stopPropagation(); onClose(); render(); } }, '×'));
+  }
+  function hiBand(d) {
+    if (!isNewbie(d) || hiSeen('.band')) return null;
+    return closableBand(h('button', { class: 'nband nband--hi', type: 'button', onclick: openGuide },
+      h('span', { class: 'nband__ico', 'aria-hidden': 'true', text: '👋' }),
+      h('span', { class: 'nband__txt' }, h('b', { text: '처음이신가요? 이용 안내' }), h('small', { text: '신청 · 취소 마감 · 요금을 1분에' })),
+      h('span', { class: 'nband__go', text: '보기 ›' })), function () { hiMark('.band'); }, 'hi');
+  }
+  function recapBand(d) {
+    if (!d.recap || !d.mine || !d.mine.came) return null;
+    var key = 'gtb.recap.x', y = String(d.recap.year);
+    try { if (window.localStorage.getItem(key) === y) return null; } catch (e) { /* 무시 */ }
+    return closableBand(h('button', { class: 'nband nband--recap', type: 'button', onclick: function () { openRecap(); } },
+      h('span', { class: 'nband__ico', 'aria-hidden': 'true', text: '🏀' }),
+      h('span', { class: 'nband__txt' }, h('b', { text: y + ' 결산 카드가 나왔어요' }), h('small', { text: '내 출석 · MVP · 같이 뛴 사람을 한 장에' })),
+      h('span', { class: 'nband__go', text: '내 카드 ›' })), function () { try { window.localStorage.setItem(key, y); } catch (e) { /* 무시 */ } }, 'recap');
+  }
+
+  /* ---------- 운영진: 신입 · 쉬는 회원 ---------- */
+  function loadPeople(msg) {
+    if (document.body.classList.contains('is-busy')) return;
+    setBusy(true);
+    call('peopleState').then(function (r) { setBusy(false); S.ppl = r; render(); if (msg) toast(msg); },
+      function (err) { setBusy(false); if (!handleAuth(err)) toast(err.message || '불러오지 못했어요.'); });
+  }
+  function peopleView(d) {
+    var box = h('section', { class: 'panel' }, h('h2', { text: '신입 · 쉬는 회원' }));
+    autoLoad(function () { loadPeople(); });
+    var r = S.ppl;
+    if (!r) { box.appendChild(awaiting(function () { loadPeople(); })); return box; }
+    box.appendChild(h('div', { class: 'psum' },
+      h('div', null, h('b', { text: String(r.total) }), h('span', { text: '승인 회원' })), h('div', null, h('b', { text: String(r.active) }), h('span', { text: '최근 8주 출석' })),
+      h('div', null, h('b', { text: String(r.fresh.length) }), h('span', { text: '신입' })), h('div', null, h('b', { text: String(r.dormant.length + r.never.length) }), h('span', { text: '쉬는 중' }))));
+    var list = function (rows, f) { return h('ul', { class: 'ppl' }, rows.map(f)); };
+    box.appendChild(h('h2', { style: 'margin-top:8px', text: '신입 ' + r.fresh.length + '명' }));
+    box.appendChild(h('p', { text: '가입을 승인한 지 ' + r.newDays + '일 안 된 회원이에요. 2주가 지나도 신청이 없으면 빨갛게 표시돼요.' }));
+    box.appendChild(r.fresh.length ? list(r.fresh, function (x) {
+      var quiet = !x.came && !x.next && x.days >= 14;
+      return h('li', null, h('b', { text: x.name }), h('i', { text: x.came + '회' }),
+        h('small', { class: quiet ? 'is-warn' : x.came ? 'is-ok' : null, text: '가입 ' + md(x.joined) + ' · ' + x.days + '일째' + (x.first ? ' · 첫 참석 ' + md(x.first) : '') + (x.next ? ' · ' + md(x.next) + ' 신청해 둠' : quiet ? ' · 아직 신청이 없어요' : !x.came ? ' · 아직 첫 참석 전' : '') }));
+    }) : h('p', { class: 'fine', text: '요즘 새로 가입한 회원이 없어요.' }));
+    var fold = function (title, n, body, key) {
+      var el = h('details', { class: 'fold' }, h('summary', null, title, h('small', { text: n + '명' })), body);
+      if (S.pplOpen && S.pplOpen[key]) el.open = true;
+      el.addEventListener('toggle', function () { (S.pplOpen = S.pplOpen || {})[key] = el.open; });
+      return el;
+    };
+    box.appendChild(fold('쉬는 회원 (마지막 참석 뒤 ' + Math.round(r.dormantDays / 7) + '주 넘음)', r.dormant.length, r.dormant.length ? list(r.dormant, function (x) {
+      return h('li', null, h('b', { text: x.name }), h('i', { text: x.days + '일' }), h('small', { text: '마지막 ' + md(x.last) + ' · 누적 ' + x.came + '회' + (x.next ? ' · ' + md(x.next) + ' 신청해 둠' : '') }));
+    }) : h('p', { class: 'fine', text: '없어요.' }), 'd'));
+    box.appendChild(fold('나온 기록이 없는 회원', r.never.length, r.never.length ? list(r.never, function (x) {
+      return h('li', null, h('b', { text: x.name }), h('i', { text: x.days == null ? '-' : x.days + '일' }), h('small', { text: (x.joined ? '가입 ' + md(x.joined) : '가입일 모름') + (x.next ? ' · ' + md(x.next) + ' 신청해 둠' : '') }));
+    }) : h('p', { class: 'fine', text: '없어요.' }), 'n'));
+    if (r.since) box.appendChild(h('p', { class: 'fine', style: 'margin:10px 0 0;color:var(--ink-2)', text: '출석은 앱에 기록이 남은 ' + dots(r.since) + '부터 센 값이에요. 그 전에만 나왔던 회원은 "나온 기록이 없는 회원"에 보여요.' }));
+    var note = h('textarea', { rows: '4', maxlength: '600', placeholder: '예: 처음 오시면 운영진을 찾아 주세요. 주차는 건물 뒤편이에요.' });
+    note.value = (d.guide && d.guide.note) || '';
+    box.appendChild(h('h2', { style: 'margin-top:18px', text: '운영진 한마디' }));
+    box.appendChild(h('p', { text: '이용 안내 맨 위에 보여요. 처음 온 회원이 꼭 알아야 할 것을 적어 두세요(비우면 안 보임).' }));
+    box.appendChild(h('label', { class: 'field' }, h('span', { class: 'vh', text: '운영진 한마디' }), note));
+    box.appendChild(h('div', { class: 'pair', style: 'margin:0 0 6px' },
+      h('button', { class: 'btn', type: 'button', text: '저장', onclick: function () {
+        if (document.body.classList.contains('is-busy')) return;
+        setBusy(true);
+        call('welcomeSave', { text: note.value }).then(function (x) { setBusy(false); if (S.data.guide) S.data.guide.note = x.note; toast('저장했어요'); render(); },
+          function (err) { setBusy(false); if (!handleAuth(err)) toast(err.message || '저장하지 못했어요.'); });
+      } }),
+      h('button', { class: 'btn btn--ghost', type: 'button', text: '이용 안내 미리보기', onclick: openGuide })));
+    return box;
+  }
+
+  /* ---------- 경기 기록: 팀 구성이 있는 모임에서 경기마다 이긴 팀(과 점수)을 적는다 ---------- */
+  function teamDot(c) { return h('span', { class: 'team__dot team__dot--' + c, 'aria-hidden': 'true' }); }
+  function openGames(ev) {
+    if (document.body.classList.contains('is-busy')) return;
+    setBusy(true);
+    call('gamesState', ev.id ? { eventId: ev.id } : { date: ev.date }).then(function (r) {
+      setBusy(false); S.games = { r: r, pair: r.next ? r.next.slice() : null, from: S.view === 'teams' ? 'teams' : 'main' }; S.view = 'games'; S.scroll = { mode: 'top' }; render(); window.scrollTo(0, 0);
+    }, function (err) { setBusy(false); if (!handleAuth(err)) toast(err.code === 'INPUT' ? '앱을 새로 올리는 중이에요. 5분쯤 뒤에 다시 열어 주세요.' : (err.message || '불러오지 못했어요.')); });
+  }
+  function closeGames() {
+    var G = S.games;
+    if (G && G.from === 'teams' && S.team) { S.view = 'teams'; S.games = null; S.scroll = { mode: 'top' }; render(); return; }
+    S.view = 'main'; S.games = null; S.scroll = { mode: 'anchor' }; load();
+  }
+  function gameCall(action, payload, msg) {
+    if (document.body.classList.contains('is-busy')) return;
+    var G = S.games;
+    payload.eventId = G.r.eventId;
+    setBusy(true);
+    call(action, payload).then(function (r) {
+      setBusy(false); G.r = r; G.pair = r.next ? r.next.slice() : null; S.scroll = { mode: 'keep', y: scrollTop_() }; render(); if (msg) toast(msg);
+    }, function (err) {
+      setBusy(false);
+      if (handleAuth(err)) return;
+      toast(err.message || '저장하지 못했어요.');
+      if (err.code === 'CONFLICT' || err.code === 'GONE' || err.code === 'LOCKED') call('gamesState', { eventId: G.r.eventId }).then(function (r) { G.r = r; G.pair = r.next ? r.next.slice() : null; render(); }, function () {});
+    });
+  }
+  function scoreInput(label, c, v) {
+    var inp = h('input', { type: 'number', inputmode: 'numeric', min: '0', max: '199', 'aria-label': label + ' 점수', placeholder: '점수' });   // 빈 칸 안내는 글자로("-" 는 21-18 처럼 적으라는 뜻으로 읽힌다)
+    if (v !== null && v !== undefined) inp.value = String(v);
+    return { el: h('label', null, h('span', null, teamDot(c), label), inp), input: inp };
+  }
+  function readScores(a, b) {
+    var x = a.input.value.trim(), y = b.input.value.trim();
+    if (x === '' && y === '') return null;
+    if (!/^\d{1,3}$/.test(x) || !/^\d{1,3}$/.test(y) || Number(x) > 199 || Number(y) > 199) { toast('두 팀 점수를 0~199 숫자로 적어 주세요.'); return false; }
+    return [Number(x), Number(y)];
+  }
+  /** 적어 둔 경기 고치기·지우기(적은 사람과 운영진) */
+  function editGame(x) {
+    var G = S.games, win = x.win || '무';
+    var A = scoreInput(x.a, x.a, x.sa), B = scoreInput(x.b, x.b, x.sb);
+    var seg = h('div', { class: 'seg', role: 'group', 'aria-label': '이긴 팀' });
+    var paint = function () {
+      seg.textContent = '';
+      [[x.a, x.a + ' 승'], ['무', '무승부'], [x.b, x.b + ' 승']].forEach(function (o) {
+        seg.appendChild(h('button', { type: 'button', 'aria-pressed': String(win === o[0]), text: o[1], onclick: function () { win = o[0]; paint(); } }));
+      });
+    };
+    paint();
+    var body = h('div', null,
+      h('p', { class: 'fine', style: 'margin:0 0 8px', text: '점수를 적으면 승패는 점수로 정해져요. 점수 없이 이긴 팀만 골라도 돼요.' }),
+      h('div', { class: 'gsc' }, A.el, h('b', { 'aria-hidden': 'true', text: ':' }), B.el), seg,
+      h('p', { class: 'fine', style: 'margin:0 0 12px' }, h('button', { class: 'linkbtn', type: 'button', text: '이 경기 지우기', onclick: function () {
+        var v = body.closest('.veil'); if (v) v.remove();
+        ask({ title: x.no + '번째 경기를 지울까요?', text: x.a + ' : ' + x.b + (x.sa !== null ? ' (' + x.sa + ' : ' + x.sb + ')' : ''), ok: '지우기', danger: true }).then(function (yes) { if (yes) gameCall('gameDelete', { id: x.id }, '지웠어요'); });
+      } })));
+    var out = null;
+    ask({ title: x.no + '번째 경기 고치기', body: body, ok: '저장', check: function () {
+      var s = readScores(A, B);
+      if (s === false) return false;
+      out = s ? { id: x.id, a: x.a, b: x.b, sa: s[0], sb: s[1] } : { id: x.id, a: x.a, b: x.b, win: win === '무' ? '무승부' : win };
+      return true;
+    } }).then(function (yes) { if (yes && out) gameCall('gameSave', out, '고쳤어요'); });
+  }
+  function renderGames() {
+    var G = S.games, r = G.r;
+    var root = h('div', { class: 'sheet' }, subTop('경기 기록', dayLabel(r.date) + '  ' + r.title, G.from === 'teams' && S.team ? '팀 구성으로' : '참석신청으로', closeGames));
+    var p = h('section', { class: 'panel' });
+    root.appendChild(p);
+    p.appendChild(shareBar('games=' + r.date));
+    if (r.table.length) {
+      var best = r.n ? r.table[0] : null, tie = best ? r.table.filter(function (t) { return t.w === best.w && t.l === best.l; }).length > 1 : true;
+      var order = ['검정', '흰색', '주황'].filter(function (c) { return r.table.some(function (t) { return t.team === c; }); });
+      p.appendChild(h('div', { class: 'gboard gboard--' + order.length, role: 'list', 'aria-label': '팀별 승패' }, order.map(function (c) {
+        var t = r.table.filter(function (x) { return x.team === c; })[0], diff = t.pf - t.pa;
+        return h('div', { class: 'gteam' + (best && !tie && best.team === c ? ' is-top' : ''), role: 'listitem' },
+          h('span', { class: 'gteam__name' }, teamDot(c), c), h('b', null, String(t.w), h('small', { text: '승' }), String(t.l), h('small', { text: '패' })),
+          h('span', { class: 'gteam__meta', text: (t.d ? '무 ' + t.d + ' · ' : '') + (t.pf || t.pa ? '득실 ' + (diff > 0 ? '+' : '') + diff : t.g ? t.g + '경기' : '아직 경기 전') }));
+      })));
+    }
+    if (r.canRecord) {
+      var pair = G.pair || r.next || [r.colors[0], r.colors[1]], a = pair[0], b = pair[1];
+      var box = h('div', { class: 'gnew' }, h('p', { class: 'gnew__t' }, (r.n + 1) + '번째 경기', h('small', { text: '이긴 팀을 누르면 바로 저장돼요' })));
+      if (r.colors.length === 3) {
+        box.appendChild(h('div', { class: 'gpair', role: 'group', 'aria-label': '경기한 두 팀' }, [['검정', '흰색'], ['검정', '주황'], ['흰색', '주황']].map(function (x) {
+          var on = (x[0] === a && x[1] === b) || (x[0] === b && x[1] === a);
+          return h('button', { type: 'button', 'aria-pressed': String(on), text: x[0] + ' · ' + x[1], onclick: function () { if (!on) { G.pair = x; S.scroll = { mode: 'keep', y: scrollTop_() }; render(); } } });
+        })));
+      }
+      var winBtn = function (c, other) {
+        return h('button', { type: 'button', 'aria-label': c + ' 팀 승리로 저장', onclick: function () { gameCall('gameSave', { a: a, b: b, win: c, expect: r.n }, (r.n + 1) + '번째 경기 · ' + c + ' 승'); } },
+          h('span', null, teamDot(c), c + ' 승'), h('small', { text: other + ' 상대' }));
+      };
+      box.appendChild(h('div', { class: 'gwin' }, winBtn(a, b), winBtn(b, a)));
+      var A = scoreInput(a, a, null), B = scoreInput(b, b, null);
+      var more = h('details', { class: 'gmore' }, h('summary', { text: '점수로 적기 · 무승부' }),
+        h('div', { class: 'gsc' }, A.el, h('b', { 'aria-hidden': 'true', text: ':' }), B.el),
+        h('div', { class: 'gmore__acts' },
+          h('button', { class: 'btn', type: 'button', text: '점수로 저장', onclick: function () {
+            var s = readScores(A, B);
+            if (s === false) return;
+            if (!s) { toast('두 팀 점수를 적어 주세요.'); return; }
+            gameCall('gameSave', { a: a, b: b, sa: s[0], sb: s[1], expect: r.n }, (r.n + 1) + '번째 경기 · ' + a + ' ' + s[0] + ' : ' + s[1] + ' ' + b);
+          } }),
+          h('button', { class: 'btn btn--ghost', type: 'button', text: '무승부', 'aria-label': a + ' 대 ' + b + ' 무승부로 저장', onclick: function () {
+            var s = readScores(A, B);
+            if (s === false) return;
+            if (s && s[0] !== s[1]) { toast('점수가 다르면 무승부가 아니에요. [점수로 저장]을 눌러 주세요.'); return; }
+            gameCall('gameSave', s ? { a: a, b: b, sa: s[0], sb: s[1], expect: r.n } : { a: a, b: b, win: '무승부', expect: r.n }, (r.n + 1) + '번째 경기 · 무승부');
+          } })),
+        h('p', { class: 'fine', text: '점수를 적으면 이긴 팀은 점수로 정해져요(같으면 무승부).' }));
+      if (G.more) more.open = true;
+      more.addEventListener('toggle', function () { G.more = more.open; });
+      box.appendChild(more);
+      p.appendChild(box);
+    } else if (r.why) p.appendChild(h('p', { class: 'note', style: 'margin:0 0 14px', text: r.why }));
+    if (!r.mode && !r.n) {
+      p.appendChild(h('div', { class: 'act' }, h('button', { class: 'btn', type: 'button', text: '팀 구성하러 가기', onclick: function () { S.games = null; openTeams({ id: r.eventId, date: r.date }); } })));
+      mount(root); return;
+    }
+    p.appendChild(h('h2', { style: 'margin-top:4px', text: r.n ? '적힌 경기 ' + r.n + '판' : '적힌 경기' }));
+    if (!r.n) p.appendChild(h('p', { text: '아직 적힌 경기가 없어요.' }));
+    else {
+      p.appendChild(h('ul', { class: 'glist' }, r.games.slice().reverse().map(function (x) {
+        var score = x.sa !== null ? [String(x.sa), h('small', { text: ' : ' }), String(x.sb)] : h('small', { text: x.win ? 'vs' : '무' });
+        var row = [h('span', { class: 'grow__no', text: String(x.no) }),
+          h('span', { class: 'grow__t' + (x.win === x.a ? ' is-win' : '') }, teamDot(x.a), x.a + (x.win === x.a ? ' 승' : '')),
+          h('span', { class: 'grow__s' }, score),
+          h('span', { class: 'grow__t grow__t--b' + (x.win === x.b ? ' is-win' : '') }, x.b + (x.win === x.b ? ' 승' : ''), teamDot(x.b)),
+          h('span', { class: 'grow__me' + (x.mine ? ' is-' + x.mine : ''), 'aria-label': x.mine === 'w' ? '나는 이김' : x.mine === 'l' ? '나는 짐' : x.mine === 'd' ? '나는 비김' : null, text: x.mine === 'w' ? '내 승' : x.mine === 'l' ? '내 패' : x.mine === 'd' ? '내 무' : '' }),
+          h('span', { class: 'grow__by', text: x.by + ' · ' + x.at + (x.edited ? ' · 고침' : '') + (x.canEdit ? ' · 눌러서 고치기' : '') })];
+        var label = x.no + '번째 경기 ' + x.a + ' 대 ' + x.b + (x.sa !== null ? ' ' + x.sa + ' 대 ' + x.sb : '') + (x.win ? ', ' + x.win + ' 승' : ', 무승부');
+        return h('li', null, x.canEdit ? h('button', { class: 'grow', type: 'button', 'aria-label': label + ', 고치기', onclick: function () { editGame(x); } }, row) : h('div', { class: 'grow', 'aria-label': label }, row));
+      })));
+    }
+    if (r.mode) {
+      p.appendChild(h('details', { class: 'gsides' }, h('summary', { text: '팀 명단 보기 (' + r.src + ')' }),
+        r.colors.map(function (c) { return h('p', null, teamDot(c), ' ', h('b', { text: c + ' ' + (r.teams[c] || []).length + '명' }), '  ' + (r.teams[c] || []).join(', ')); }),
+        h('p', { class: 'fine', text: '경기를 적는 순간의 팀 명단이 그 경기에 함께 남아요. 뒤에 팀을 다시 나눠도 앞 경기의 승패는 그때 뛴 사람 그대로예요.' })));
+    }
+    mount(root);
+  }
+
   function render() {
     var d = S.data;
     if (!d) return;
+    if (S.billFrom && S.view !== 'bill' && S.view !== 'me') S.billFrom = '';   // 내 기록에서 연 정산 화면을 다른 길로 벗어났으면 '돌아갈 곳'을 잊는다
+    if (S.view === 'me' && S.me && d.stage === 'ready') return renderMe();
+    if (S.view === 'recap' && S.me && d.stage === 'ready') return renderRecap();
+    if (S.view === 'guide' && d.stage === 'ready') return renderGuide();
+    if (S.view === 'games' && S.games && d.stage === 'ready') return renderGames();
     if (S.view === 'fee' && S.fee && d.stage === 'ready') return renderFee();
     if (S.view === 'billNotice' && S.bn && d.stage === 'ready') return renderBillNotice();
     if (S.view === 'rank' && S.rank && d.stage === 'ready') return renderRank();
@@ -4945,7 +5798,7 @@
   var q = {};
   window.location.search.replace(/[?&]([^=&#]+)=([^&#]*)/g, function (_, k, v) { q[k] = decodeURIComponent(v.replace(/\+/g, ' ')); });
   CAME_BACK = !!(q.code || q.error);
-  var deepQs = ['game', 'draft', 'teams', 'notice', 'rank', 'tab', 'fee', 'bill', 'day', 'rate', 'mvp'].filter(function (k) { return q[k] !== undefined; })
+  var deepQs = ['game', 'draft', 'teams', 'notice', 'rank', 'tab', 'fee', 'bill', 'day', 'rate', 'mvp', 'me', 'recap', 'games', 'guide'].filter(function (k) { return q[k] !== undefined; })
     .map(function (k) { return k + '=' + encodeURIComponent(q[k]); }).join('&');
   // 빠른 서버 주소(…/s)에서 바로 열린 경우: 주소창에 늘 모임 링크(…/s?next=1&t=지금 시각)가 보이게 한다.
   // 그래야 이 페이지 주소를 그대로 복사해 단톡방에 붙였을 때 카톡 미리보기에 다가오는 모임과 참석 인원이 나온다.

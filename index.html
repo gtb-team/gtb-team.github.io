@@ -927,6 +927,73 @@
   .gsides > summary { padding: 8px 2px; cursor: pointer; font-size: 13.5px; color: var(--ink-2); }
   .gsides p { margin: 4px 0 8px; font-size: 13.5px; color: var(--ink-2); }
   .gsides p b { color: var(--ink); }
+  /* ---------- 새 소식(업데이트 안내 창): 아래에서 올라온다. 첫 장은 번호 목록, 옆으로 넘기면 예시 화면이 든 카드 ---------- */
+  .veil--news { animation: news-veil .22s ease-out; }
+  .modal.news { display: flex; flex-direction: column; max-height: 92vh; max-height: 92dvh; padding: 0; overflow: hidden; border-radius: 20px 20px 0 0; animation: news-up .32s cubic-bezier(.22, .9, .3, 1); }
+  .modal.news:focus { outline: none; }
+  @keyframes news-veil { from { background: rgba(10, 14, 20, 0); } }
+  @keyframes news-up { from { transform: translateY(40px); opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .veil--news, .modal.news { animation: none; } }
+  .news-c1 { --c: #2456D3; --c-bg: #E7EEFC; } .news-c2 { --c: #C2610A; --c-bg: #FDEBD5; } .news-c3 { --c: #CF2F3B; --c-bg: #FCE7E9; }
+  .news-c4 { --c: #0B7F57; --c-bg: #E3F3EB; } .news-c5 { --c: #6A3FC4; --c-bg: #EEE8FB; } .news-c6 { --c: #17202B; --c-bg: #E7EBF0; }
+  @media (prefers-color-scheme: dark) {
+    .news-c1 { --c: #8FB0FF; --c-bg: #1A2640; } .news-c2 { --c: #F5A44A; --c-bg: #38260F; } .news-c3 { --c: #FF7D85; --c-bg: #381A1E; }
+    .news-c4 { --c: #56D3A4; --c-bg: #143329; } .news-c5 { --c: #B9A0FF; --c-bg: #282043; } .news-c6 { --c: #E9EDF2; --c-bg: #29323E; }
+  }
+  .news__top { flex: none; display: flex; align-items: center; gap: 8px; padding: 10px 8px 0 18px; }
+  .news__tag { flex: none; padding: 4px 10px; border-radius: 999px; background: var(--ink); color: var(--paper); font-size: 12px; font-weight: 800; line-height: 1.25; }
+  .news__date { flex: 1; min-width: 0; font-size: 12.5px; color: var(--ink-2); }
+  .news__x { flex: none; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--ink-2); }
+  .news__x:active { background: var(--note-bg); }
+  .news__track { flex: 1 1 auto; min-height: 0; display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; scrollbar-width: none; -ms-overflow-style: none; }
+  .news__track::-webkit-scrollbar { display: none; }
+  .news__track:focus { outline: none; }
+  .news-card { flex: 0 0 100%; min-width: 0; display: flex; flex-direction: column; padding: 6px 18px 2px; overflow-y: auto; scroll-snap-align: start; scroll-snap-stop: always; }
+  .modal.news .news-card h3 { flex: none; margin: 0; font-size: 21px; line-height: 1.3; letter-spacing: -.01em; }
+  /* 첫 장: 번호 목록 */
+  .modal.news p.news-cover__lead { margin: 6px 0 0; font-size: 14px; line-height: 1.5; white-space: normal; }
+  .news-list { list-style: none; margin: 10px 0 0; padding: 0; }
+  .news-list li + li { border-top: 1px solid var(--line); }
+  .news-list button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 51px; padding: 6px 0; border: 0; background: none; color: var(--ink); text-align: left; }
+  .news-list i, .news-card__where i { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 9px; background: var(--c-bg); color: var(--c); font: 700 18px/1 var(--num); font-style: normal; }
+  .news-list span { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .news-list b { font-size: 15.5px; font-weight: 800; line-height: 1.3; }
+  .news-list small { font-size: 13px; line-height: 1.4; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .news-list svg { flex: none; color: var(--ink-2); opacity: .65; }
+  .modal.news p.news-cover__fine { margin: 10px 0 0; padding-top: 10px; border-top: 1px dashed var(--line); font-size: 12.5px; line-height: 1.5; white-space: normal; }
+  /* 기능 카드: 위는 예시 화면, 아래는 어디서·무엇을 */
+  .news-shot { position: relative; flex: 1 1 auto; min-height: 170px; margin: 0 -4px; border-radius: 16px; background: var(--c-bg); overflow: hidden; }   /* 남는 높이는 예시 화면이 차지한다(첫 장과 키를 맞춘다) */
+  .news-shot--night { background: #121922; }
+  .news-shot__ico { position: absolute; left: 0; top: 0; right: 0; bottom: 0; display: grid; place-items: center; color: var(--c); opacity: .45; }
+  .news-shot--night .news-shot__ico { color: #F2871B; }
+  .news-shot__img { position: absolute; left: 8%; top: 28px; width: 84%; height: auto; border-radius: 12px 12px 0 0; box-shadow: 0 12px 32px rgba(15, 25, 40, .2), 0 0 0 1px rgba(15, 25, 40, .07); opacity: 0; transition: opacity .28s ease-out; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; pointer-events: none; }
+  .news-shot__img.is-in { opacity: 1; }
+  .news-shot--fill .news-shot__img { left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 22%; border-radius: 0; box-shadow: none; }
+  .news-shot__eg { position: absolute; left: 12px; top: 7px; z-index: 1; font-size: 10.5px; font-weight: 700; line-height: 1.3; letter-spacing: .02em; color: var(--c); opacity: .85; }
+  .news-shot--night .news-shot__eg { color: rgba(255, 255, 255, .62); }
+  @media (prefers-color-scheme: dark) { .news-shot__img { box-shadow: 0 12px 32px rgba(0, 0, 0, .45), 0 0 0 1px rgba(255, 255, 255, .08); } }
+  .modal.news p.news-card__where { flex: none; display: flex; align-items: center; gap: 8px; margin: 14px 0 5px; font-size: 13px; font-weight: 700; line-height: 1.3; color: var(--c); white-space: normal; }
+  .news-card__where i { width: 22px; height: 22px; border-radius: 7px; font-size: 15px; }
+  .modal.news p.news-card__text { flex: none; margin: 6px 0 0; font-size: 15px; line-height: 1.55; white-space: normal; }
+  .news-card__go { flex: none; align-self: flex-start; margin: 4px 0 0 -2px; padding: 10px 2px 4px; border: 0; background: none; color: var(--sat); font-size: 14.5px; font-weight: 800; }
+  /* 아래: 지금 몇 번째인지 + 다음 */
+  .news__foot { flex: none; display: flex; align-items: center; gap: 10px; padding: 8px 18px 14px; padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px)); }
+  .news__dots { flex: 1; min-width: 0; display: flex; align-items: center; margin-left: -6px; }
+  .news__dots button { flex: none; display: grid; place-items: center; width: 18px; height: 30px; padding: 0; border: 0; background: none; transition: width .22s; }
+  .news__dots button::before { content: ''; display: block; width: 6px; height: 6px; border-radius: 3px; background: var(--line); transition: width .22s, background-color .22s; }
+  .news__dots button[aria-current="true"] { width: 30px; }
+  .news__dots button[aria-current="true"]::before { width: 18px; background: var(--ink); }
+  .modal.news .news__next { flex: none; width: auto; min-width: 124px; min-height: 46px; padding: 8px 20px; border-radius: 12px; }
+  @media (max-height: 640px) {
+    .modal.news { max-height: 96vh; max-height: 96dvh; }
+    .news-list button { min-height: 45px; padding: 4px 0; }
+    .news-shot { min-height: 128px; }
+    .news-shot__img { top: 24px; }
+    .modal.news p.news-card__where { margin-top: 10px; }
+    .modal.news p.news-card__text { font-size: 14.5px; line-height: 1.5; }
+    .modal.news p.news-cover__fine { margin-top: 4px; padding-top: 6px; font-size: 12px; }
+    .modal.news p.news-cover__lead { margin-top: 4px; font-size: 13.5px; }
+  }
 </style>
 </head>
 <body>
@@ -1112,7 +1179,7 @@
 
   /* ---------- 페이지 주소(공유 링크) ----------
    * ?notice=공지ID · ?rank=YYYY-MM&tab=mvp|came|noshow|ft · ?day=YYYY-MM-DD(모임) · ?draft=날짜 · ?teams=날짜 · ?games=날짜(경기 기록) · ?fee=1 · ?bill=YYYY-MM(운영진) · ?me=1(내 기록) · ?recap=1(결산 카드) · ?guide=1(이용 안내)
-   * ?mvp=1(오늘의 MVP: 가장 최근에 열린 모임의 투표·결과. 날짜가 없어 봇이 날마다 같은 주소를 올려도 된다) · ?next=1(다가오는 모임)
+   * ?mvp=1(오늘의 MVP: 가장 최근에 열린 모임의 투표·결과. 날짜가 없어 봇이 날마다 같은 주소를 올려도 된다) · ?next=1(다가오는 모임) · ?news=1(새 소식 창)
    * 로그인이 필요하면 카카오 로그인을 거쳐 돌아와서 그 화면을 연다. */
   function pageLink(qs) { return REMOTE && selfUrl ? selfUrl + '?' + qs : ''; }
   /** 단톡방에 붙일 링크: 빠른 서버의 /s 주소(카톡이 그 화면의 제목·요약·대표 이미지로 미리보기를 보여 주고, 누르면 이 화면으로 넘어온다) */
@@ -1729,10 +1796,11 @@
         + (rp.albums && rp.albums.length ? '\n· 사진이 없으면 모임 앨범(시합·새벽농구·야유회 등)에서 골라도 돼요' : '') + '\n· 지금 ' + rp.count + '명이 남겼어요',
       ok: '남기러 가기', cancel: '나중에' }).then(function (yes) { if (yes) openRpForm(); return yes; });
   }
-  /** 첫 화면의 안내 팝업들: MVP 투표(오늘 나온 회원) → 롤링페이퍼 → (닫으면) 선수 평가 */
+  /** 첫 화면의 안내 팝업들(한 번에 하나만): MVP 투표(오늘 나온 회원) → 환영 안내(처음 온 회원) → 새 소식 → 롤링페이퍼 → (닫으면) 선수 평가 */
   function startIntros() {
     if (maybeMvpIntro()) return;                                             // 오늘 나온 회원에게는 MVP 투표가 먼저다(다른 안내는 다음에 열 때)
     if (maybeWelcome()) return;                              // 새로 가입해 아직 한 번도 안 나온 회원: 환영 안내 하나만
+    if (maybeNews()) return;                                 // 큰 업데이트 뒤 한 번: 새 소식
     var p = maybeRpIntro('main');
     if (p && p.then) p.then(function (yes) { if (!yes) window.setTimeout(maybeRateIntro, 250); });
     else maybeRateIntro();
@@ -2620,6 +2688,7 @@
       h('p', { text: '신청한 순서대로 정원까지 참석 확정, 그 뒤는 대기예요.' + (d.guestCutoff ? ' 모임 전날 ' + d.guestCutoff + ' 전에는 회원이 게스트보다 앞 순번입니다.' : '') }),
       h('p', { text: '취소는 모임 전날 ' + closeWords() + '까지. 그 뒤로는 취소할 수 없고(대기는 언제든 가능, 안 나오면 노쇼), 그 뒤 신청은 급참으로 기록돼요.' }),
       h('p', { text: '🏆 MVP 투표는 모임 당일 ' + (d.noShowFrom || '05:30') + '부터 그날 나온 회원끼리 하고, ' + mvpCloseWords() + '에 마감돼요.' }),
+      newsLive() ? [h('button', { class: 'linkbtn', type: 'button', text: '새 소식', onclick: function () { showNews(true); } }), ' '] : null,
       h('button', { class: 'linkbtn', type: 'button', text: '이용 안내', onclick: openGuide }), ' ',
       h('button', { class: 'linkbtn', type: 'button', text: '로그아웃', onclick: function () { store.clear(); S.token = ''; S.data = null; S.contacts = {}; S.me = null; CARD = null; renderLogin('', true); } })));
     return out;
@@ -4802,6 +4871,7 @@
     else if (p.recap !== undefined) openRecap();
     else if (p.me !== undefined) openMine();
     else if (p.guide !== undefined) openGuide();
+    else if (p.news !== undefined) showNews(true);            // 새 소식 미리 보기·공유 링크: 시각·본 적과 상관없이 띄운다
     else if (p.notice) {
       var hit = (d.notices || []).concat((d.staff && d.staff.notices) || []).some(function (n) { return n.id === p.notice; });
       if (hit) openNotice(p.notice); else toast('끝났거나 닫힌 공지예요.');
@@ -4857,8 +4927,8 @@
   document.addEventListener('visibilitychange', function () {
     if (document.hidden) { S.hiddenAt = Date.now(); return; }
     if (!S.data || S.data.stage !== 'ready' || S.view !== 'main' || document.body.classList.contains('is-busy')) return;
-    if (dayChanged() || (S.hiddenAt && Date.now() - S.hiddenAt > 10 * 60 * 1000) || mvpIntroStale()) { S.hiddenAt = 0; load(true).then(function () { maybeMvpIntro(); }); }
-    else maybeMvpIntro();                                                    // 모임이 끝난 뒤 돌아온 나온 회원: MVP 투표 창(모임마다 한 번)
+    if (dayChanged() || (S.hiddenAt && Date.now() - S.hiddenAt > 10 * 60 * 1000) || mvpIntroStale()) { S.hiddenAt = 0; load(true).then(function () { if (!maybeMvpIntro()) maybeNews(); }); }
+    else if (!maybeMvpIntro()) maybeNews();                                  // 모임이 끝난 뒤 돌아온 나온 회원: MVP 투표 창(모임마다 한 번). 아니면 새 소식(시작 시각을 넘겨 돌아온 경우)
   });
 
   function startDraftPolling() {
@@ -5336,7 +5406,7 @@
 
   /* ---------- 결산 카드: 한 해 기록을 한 장 그림으로(저장 → 단톡방에) ---------- */
   var RECAP_TYPE = {
-    king: ['출석왕', function () { return '올해 가장 많이 나온 세 사람 안에 들었어요'; }],
+    king: ['출석왕', function (r) { return (recapPart(r) ? '' : '올해 ') + '가장 많이 나온 세 사람 안에 들었어요'; }],
     mvp: ['MVP 수집가', function (r) { return 'MVP에 ' + r.mvpN + '번 뽑혔어요'; }],
     steady: ['꾸준함의 아이콘', function (r) { return r.streak + '주 연속으로 코트에 섰어요'; }],
     weekend: ['주말 전사', function () { return '주말 새벽을 지킨 사람'; }],
@@ -5348,6 +5418,10 @@
     member: ['든든한 멤버', function () { return '나오면 반가운 사람'; }],
     rookie: ['이제 시작', function () { return '내년이 더 기대되는 사람'; }]
   };
+  /** 기록이 한 해 전체가 아닌지(앱을 쓰기 시작한 해: 첫 기록이 1월 중순보다 늦다). 그러면 카드의 "올해" 자리에 기록이 시작된 날과 기간을 적는다 */
+  function recapPart(r) { return !!(r && r.first && r.first.slice(5) > '01-15'); }
+  function recapDay(d) { return Number(d.slice(5, 7)) + '월 ' + Number(d.slice(8, 10)) + '일'; }
+  function recapSpan(r) { return daysBetween(r.first, r.last) + 1; }                       // 첫 기록부터 마지막 기록까지 며칠(양 끝 포함)
   function openRecap() {
     var go = function (r) {
       if (!r.recap || !r.recap.came) { toast('아직 ' + ((r.recap && r.recap.year) || '올해') + ' 출석 기록이 없어요.'); return; }
@@ -5393,7 +5467,11 @@
     text(r.year + (r.final ? ' 결산' : ' 지금까지'), x0 + 16, 104, '700 50px ' + KO, ORANGE);
     text('BASKETBALL BEFORE BREAKFAST', W - P, 98, '700 22px ' + NUM, DIM, 'right');   // 강남 트리플 B = Basketball Before Breakfast
     g.fillStyle = FAINT; g.fillRect(P, 128, W - P * 2, 2);
-    text(dots(r.first) + ' – ' + dots(r.last).slice(5) + '  ·  모임 ' + num(r.events) + '회', P, 170, '600 26px ' + KO, DIM);
+    var part = recapPart(r), since = part ? recapDay(r.first) + '부터 ' : '';
+    if (part) {                                                                // 한 해 전체가 아니다: 언제부터 며칠 동안의 기록인지 먼저 밝힌다
+      var pw = text(recapDay(r.first) + '부터 ' + num(recapSpan(r)) + '일 동안의 기록', P, 170, '700 26px ' + KO, 'rgba(255,255,255,.86)');
+      text('  ·  ' + recapDay(r.last) + '까지  ·  모임 ' + num(r.events) + '회', P + pw, 170, '600 26px ' + KO, DIM, 'left', W - P * 2 - pw);
+    } else text(dots(r.first) + ' – ' + dots(r.last).slice(5) + '  ·  모임 ' + num(r.events) + '회', P, 170, '600 26px ' + KO, DIM);
     // 내 선수 카드(오른쪽)
     var cw = 330, ch = 462, cx = W - P - cw, cy = 204;
     g.save(); g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = 40; g.shadowOffsetY = 18; rr(cx, cy, cw, ch, 26); g.fillStyle = '#2A2622'; g.fill(); g.restore();
@@ -5415,7 +5493,7 @@
     // 이름과 가장 큰 숫자(왼쪽)
     var lw = cx - P - 40;
     text(r.name, P, 276, '800 60px ' + KO, WHITE, 'left', lw);
-    text((r.final ? '올해' : '올해 지금까지') + ' 코트에 나온 횟수', P, 330, '600 30px ' + KO, DIM);
+    text(part ? since + (r.final ? '코트에 나온 횟수' : '지금까지 나온 횟수') : (r.final ? '올해' : '올해 지금까지') + ' 코트에 나온 횟수', P, 330, '600 30px ' + KO, DIM, 'left', lw);
     var nw = text(String(r.came), P - 6, 560, '700 280px ' + NUM, WHITE);
     text('회', P + nw + 6, 560, '800 64px ' + KO, ORANGE);
     text(r.rank ? '출석 ' + r.rank + '위  /  ' + num(r.of) + '명' : '', P, 628, '800 38px ' + KO, WHITE, 'left', lw);
@@ -5457,7 +5535,7 @@
     // 꼬리말
     g.fillStyle = FAINT; g.fillRect(P, H - 88, W - P * 2, 2);
     text((S.data && S.data.clubName) || 'GTB', P, H - 40, '700 24px ' + KO, DIM, 'left', 300);
-    text((r.final ? '올해 ' : '올해 지금까지 ') + num(r.club.members) + '명이 ' + num(r.club.visits) + '번 나왔어요', W - P, H - 40, '600 24px ' + KO, DIM, 'right');
+    text((part ? since + num(recapSpan(r)) + '일 동안 ' : r.final ? '올해 ' : '올해 지금까지 ') + num(r.club.members) + '명이 ' + num(r.club.visits) + '번 나왔어요', W - P, H - 40, '600 24px ' + KO, DIM, 'right', W - P * 2 - 320);
     return cv;
   }
   /** 결산 그림에서 내 선수 카드가 놓인 자리(그림 크기에 대한 비율). recapCanvas 의 cx·cy·cw·ch 와 맞춘다: W 1080, H 1350, 카드 x 678 · y 204 · 330×462 */
@@ -5583,7 +5661,8 @@
     }
     if (acts.firstChild) p.appendChild(acts);
     p.appendChild(note);
-    p.appendChild(h('p', { class: 'fine', style: 'margin:12px 0 0;color:var(--ink-2)', text: dots(r.first) + '부터 ' + dots(r.last) + '까지 앱에 남은 기록으로 만들었어요. 노쇼 횟수는 카드에 넣지 않아요.' }));
+    p.appendChild(h('p', { class: 'fine', style: 'margin:12px 0 0;color:var(--ink-2)', text: recapPart(r) ? '앱에 기록이 남기 시작한 ' + dots(r.first) + '부터 ' + dots(r.last) + '까지 ' + recapSpan(r) + '일 동안의 기록이에요. 그 전에 나온 것은 들어 있지 않아요. 노쇼 횟수는 카드에 넣지 않아요.'
+      : dots(r.first) + '부터 ' + dots(r.last) + '까지 앱에 남은 기록으로 만들었어요. 노쇼 횟수는 카드에 넣지 않아요.' }));
     mount(root);
   }
 
@@ -5667,6 +5746,148 @@
       h('span', { class: 'nband__txt' }, h('b', { text: y + ' 결산 카드가 나왔어요' }), h('small', { text: '내 출석 · MVP · 같이 뛴 사람을 한 장에' })),
       h('span', { class: 'nband__go', text: '내 카드 ›' })), function () { try { window.localStorage.setItem(key, y); } catch (e) { /* 무시 */ } }, 'recap');
   }
+
+  /* ---------- 새 소식(업데이트 안내 창) ----------
+   * 큰 업데이트 뒤에 한 번 띄운다. 첫 장은 번호 목록(한눈에), 옆으로 넘기면 예시 화면이 든 카드(하나씩). 오른쪽 위 X · 바깥 · 뒤로 가기로 닫으면 이 기기에서는 다시 뜨지 않고,
+   * 참석신청 화면 맨 아래 [새 소식]에서 다시 볼 수 있다. 미리 보기·공유 주소: …/s?news=1 (시각·본 적과 상관없이 뜬다. 시작 시각 전에 본 것은 "봤다"로 치지 않는다).
+   * 새 안내를 낼 때: NEWS 의 id·day·hm·until·label·dir 과 newsItems() 를 바꾸고, 그림은 gtb-team.github.io/<dir> 에 올린다(이름-l.webp 밝은 화면, 이름-d.webp 어두운 화면).
+   * 그림 속 이름과 금액은 모두 지어낸 것이다(실제 회원 자료를 쓰지 않는다). */
+  var NEWS = { id: '2026-12-25', day: '2026-12-25', hm: '12:00', until: '2027-01-10', label: '12월 25일', dir: 'news/1225/' };
+  var NEWS_KEY = 'gtb.news';                                   // 이 기기에서 닫은 안내의 id
+  var NEWS_CLOSE = null;                                       // 떠 있는 창을 닫는 함수(없으면 null)
+  function newsLive() { var t = kstToday(); return t <= NEWS.until && (t > NEWS.day || (t === NEWS.day && kstHM() >= NEWS.hm)); }
+  function newsSeen() { if (S.newsSeen === NEWS.id) return true; try { return window.localStorage.getItem(NEWS_KEY) === NEWS.id; } catch (e) { return false; } }
+  function newsMark() { S.newsSeen = NEWS.id; try { window.localStorage.setItem(NEWS_KEY, NEWS.id); } catch (e) { /* 저장 못 해도 괜찮다: 이 화면이 떠 있는 동안에는 다시 띄우지 않는다 */ } }
+  /** 조건이 맞으면 새 소식 창을 띄운다. 띄웠으면 true(이번에는 다른 안내 창을 띄우지 않는다) */
+  function maybeNews() {
+    var d = S.data;
+    if (!d || d.stage !== 'ready' || S.asMember || !newsLive() || newsSeen() || !mvpIntroClear()) return false;
+    if (isNewbie(d)) { newsMark(); return false; }                           // 이제 막 들어온 회원에게는 전부 처음 보는 것이다: 환영 안내만
+    showNews(false);
+    return true;
+  }
+  function newsItems() {
+    var d = S.data || {}, y = (d.recap && d.recap.year) || Number(kstToday().slice(0, 4));
+    return [
+      { k: 'me', c: 1, name: '내 기록', line: '출석 · MVP · 배지를 한 화면에', where: '맨 위 내 이름을 누르면', head: '내 기록이 생겼어요',
+        text: '지금까지 몇 번 나왔는지, 몇 주째 연속인지, MVP는 몇 번 받았는지 한 화면에 모았어요. 출석 달력과 배지도 함께 있어요.',
+        ico: function () { return icon(['M4 16.5V10M10 16.5V3.5M16 16.5V7'], 46); }, go: ['내 기록 열기', function () { openMine(); }] },
+      { k: 'recap', c: 2, night: true, one: true, name: y + ' 결산 카드', line: '내 기록을 그림 한 장으로', where: '내 기록 → [' + y + ' 결산 카드]', head: '카드 한 장에 담은 내 ' + y + '년',
+        text: '앱에 쌓인 출석 횟수와 순위, MVP, 가장 많이 같이 뛴 사람을 카드 한 장에 담았어요. 길게 눌러 저장해서 단톡방에 올려 보세요.',
+        ico: function () { return icon(MEDAL_ICON.att, 46); }, go: ['내 결산 카드 보기', function () { openRecap(); }] },
+      { k: 'mvp', c: 3, name: 'MVP 투표', line: '모임이 끝나면 앱이 먼저 물어봐요', where: '모임이 끝난 뒤 앱을 열면', head: 'MVP 투표 창이 먼저 떠요',
+        text: '그날 나온 회원에게는 투표 창이 바로 떠요. ' + mvpCloseWords() + '까지 바꿀 수 있고, 결과는 누구나 볼 수 있어요.',
+        ico: function () { return trophyIcon(46); }, go: ['오늘의 MVP 보기', function () { openMvp(null, false); }] },
+      { k: 'bill', c: 4, name: '내 정산', line: '이번 달 금액을 나만 보기', where: '내 기록 → 내 정산', head: '내 정산은 나만 보여요',
+        text: '이번 달 정산 금액이 지금까지 얼마인지, 지난달은 얼마였는지 날짜별 내역과 함께 볼 수 있어요. 다른 회원에게는 보이지 않아요.',
+        ico: function () { return lockIcon(46); }, go: ['내 정산 보기', function () { openMyBill(); }] },
+      { k: 'games', c: 5, name: '경기 기록', line: '이긴 팀을 누르면 내 승패가 쌓여요', where: '모임 날, 날짜 아래 [🏀 경기]', head: '경기 결과를 남겨요',
+        text: '팀을 나눈 날에는 경기가 끝날 때마다 이긴 팀만 누르면 돼요. 그날 팀 승패가 정리되고, 내 승패와 배지에도 쌓여요.',
+        ico: function () { return icon(MEDAL_ICON.win, 46); } },
+      { k: 'game', c: 6, fill: true, one: true, eg: false, name: '농구 게임', line: '내 캐릭터로 뛰는 우리 코트', where: '맨 위 농구공 단추', head: 'GTB 퍼스트 스텝',
+        text: '우리 코트에서 내 캐릭터로 뛰는 3D 농구 게임이에요. 사진 한 장으로 내 얼굴을 만들 수 있고, 슛과 덩크 동작이 실제 선수처럼 바뀌었어요.',
+        ico: function () { return icon(MEDAL_ICON.att, 46); }, go: gameUrl() ? ['게임 하러 가기', function () { window.location.href = gameUrl(); }] : null }
+    ];
+  }
+  /** 새 소식 창. forced: 주소(?news=1)나 [새 소식]으로 직접 연 경우 */
+  function showNews(forced) {
+    if (NEWS_CLOSE || document.querySelector('.veil')) return;
+    var oldToast = document.querySelector('.toast'); if (oldToast) oldToast.remove();
+    var items = newsItems(), n = items.length, idx = 0, closed = false, last = document.activeElement, raf = 0, dark = false, calm = false;
+    try { dark = !!window.matchMedia('(prefers-color-scheme: dark)').matches; calm = !!window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { dark = false; }
+    var NUM = ['', '한', '두', '세', '네', '다섯', '여섯', '일곱', '여덟', '아홉', '열'];
+    var pages = [], shots = [];
+    var track = h('div', { class: 'news__track', tabindex: '-1' });
+    function go(i) {
+      i = Math.max(0, Math.min(n, i));
+      var left = i * track.clientWidth;
+      try { track.scrollTo({ left: left, behavior: calm ? 'auto' : 'smooth' }); } catch (e) { track.scrollLeft = left; }
+      if (calm || !track.scrollTo) { idx = i; paint(); }
+    }
+    /** 닫기. then: 닫은 뒤 열 화면(방문 기록을 하나 뺀 다음에 연다) */
+    function close(then) {
+      if (closed) return;
+      closed = true; NEWS_CLOSE = null;
+      if (!forced || newsLive()) newsMark();                                 // 시작 시각 전에 미리 본 것은 "봤다"로 치지 않는다
+      window.removeEventListener('resize', fit);
+      veil.remove();
+      if (typeof then !== 'function') { then = null; if (last && last.focus) { try { last.focus(); } catch (e) { /* 무시 */ } } }
+      if (S.newsPushed) {
+        S.newsPushed = false; S.newsAfter = then;
+        try { window.history.back(); } catch (e) { S.newsAfter = null; if (then) then(); return; }
+        if (then) window.setTimeout(function () { if (S.newsAfter === then) { S.newsAfter = null; then(); } }, 400);   // 뒤로 가기 신호가 오지 않는 브라우저
+      } else if (then) then();
+    }
+    var cover = h('section', { class: 'news-card news-card--cover', 'aria-label': '새로 생긴 것 한눈에 보기' },
+      h('h3', { text: '새로 생긴 ' + (NUM[n] || n) + ' 가지' }),
+      h('p', { class: 'news-cover__lead', text: '지난 이틀 동안 앱이 많이 달라졌어요. 궁금한 줄을 누르거나 옆으로 넘겨 보세요.' }),
+      h('ol', { class: 'news-list' }, items.map(function (x, i) {
+        return h('li', { class: 'news-c' + x.c }, h('button', { type: 'button', onclick: function () { go(i + 1); } },
+          h('i', { 'aria-hidden': 'true', text: String(i + 1) }), h('span', null, h('b', { text: x.name }), h('small', { text: x.line })), icon(['M7.5 4.5l5.5 5.5-5.5 5.5'], 16)));
+      })),
+      h('p', { class: 'news-cover__fine', text: '신청 · 취소도 누르는 즉시 반영되게 빨라졌어요. 이 안내는 화면 맨 아래 [새 소식]에서 다시 볼 수 있어요.' }));
+    pages.push(cover); track.appendChild(cover);
+    items.forEach(function (x, i) {
+      var img = h('img', { class: 'news-shot__img', alt: '', decoding: 'async', draggable: 'false' });
+      img.onload = function () { img.classList.add('is-in'); };
+      img.onerror = function () { img.removeAttribute('src'); img.style.display = 'none'; };        // 그림을 못 받으면 아이콘만 남는다
+      shots.push({ img: img, url: mediaUrl(NEWS.dir + x.k + (x.one ? '' : dark ? '-d' : '-l') + '.webp'), asked: false });
+      var card = h('section', { class: 'news-card news-c' + x.c, 'aria-label': (i + 1) + '. ' + x.name },
+        h('div', { class: 'news-shot' + (x.fill ? ' news-shot--fill' : '') + (x.night ? ' news-shot--night' : ''), 'aria-hidden': 'true' },
+          h('span', { class: 'news-shot__ico' }, x.ico()), img, x.eg === false ? null : h('span', { class: 'news-shot__eg', text: '예시 화면' })),
+        h('p', { class: 'news-card__where' }, h('i', { 'aria-hidden': 'true', text: String(i + 1) }), x.where),
+        h('h3', { text: x.head }),
+        h('p', { class: 'news-card__text', text: x.text }),
+        x.go ? h('button', { class: 'news-card__go', type: 'button', onclick: function () { close(x.go[1]); } }, x.go[0] + ' ›') : null);
+      pages.push(card); track.appendChild(card);
+    });
+    function want(i) { var z = shots[i]; if (z && !z.asked) { z.asked = true; z.img.src = z.url; } }
+    var dots = pages.map(function (_, i) {
+      return h('button', { type: 'button', 'aria-label': i ? i + '번째: ' + items[i - 1].name : '한눈에 보기', onclick: function () { go(i); } });
+    });
+    var next = h('button', { class: 'btn news__next', type: 'button', onclick: function () { if (idx >= n) close(); else go(idx + 1); } });
+    function paint() {
+      dots.forEach(function (b, i) { b.setAttribute('aria-current', String(i === idx)); });
+      next.textContent = idx === 0 ? '하나씩 보기' : idx >= n ? '닫기' : '다음';
+      pages.forEach(function (p, i) {                                        // 옆 장의 단추에는 탭 키가 가지 않게
+        p.setAttribute('aria-hidden', String(i !== idx));
+        var b = p.querySelectorAll('button');
+        for (var k = 0; k < b.length; k++) b[k].tabIndex = i === idx ? 0 : -1;
+      });
+      want(idx - 1); want(idx); want(idx + 1);                                // 지금 장과 다음 장의 그림
+    }
+    function fit() { track.scrollLeft = idx * track.clientWidth; }           // 화면을 돌리거나 크기가 바뀌어도 보던 장 그대로
+    track.addEventListener('scroll', function () {
+      if (raf) return;
+      raf = window.requestAnimationFrame(function () {
+        raf = 0;
+        var w = track.clientWidth || 1, k = Math.max(0, Math.min(n, Math.round(track.scrollLeft / w)));
+        if (k !== idx) { idx = k; paint(); }
+      });
+    });
+    var modal = h('div', { class: 'modal news', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'GTB 앱 새 소식', tabindex: '-1' },
+      h('div', { class: 'news__top' }, h('span', { class: 'news__tag', text: '새 소식' }), h('span', { class: 'news__date', text: NEWS.label + ' 업데이트' }),
+        h('button', { class: 'news__x', type: 'button', 'aria-label': '새 소식 닫기', title: '닫기', onclick: function () { close(); } }, icon(['M5 5l10 10M15 5L5 15'], 20))),
+      track,
+      h('div', { class: 'news__foot' }, h('div', { class: 'news__dots' }, dots), next));
+    var veil = h('div', { class: 'veil veil--news', onclick: function (ev) { if (ev.target === veil) close(); } }, modal);
+    veil.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Escape') close();
+      else if (ev.key === 'ArrowRight') go(idx + 1);
+      else if (ev.key === 'ArrowLeft') go(idx - 1);
+    });
+    window.addEventListener('resize', fit);
+    document.body.appendChild(veil);
+    NEWS_CLOSE = close;
+    paint();
+    window.setTimeout(function () { if (!closed) shots.forEach(function (_, i) { want(i); }); }, 700);   // 나머지 그림은 조금 뒤에 미리 받아 둔다(넘길 때 바로 보이게)
+    if (REMOTE) { try { window.history.pushState({ news: 1 }, ''); S.newsPushed = true; } catch (e) { S.newsPushed = false; } }   // 휴대폰의 뒤로 가기로 창만 닫히게 방문 기록을 하나 넣는다
+    try { modal.focus(); } catch (e) { /* 무시 */ }
+  }
+  if (REMOTE) window.addEventListener('popstate', function () {
+    if (S.newsPushed) { S.newsPushed = false; if (NEWS_CLOSE) NEWS_CLOSE(); return; }                 // 휴대폰의 뒤로 가기: 창만 닫는다
+    if (S.newsAfter) { var f = S.newsAfter; S.newsAfter = null; f(); }                                // 단추로 닫은 경우: 방문 기록을 뺀 뒤에 다음 화면을 연다
+  });
 
   /* ---------- 운영진: 신입 · 쉬는 회원 ---------- */
   function loadPeople(msg) {
@@ -5911,7 +6132,7 @@
   var q = {};
   window.location.search.replace(/[?&]([^=&#]+)=([^&#]*)/g, function (_, k, v) { q[k] = decodeURIComponent(v.replace(/\+/g, ' ')); });
   CAME_BACK = !!(q.code || q.error);
-  var deepQs = ['game', 'draft', 'teams', 'notice', 'rank', 'tab', 'fee', 'bill', 'day', 'rate', 'mvp', 'me', 'recap', 'games', 'guide'].filter(function (k) { return q[k] !== undefined; })
+  var deepQs = ['game', 'draft', 'teams', 'notice', 'rank', 'tab', 'fee', 'bill', 'day', 'rate', 'mvp', 'me', 'recap', 'games', 'guide', 'news'].filter(function (k) { return q[k] !== undefined; })
     .map(function (k) { return k + '=' + encodeURIComponent(q[k]); }).join('&');
   // 빠른 서버 주소(…/s)에서 바로 열린 경우: 주소창에 늘 모임 링크(…/s?next=1&t=지금 시각)가 보이게 한다.
   // 그래야 이 페이지 주소를 그대로 복사해 단톡방에 붙였을 때 카톡 미리보기에 다가오는 모임과 참석 인원이 나온다.

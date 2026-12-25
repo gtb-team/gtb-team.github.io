@@ -812,6 +812,27 @@
   .pcard__tag { position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: baseline; gap: 6px; padding: 22px 10px 8px; background: linear-gradient(rgba(10, 14, 20, 0), rgba(10, 14, 20, .86)); }
   .pcard__no { font: 700 28px/1 var(--num); }
   .pcard__pos { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11.5px; font-weight: 700; opacity: .92; }
+  /* 사진 크게 보기: 회원 카드의 캐릭터 사진을 누르면 뜨는 창(상반신 · 전신을 바꿔 가며 본다) */
+  button.pcard--zoom { cursor: zoom-in; }
+  .pcard__zoom { position: absolute; right: 7px; bottom: 8px; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: rgba(10, 14, 20, .5); color: #fff; }
+  .veil--photo { z-index: 40; align-items: center; background: #0b0d12; }   /* 뒤 화면이 비치지 않게 불투명하게(밝은 창 위에 뜨면 글자가 어른거린다) */
+  .photo { display: flex; flex-direction: column; align-items: center; width: 100%; max-width: 460px; max-height: 100vh; max-height: 100dvh; padding: 10px 16px calc(12px + env(safe-area-inset-bottom)); color: #fff; outline: 0; }
+  .photo__head { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: 48px; }
+  .photo__head > div { min-width: 0; }
+  .photo__head b { display: block; font-size: 18px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .photo__head span { display: block; font-size: 13px; color: rgba(255, 255, 255, .72); }
+  .photo__x { flex: none; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .14); color: #fff; }
+  .photo__stage { position: relative; flex: none; display: block; height: min(calc(100vh - 208px), calc((100vw - 32px) * 16 / 9), 720px); height: min(calc(100dvh - 208px), calc((100vw - 32px) * 16 / 9), 720px); aspect-ratio: 9 / 16; margin: 8px 0 12px; padding: 0; border: 0; background: none; color: inherit; -webkit-tap-highlight-color: transparent; }
+  .photo__img { position: absolute; left: 0; top: 50%; width: 100%; transform: translateY(-50%); border-radius: 14px; object-fit: cover; background: #3a3531; opacity: 0; transition: opacity .16s ease-out; }
+  .photo__img--up { aspect-ratio: 5 / 7; }
+  .photo__img--full { height: 100%; }
+  .photo__img.is-on { opacity: 1; }
+  .photo__seg { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; width: 100%; max-width: 320px; padding: 4px; border-radius: 12px; background: rgba(255, 255, 255, .12); }
+  .photo__seg button { min-height: 44px; padding: 0 8px; border: 0; border-radius: 9px; background: none; color: rgba(255, 255, 255, .78); font-size: 15px; font-weight: 700; }
+  .photo__seg button[aria-pressed="true"] { background: #fff; color: #10141a; }
+  .photo__seg button:disabled { opacity: .38; }
+  .photo__note { min-height: 18px; margin: 8px 2px 0; font-size: 12.5px; line-height: 1.4; color: rgba(255, 255, 255, .72); text-align: center; white-space: normal; }
+  @media (prefers-reduced-motion: reduce) { .photo__img { transition: none; } }
   .pcard__edit { position: absolute; top: 6px; right: 6px; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: rgba(10, 14, 20, .55); color: #fff; }
   .pcard--empty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 10px; background: var(--note-bg); color: var(--ink-2); text-align: center; font-size: 12px; line-height: 1.4; box-shadow: inset 0 0 0 1px var(--line); }
   .pcard--empty svg { width: 44px; height: 44px; opacity: .55; }
@@ -3464,7 +3485,7 @@
   if (REMOTE) window.addEventListener('popstate', function () {
     if (!S.adm || !S.admPushed) return;
     S.admPushed = false;
-    var v = document.querySelector('.veil');
+    var vs = document.querySelectorAll('.veil'), v = vs[vs.length - 1];     // 겹쳐 떠 있으면 맨 위 창(이름 창 위의 사진 크게 보기)부터
     if (v) { pushPage(); v.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); return; }      // 창이 떠 있으면 창만 닫는다
     if (S.view !== 'main') { pushPage(); S.view = 'main'; S.scroll = { mode: 'top' }; render(); return; }   // 정산 공지처럼 한 겹 더 들어간 화면이면 그 화면만 닫는다
     leaveAdm();
@@ -4647,7 +4668,7 @@
   if (REMOTE) window.addEventListener('popstate', function () {              // 휴대폰의 뒤로 가기
     if (!S.mvpPushed) return;
     S.mvpPushed = false;
-    var v = document.querySelector('.veil');
+    var vs = document.querySelectorAll('.veil'), v = vs[vs.length - 1];     // 겹쳐 떠 있으면 맨 위 창부터
     if (v && S.view === 'mvp') { pushMvp(); v.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); return; }   // 창이 떠 있으면 창만 닫는다
     if (S.view === 'mvp') leaveMvp();
     else if (S.view !== 'main') { S.view = 'main'; S.scroll = { mode: 'anchor' }; render(); }                           // MVP 화면에서 순위로 넘어간 뒤
@@ -5639,7 +5660,7 @@
           h('b', { text: head }), rankIcon(x.k, x.r), h('span', null, RK_WORD[x.k] + ' ', h('i', { text: x.r + '위' })), x.live ? h('small', { text: '진행 중' }) : null);
       }))];
   }
-  function cardNode(c, label, view, ranks) {
+  function cardNode(c, label, view, ranks, zoom) {                // zoom: 누르면 사진을 크게 보는 함수(다른 회원의 기록 화면에서). 빈 카드에는 쓰지 않는다
     var can = !view && !!gameUrl(), small = view === 'mini';
     var go = can ? openMyPlayer : null;
     if (!c || c.none) {
@@ -5651,6 +5672,10 @@
     img.style.backgroundImage = 'url("' + (c.src || c.sprite) + '")';
     if (c.sprite) img.style.backgroundPosition = ((c.i % 12) / 11 * 100) + '% ' + (Math.floor(c.i / 12) / 8 * 100) + '%';
     var sub = view === 'mini' ? (c.pos || '') : [c.pos, c.h ? c.h + 'cm' : ''].filter(String).join(' · ');
+    if (zoom && !can) return h('button', { class: 'pcard pcard--zoom', type: 'button', 'aria-label': '사진 크게 보기', onclick: zoom },
+      img, rankPlaques(ranks, small ? 2 : 3, small ? 2 : 3),
+      h('span', { class: 'pcard__tag' }, c.num !== '' && c.num != null ? h('b', { class: 'pcard__no', text: String(c.num) }) : null, sub ? h('span', { class: 'pcard__pos', text: sub }) : null),
+      h('span', { class: 'pcard__zoom', 'aria-hidden': 'true' }, icon(['M4 8V4h4', 'M16 12v4h-4', 'M4 4l5 5', 'M16 16l-5-5'], 14)));
     return h(can ? 'button' : 'div', { class: 'pcard', type: can ? 'button' : null, 'aria-label': can ? '내 캐릭터 꾸미기' : null, title: can ? '내 캐릭터 꾸미기' : null, onclick: go },
       img, can ? h('span', { class: 'pcard__edit' }, penIcon()) : null, rankPlaques(ranks, small ? 2 : 3, small || can ? 2 : 3),   // 작은 카드는 판마다 두 개까지. 연필 단추가 있으면 그 아래로 내려가는 연간 판도 두 개까지(아래 번호 띠를 가리지 않게)
       h('span', { class: 'pcard__tag' }, c.num !== '' && c.num != null ? h('b', { class: 'pcard__no', text: String(c.num) }) : null, sub ? h('span', { class: 'pcard__pos', text: sub }) : null));
@@ -5688,7 +5713,8 @@
     var open = null;                                          // 받아 온 뒤에 정해진다: 그림이나 [기록]을 누르면 그 회원의 기록 화면으로(내 이름이면 내 기록으로)
     var goNow = function () { if (a.me) openMine(); else if (open) open(); };
     var label = a.me ? '내 기록 보기' : a.name + ' 님 기록 보기';
-    var pic = h('button', { class: 'mc__pic', type: 'button', disabled: !a.me, 'aria-label': label, onclick: goNow }, cardNode(null, '', 'mini'));
+    var zoomNow = function () { var x = MC[key]; if (!(x && openPhoto(x, tidyName(a.name), !!a.me, pic))) goNow(); };   // 사진을 누르면 크게 보기. 보여 줄 사진이 없으면 예전처럼 기록 화면으로
+    var pic = h('button', { class: 'mc__pic', type: 'button', disabled: !a.me, 'aria-label': label, onclick: zoomNow }, cardNode(null, '', 'mini'));
     var go = h('button', { class: 'mc__go', type: 'button', disabled: !a.me, 'aria-label': label, onclick: goNow }, a.me ? '내 기록' : '기록', h('i', { text: '›', 'aria-hidden': 'true' }));
     var blank = function (label) { return h('div', { class: 'mc__num' }, h('b', { text: '–' }), h('span', { text: label })); };
     var nums = h('div', { class: 'mc__nums mc__nums--wait' }, blank('이달 출석'), blank('누적 출석'), blank('MVP'));
@@ -5712,13 +5738,14 @@
         if (!PROF) loadMyCard().then(function () { ph.textContent = photoWord(); });   // 사진 얼굴이 이미 있으면 "사진 바꾸기"
       }
       pic.textContent = ''; pic.appendChild(cardNode(x.card, '', 'mini', r.ranks));
+      if (x.card && !x.card.none) pic.setAttribute('aria-label', tidyName(a.name) + ' 사진 크게 보기');
       if (!a.me) { open = function () { close(); openMemberCard(x); }; pic.disabled = false; go.disabled = false; }
     };
     var hit = MC[key];
     if (hit && Date.now() - hit.at < MC_KEEP) fill(hit);
     else call('memberCard', keyOf(ev, a)).then(function (r) {
       if (!r || r.guest || !r.month || !r.total) { nums.style.display = 'none'; chips.style.display = 'none'; return; }
-      var x = MC[key] = { at: Date.now(), r: r, card: null };
+      var x = MC[key] = { at: Date.now(), r: r, card: null, q: keyOf(ev, a) };
       fill(x);
       memberCardImage(r).then(function (c) {
         x.card = c; fill(x);
@@ -5758,7 +5785,7 @@
     call('memberCard', { mk: k }).then(function (r) {
       setBusy(false);
       if (!r || r.guest || !r.month || !r.total) { toast('기록을 불러오지 못했어요.'); return; }
-      var x = MC[key] = { at: Date.now(), r: r, card: null };
+      var x = MC[key] = { at: Date.now(), r: r, card: null, q: { mk: k } };
       openMemberCard(x, back);
       memberCardImage(r).then(function (c) {
         x.card = c;
@@ -5773,7 +5800,7 @@
     var root = h('div', { class: 'sheet' }, subTop('회원 기록', d.clubName, bk[0], bk[1]));
     var p = h('section', { class: 'panel me' });
     root.appendChild(p);
-    p.appendChild(h('div', { class: 'me-hero' }, cardNode(x.card, '', true, r.ranks),
+    p.appendChild(h('div', { class: 'me-hero' }, cardNode(x.card, '', true, r.ranks, x.card && !x.card.none ? function (e) { openPhoto(x, name, false, e && e.currentTarget); } : null),
       h('div', { class: 'me-hero__side' },
         h('p', { class: 'me-hero__name' }, name, r.staff ? h('span', { class: 'tagx tagx--staff', text: '운영진' }) : null),
         posLine(x.card) ? h('p', { class: 'me-hero__pos', text: posLine(x.card) }) : null,
@@ -5802,6 +5829,68 @@
     p.appendChild(h('div', { class: 'me-links arows', style: 'margin-left:0;margin-right:0' },
       h('button', { class: 'arow', type: 'button', onclick: function () { openRank(); } }, '이달의 순위', h('small', { text: 'MVP · 참석왕 · 꼴찌' }))));
     mount(root);
+  }
+
+  /* ---------- 사진 크게 보기: 회원 카드의 캐릭터 사진을 누르면 상반신 · 전신을 바꿔 가며 본다 ----------
+   * 기본 캐릭터(게임 명단)는 미리 그려 둔 그림(/game/data/big/u · f/NNN.webp, 묶음 그림과 같은 차례).
+   * 꾸민 캐릭터는 그 회원의 기기가 그려 맡겨 둔 두 장을 그때 받는다(memberCard 에 big: 1). 아직 맡기지 않았으면(그 회원이 게임을 다시 열기 전) 카드 그림(상반신)만 보인다.
+   * x: 받아 둔 회원 카드({ r, card, q }). 보여 줄 사진이 없으면 false 를 돌려준다 */
+  function openPhoto(x, name, mine, from) {                                  // from: 누른 단추(닫으면 그리로 초점이 돌아간다)
+    var c = x && x.card, base = gameBase(), raw = (x && x.r && x.r.card) || {};
+    if (!c || c.none || (c.sprite && base === null)) return false;
+    var jpg = function (b) { return 'data:image/jpeg;base64,' + b; }, pad = function (i) { return ('00' + i).slice(-3); };
+    var st = { mode: 'up', up: '', full: '', wait: false, note: '' };
+    var imgUp = h('img', { class: 'photo__img photo__img--up', alt: name + ' 상반신 사진', draggable: 'false' });
+    var imgFull = h('img', { class: 'photo__img photo__img--full', alt: name + ' 전신 사진', draggable: 'false' });
+    var note = h('p', { class: 'photo__note', role: 'status' });
+    var set = function (m) { if (m === 'full' && !st.full) return; st.mode = m; paint(); };
+    var flip = function () { set(st.mode === 'up' ? 'full' : 'up'); };
+    var bUp = h('button', { type: 'button', text: '상반신', onclick: function () { set('up'); } });
+    var bFull = h('button', { type: 'button', text: '전신', onclick: function () { set('full'); } });
+    function paint() {
+      if (st.up && imgUp.getAttribute('src') !== st.up) imgUp.src = st.up;
+      if (st.full && imgFull.getAttribute('src') !== st.full) imgFull.src = st.full;
+      imgUp.classList.toggle('is-on', st.mode === 'up'); imgFull.classList.toggle('is-on', st.mode === 'full');
+      bUp.setAttribute('aria-pressed', String(st.mode === 'up')); bFull.setAttribute('aria-pressed', String(st.mode === 'full'));
+      bFull.disabled = !st.full;
+      note.textContent = st.wait ? '큰 사진을 불러오는 중…' : st.note;
+    }
+    if (c.sprite) {                                                          // 기본 캐릭터: 미리 그려 둔 그림
+      st.up = base + '/game/data/big/u/' + pad(c.i) + '.webp'; st.full = base + '/game/data/big/f/' + pad(c.i) + '.webp';
+      imgUp.onerror = imgFull.onerror = function () { st.note = '사진을 불러오지 못했어요.'; paint(); };
+    } else {                                                                 // 꾸민 캐릭터: 우선 카드 그림, 큰 사진은 있으면 받아서 바꾼다
+      st.up = c.src;
+      var got = function (b) { x.bigs = b; st.up = jpg(b.up); st.full = jpg(b.full); st.wait = false; st.note = ''; paint(); };
+      if (x.bigs) got(x.bigs);
+      else if (raw.big && x.q) {
+        st.wait = true;
+        var q = {}; Object.keys(x.q).forEach(function (k) { q[k] = x.q[k]; }); q.big = 1;
+        call('memberCard', q).then(function (r) {
+          var b = r && r.card && r.card.bigs;
+          if (b && b.up && b.full) got(b); else { st.wait = false; st.note = '전신 사진은 아직 없어요.'; paint(); }
+        }, function () { st.wait = false; st.note = '큰 사진을 불러오지 못했어요.'; paint(); });
+      } else st.note = mine ? '게임을 한 번 열면 전신 사진이 만들어져요.' : '전신 사진은 이 회원이 게임을 다시 열면 생겨요.';
+    }
+    var stage = h('button', { class: 'photo__stage', type: 'button', 'aria-label': '상반신과 전신 바꿔 보기', onclick: flip }, imgUp, imgFull);
+    var sx = null;                                                           // 옆으로 밀어도 바뀐다
+    stage.addEventListener('touchstart', function (e) { sx = e.touches && e.touches.length === 1 ? e.touches[0].clientX : null; }, { passive: true });
+    stage.addEventListener('touchend', function (e) { var t = e.changedTouches && e.changedTouches[0]; if (sx !== null && t && Math.abs(t.clientX - sx) > 44) { e.preventDefault(); flip(); } sx = null; });
+    var back = from || document.activeElement;                               // 닫으면 누른 자리로 돌아간다(키보드·화면 읽기)
+    var close = function () { veil.remove(); try { if (back && document.contains(back)) back.focus(); } catch (e) { /* 무시 */ } };
+    var sub = [c.num !== '' && c.num != null ? c.num + '번' : '', posWords(c.pos, c.pos2), c.h ? c.h + 'cm' : ''].filter(String).join(' · ');
+    var box = h('div', { class: 'photo', role: 'dialog', 'aria-modal': 'true', 'aria-label': name + ' 사진', tabindex: '-1' },
+      h('div', { class: 'photo__head' }, h('div', null, h('b', { text: name }), sub ? h('span', { text: sub }) : null),
+        h('button', { class: 'photo__x', type: 'button', 'aria-label': '닫기', onclick: close }, icon(['M5 5l10 10', 'M15 5L5 15'], 18))),
+      stage, h('div', { class: 'photo__seg', role: 'group', 'aria-label': '사진 고르기' }, bUp, bFull), note);
+    var veil = h('div', { class: 'veil veil--photo', onclick: function (e) { if (e.target === veil || e.target === box) close(); } }, box);
+    veil.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') { e.stopPropagation(); close(); }
+      else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') flip();
+    });
+    paint();
+    document.body.appendChild(veil);
+    try { box.focus(); } catch (e) { /* 무시 */ }
+    return true;
   }
 
   /* ---------- 내 프로필: 희망 포지션·키(회원에게 보임)와 체중(나만 보임), 사진 등록 ----------

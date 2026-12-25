@@ -891,6 +891,22 @@
   .mc__act { display: inline-flex; align-items: center; min-height: 28px; padding: 2px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--paper); color: var(--ink); font-size: 12px; font-weight: 700; white-space: nowrap; }
   .mc__act svg { flex: none; margin-right: 4px; }
   @media (max-width: 340px) { .mc__act { padding: 2px 8px; font-size: 11.5px; } }
+  /* 내 농구화: 회원이 직접 찍어 올린 사진 한 장과 이름. 내 프로필에서 올리고, 회원 기록 화면에 보인다 */
+  .shoe { display: flex; gap: 12px; align-items: center; margin: 2px 0 10px; }
+  .shoe__pic { flex: none; width: 132px; aspect-ratio: 4 / 3; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; display: grid; place-items: center; font-size: 13px; color: var(--ink-2); text-align: center; }
+  .shoe__pic img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .shoe__side { flex: 1; min-width: 0; display: grid; gap: 8px; }
+  .shoe__side b { font-size: 17px; font-weight: 800; overflow-wrap: anywhere; }
+  .shoe__side input { width: 100%; min-height: 44px; padding: 0 12px; border: 1px solid var(--line); border-radius: 10px; background: none; color: var(--ink); font-size: 16px; }
+  .shoe__acts { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 6px; }
+  .shoe__acts .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex: 1 1 auto; width: auto; min-width: 0; min-height: 44px; padding: 8px 12px; font-size: 14.5px; white-space: nowrap; }
+  .shoe__acts .btn svg { flex: none; }
+  .me-prof__shoe { display: flex; align-items: center; gap: 8px; margin-top: 10px; padding-top: 9px; border-top: 1px solid var(--line); min-width: 0; }
+  .me-prof__shoe span { flex: none; font-size: 11.5px; color: var(--ink-2); }
+  .me-prof__shoe img { flex: none; display: block; width: 44px; height: 33px; border-radius: 6px; object-fit: cover; }
+  .me-prof__shoe b { min-width: 0; font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .me-prof__shoe b.is-none { font-weight: 400; font-size: 13px; color: var(--ink-2); }
+  .shoe--view .shoe__pic { width: 46%; max-width: 220px; }
   .pf-top { display: flex; align-items: center; gap: 14px; margin: 0; }
   .pf-top .pcard { flex: none; width: 92px; border-radius: 10px; }
   .pf-top .pcard__tag { gap: 4px; padding: 16px 8px 7px; }
@@ -5527,7 +5543,7 @@
     try { var t = window.localStorage.getItem('gtb-team') || ''; if (/w/.test(t)) team = 'w'; else if (/o/.test(t)) team = 'o'; } catch (e) { /* 무시 */ }
     return gamePost('mycard').then(null, function () { return null; }).then(function (x) {
       var q = (x && x.prof) || {};
-      PROF = { pos: q.pos || '', pos2: q.pos2 || '', h: q.h || 0, kg: q.kg || 0, set: !!q.set, ph: !!(x && x.ph), ok: !!x, num: x && x.own ? String(x.num || '') : null };   // num: 꾸민 캐릭터의 등번호(카드 그림이 아직 없어도 안다)
+      PROF = { pos: q.pos || '', pos2: q.pos2 || '', h: q.h || 0, kg: q.kg || 0, set: !!q.set, ph: !!(x && x.ph), ok: !!x, num: x && x.own ? String(x.num || '') : null, shoe: (x && x.shoe) || null };   // num: 꾸민 캐릭터의 등번호(카드 그림이 아직 없어도 안다). shoe: 내가 올린 농구화 { name, img }
       if (x && x.img) return (CARD = { src: 'data:image/jpeg;base64,' + x.img, num: x.num, pos: x.pos, h: x.h, own: true });
       return fetch(base + '/game/roster.js').then(function (r) { return r.text(); }).then(function (text) {
         var m = /const ROSTER=(\[[\s\S]*\]);/.exec(text), R = m ? JSON.parse(m[1]) : [];
@@ -5772,6 +5788,7 @@
       stat('MVP', t.mvpN, '회', r.month.mvpN ? mm + '월 ' + r.month.mvpN + '회' + (r.month.mvpRank ? ' · ' + r.month.mvpRank + '위' : '') : mm + '월에는 아직'),
       r.games ? stat('승리', t.w, '승', t.w ? '이긴 경기' : '아직 없음') : stat('연속 출석', st.best, '주', '최장 기록')));
     add(p, rankSection(r.ranks));
+    add(p, shoeView(r.card && r.card.shoe));
     if (r.together != null) {
       p.appendChild(h('h2', { text: '나와 함께' }));
       p.appendChild(h('div', { class: 'mc-with' }, h('b', { text: String(r.together) }), h('span', { text: '일 같이 나왔어요' }), r.since ? h('small', { text: dots(r.since) + '부터' }) : null));
@@ -5825,7 +5842,7 @@
     document.body.appendChild(inp); inp.click();
   }
   /** 고른 사진을 캐릭터 화면에 넘긴다: 게임이 쓰는 저장소(indexedDB 'gtb-game' 의 'cards')에 'pick' → { b: 사진, t: 시각 } */
-  function photoHand(file) {
+  function photoHand(file, key) {
     return new Promise(function (resolve, reject) {
       var done = false, end = function (ok) { if (done) return; done = true; if (ok) resolve(); else reject(new Error('pick')); };
       try {
@@ -5835,7 +5852,7 @@
         r.onsuccess = function () {
           try {
             var tx = r.result.transaction('cards', 'readwrite');
-            tx.objectStore('cards').put({ b: file, t: Date.now() }, 'pick');
+            tx.objectStore('cards').put({ b: file, t: Date.now() }, key || 'pick');
             tx.oncomplete = function () { end(true); }; tx.onerror = tx.onabort = function () { end(false); };
           } catch (e) { end(false); }
         };
@@ -5844,14 +5861,16 @@
     });
   }
   function profStrip() {
-    var f = myProf(), wait = !CARD;
+    var f = myProf(), wait = !CARD, sh = PROF && PROF.shoe;
     var cell = function (label, value, unit, lock) {
       return h('div', null, h('span', null, lock ? lockIcon(12) : null, label),
         wait ? h('b', { class: 'is-none', text: '…' }) : value ? h('b', null, String(value), unit ? h('small', { text: unit }) : null) : h('b', { class: 'is-none', text: '없음' }));
     };
     return h('button', { class: 'me-prof', type: 'button', 'aria-label': '내 프로필 고치기', onclick: goProf },
       h('div', { class: 'me-prof__head' }, h('span', { text: '내 프로필' }), h('i', { text: '고치기 ›' })),
-      h('div', { class: 'me-prof__cells' }, cell('희망 포지션', posWords(f.pos, f.pos2)), cell('키', f.h, 'cm'), cell('등번호', f.num, '번'), cell('체중', f.kg, 'kg', true)));
+      h('div', { class: 'me-prof__cells' }, cell('희망 포지션', posWords(f.pos, f.pos2)), cell('키', f.h, 'cm'), cell('등번호', f.num, '번'), cell('체중', f.kg, 'kg', true)),
+      h('div', { class: 'me-prof__shoe' }, h('span', { text: '농구화' }),                                  // 내가 올린 농구화 사진과 이름(없으면 '없음': 눌러서 프로필 화면에서 올린다)
+        wait ? h('b', { class: 'is-none', text: '…' }) : sh ? [h('img', { src: shoeSrc(sh), alt: '' }), h('b', { text: sh.name || '사진 올림' })] : h('b', { class: 'is-none', text: '없음 · 내 농구화 사진을 올릴 수 있어요' })));
   }
   function openProf() {
     var f = myProf();
@@ -5921,6 +5940,9 @@
         h('button', { class: 'pf-ro', type: 'button', disabled: !gameUrl(), 'aria-label': '등번호는 캐릭터 꾸미기에서 바꿔요', onclick: openMyPlayer },
           F.num !== '' ? h('b', null, F.num, h('small', { text: '번' })) : h('b', { text: '–' }), h('small', { text: '꾸미기에서 ›' })))));
 
+    p.appendChild(h('h2', null, '내 농구화', h('small', { text: '회원에게 보여요' })));
+    add(p, shoeEditor());
+
     p.appendChild(h('section', { class: 'onlyme', 'aria-label': '나만 보이는 체중' },
       h('div', { class: 'onlyme__head' }, lockIcon(18), h('span', { text: '나만 보여요' })),
       h('p', { class: 'onlyme__sub', text: '체중은 다른 회원과 운영진에게 보이지 않아요. 내 캐릭터 체형을 맞추는 데만 써요. 비워 둬도 돼요. 근육질·통통 같은 체형은 [캐릭터 꾸미기]에서 골라요.' }),
@@ -5933,12 +5955,17 @@
       if (document.body.classList.contains('is-busy')) return;
       setBusy(true);
       gamePost('prof', { pos: F.pos, pos2: F.pos2, h: Math.round(hh), kg: Math.round(kg) }, 15000).then(function (x) {
-        setBusy(false);
         var q = (x && x.prof) || {};
-        PROF = { pos: q.pos || '', pos2: q.pos2 || '', h: q.h || 0, kg: q.kg || 0, set: true, ph: !!(PROF && PROF.ph), ok: true, num: PROF ? PROF.num : null };
+        PROF = { pos: q.pos || '', pos2: q.pos2 || '', h: q.h || 0, kg: q.kg || 0, set: true, ph: !!(PROF && PROF.ph), ok: true, num: PROF ? PROF.num : null, shoe: PROF ? PROF.shoe : null };
         if (CARD && !CARD.none) { CARD.pos = q.pos || CARD.pos; CARD.h = q.h || CARD.h; }   // 카드의 표시(주포지션 · 키)도 바로
         MC = {};                                                               // 이름 창의 내 카드도 새로 받게
-        back(); toast('프로필을 저장했어요');
+        var end = function (msg) { setBusy(false); back(); toast(msg); };
+        var st = F.shoe, have = PROF.shoe, nm = st ? st.name.replace(/\s+/g, ' ').trim() : '';
+        if (!st || !(st.img || (have && nm !== have.name))) { end('프로필을 저장했어요'); return; }
+        gamePost('shoepic', st.img ? { img: st.img, name: st.name } : { name: st.name }, 20000).then(function (y) {   // 농구화 칸에서 고르기만 하고 [농구화 저장]을 누르지 않았어도 함께 저장한다
+          PROF.shoe = { v: y.shoe.v, name: y.shoe.name, img: st.img || have.img };
+          end('프로필과 농구화를 저장했어요');
+        }, function (err) { end('프로필은 저장했어요. 농구화는 저장하지 못했어요' + (err && err.message ? ': ' + err.message : '.')); });
       }, function (err) {
         setBusy(false);
         if (err && err.code === 'AUTH') { handleAuth({ code: 'AUTH' }); return; }
@@ -5947,6 +5974,92 @@
     } }));
     p.appendChild(h('p', { class: 'pf-fine', text: '이름·연락처·생일은 지금처럼 운영진이 명부에서 관리해요.' }));
     mount(root);
+  }
+
+  /* ---------- 내 농구화: 직접 찍은 사진 한 장과 이름 ----------
+   * 사진은 화면에서 작게 줄여(긴 쪽 720px, JPEG) 게임 쪽 저장소에 둔다(gamePost 'shoepic'). 로그인한 회원의 회원 기록 화면에 보인다.
+   * [캐릭터 신발을 이 사진에 맞추기]는 사진을 들고 캐릭터 화면으로 넘어가 색과 목 높이를 읽게 한다(얼굴 사진을 넘길 때와 같은 길, 열쇠만 'pickShoe') */
+  function shoeSrc(x) { return x && x.img ? 'data:image/jpeg;base64,' + x.img : ''; }
+  /** 고른 사진을 줄여서 base64(JPEG)로. 사진 정보(찍은 곳 등)는 다시 그리면서 떨어진다 */
+  function shoeShrink(file) {
+    return new Promise(function (resolve, reject) {
+      var im = new Image(), url = URL.createObjectURL(file);
+      im.onerror = function () { URL.revokeObjectURL(url); reject(new Error('사진을 읽지 못했어요. 다른 사진을 골라 주세요.')); };
+      im.onload = function () {
+        URL.revokeObjectURL(url);
+        var nw = im.naturalWidth, nh = im.naturalHeight, lng = Math.max(nw, nh), sht = Math.min(nw, nh);
+        if (!sht || lng > 8 * sht) { reject(new Error('너무 길쭉한 사진이에요. 다른 사진을 골라 주세요.')); return; }
+        var k = Math.min(1, 720 / lng); if (sht * k < 64) k = 64 / sht;      // 긴 쪽 720 까지 줄인다. 아주 작은 그림은 짧은 쪽이 64 가 되게만 키운다(비율은 그대로)
+        var w = Math.round(nw * k), hh = Math.round(nh * k);
+        var cv = document.createElement('canvas'); cv.width = w; cv.height = hh;
+        var g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, w, hh); g.drawImage(im, 0, 0, w, hh);
+        var qs = [0.8, 0.68, 0.56, 0.45, 0.34], out = '';
+        for (var i = 0; i < qs.length; i++) { out = cv.toDataURL('image/jpeg', qs[i]).split(',')[1] || ''; if (out.length <= 80000) break; }   // 60KB 안쪽이면 그만(회원 기록을 열 때 함께 오는 그림이라 가볍게)
+        if (!out || out.length > 104000) { reject(new Error('사진이 너무 커요. 다른 사진을 골라 주세요.')); return; }
+        resolve(out);
+      };
+      im.src = url;
+    });
+  }
+  function shoeEditor() {
+    var box = h('div', { class: 'shoe-box' }), F = S.pf;
+    var st = F.shoe || (F.shoe = { name: (PROF.shoe && PROF.shoe.name) || '', img: '', file: null });   // img: 새로 고른 사진(아직 올리기 전)
+    var paint = function () {
+      box.textContent = '';
+      var have = PROF.shoe, src = st.img ? 'data:image/jpeg;base64,' + st.img : shoeSrc(have);
+      var name = h('input', { type: 'text', maxlength: '30', value: st.name, placeholder: '이름 (예: 신는 모델 이름)', 'aria-label': '농구화 이름' });
+      name.addEventListener('input', function () { st.name = name.value; });
+      box.appendChild(h('div', { class: 'shoe' },
+        h('div', { class: 'shoe__pic' }, src ? h('img', { src: src, alt: '내 농구화 사진' }) : '사진 없음'),
+        h('div', { class: 'shoe__side' }, name)));
+      var pick = function () {
+        var old = document.getElementById('shPick'); if (old) old.remove();
+        var inp = h('input', { type: 'file', accept: 'image/*', id: 'shPick', style: 'display:none' });
+        inp.addEventListener('change', function () {
+          var f = inp.files && inp.files[0]; inp.remove(); if (!f) return;
+          shoeShrink(f).then(function (b64) { st.img = b64; st.file = f; paint(); }, function (e) { toast(e.message); });
+        });
+        document.body.appendChild(inp); inp.click();
+      };
+      var save = function () {
+        if (document.body.classList.contains('is-busy')) return;
+        if (!st.img && !have) { toast('먼저 사진을 골라 주세요.'); return; }
+        setBusy(true);
+        gamePost('shoepic', st.img ? { img: st.img, name: st.name } : { name: st.name }, 20000).then(function (x) {
+          setBusy(false);
+          PROF.shoe = { v: x.shoe.v, name: x.shoe.name, img: st.img || have.img }; st.img = ''; st.name = x.shoe.name; MC = {};
+          paint(); toast('농구화를 저장했어요');
+        }, function (err) { setBusy(false); if (err && err.code === 'AUTH') { handleAuth({ code: 'AUTH' }); return; } toast((err && err.message) || '저장하지 못했어요. 잠시 뒤 다시 시도해 주세요.'); });
+      };
+      var drop = function () {
+        if (document.body.classList.contains('is-busy')) return;
+        setBusy(true);
+        gamePost('shoepicoff', {}, 15000).then(function () { setBusy(false); PROF.shoe = null; st.img = ''; st.file = null; st.name = ''; MC = {}; paint(); toast('농구화 사진을 지웠어요'); },
+          function (err) { setBusy(false); toast((err && err.message) || '지우지 못했어요.'); });
+      };
+      var fit = function () {                                                  // 캐릭터 화면으로 올려 둔 사진을 넘긴다(방금 고른 파일이 남아 있으면 그 원본을)
+        if (!gameUrl()) return;
+        var b64 = have && have.img;
+        if (!b64 || !ATFAST || !window.indexedDB) { openMyPlayer(); return; }
+        var bin = atob(b64), u = new Uint8Array(bin.length); for (var i = 0; i < u.length; i++) u[i] = bin.charCodeAt(i);
+        setBusy(true);
+        var go = function () { window.location.href = gameUrl(1); };
+        photoHand(st.file || new Blob([u], { type: 'image/jpeg' }), 'pickShoe').then(go, go);
+      };
+      box.appendChild(h('div', { class: 'shoe__acts' },
+        h('button', { class: 'btn btn--ghost', type: 'button', onclick: pick }, cameraIcon(17), src ? '사진 바꾸기' : '사진 고르기'),
+        h('button', { class: 'btn', type: 'button', text: '농구화 저장', onclick: save }),
+        have ? h('button', { class: 'btn btn--ghost', type: 'button', text: '지우기', onclick: drop }) : null));
+      if (have && !st.img && gameUrl()) box.appendChild(h('button', { class: 'linkbtn', type: 'button', style: 'margin:0 0 8px', text: '캐릭터 신발을 이 사진에 맞추기 ›', onclick: fit }));   // 저장한 사진일 때만(고르기만 한 사진은 저장한 뒤에)
+      box.appendChild(h('p', { class: 'pf-team', style: 'margin-top:0', text: '직접 찍은 내 농구화 사진을 올려 주세요. 로그인한 회원에게만 보여요.' }));
+    };
+    paint();
+    return box;
+  }
+  /** 회원 기록 화면에 보이는 농구화(그 회원이 올렸을 때만) */
+  function shoeView(x) {
+    if (!x || !x.img) return null;
+    return [h('h2', { text: '농구화' }), h('div', { class: 'shoe shoe--view' }, h('div', { class: 'shoe__pic' }, h('img', { src: shoeSrc(x), alt: '농구화 사진' })), h('div', { class: 'shoe__side' }, h('b', { text: x.name || '이름 없음' })))];
   }
 
   /* ---------- 내 기록 ---------- */

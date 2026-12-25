@@ -313,6 +313,38 @@
   .who { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 48px; padding: 4px 0 10px; border-bottom: 1px solid var(--line); margin-bottom: 8px; }
   .who__name { font-size: 17px; font-weight: 800; }
   .who__sub { display: block; margin-top: 2px; font-size: 12.5px; font-weight: 400; color: var(--ink-2); }
+  .who--mc { align-items: stretch; gap: 12px; min-height: 0; padding: 2px 0 10px; margin-bottom: 0; border-bottom: 0; }
+  .mc__pic { flex: none; width: 80px; align-self: flex-start; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; }
+  .mc__pic:disabled { opacity: 1; }
+  .mc__pic .pcard { border-radius: 10px; }
+  .mc__pic .pcard__tag { gap: 4px; padding: 16px 7px 6px; }
+  .mc__pic .pcard__no { font-size: 19px; }
+  .mc__pic .pcard__pos { font-size: 10px; }
+  .mc__pic .pcard--empty svg { width: 34px; height: 34px; }
+  .mc__side { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .mc__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+  .mc__head > div { min-width: 0; overflow-wrap: anywhere; }
+  .mc__go { flex: none; display: inline-flex; align-items: center; gap: 2px; min-height: 30px; margin-top: -3px; padding: 0 10px 0 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--paper); color: var(--ink); font: 700 12.5px/1 var(--body); white-space: nowrap; }
+  .mc__go i { font-style: normal; font-size: 15px; line-height: 1; color: var(--ink-2); }
+  .mc__go:disabled { opacity: .45; }
+  .who--mc .who__tel { align-self: flex-start; margin-top: 4px; }
+  .who--mc a.who__tel { font-size: 17px; }
+  .mc__nums { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: auto; padding-top: 8px; }
+  .mc__num { min-width: 0; }
+  .mc__num b { display: block; font: 700 22px/1 var(--num); white-space: nowrap; }
+  .mc__num b small { margin-left: 1px; font: 700 12px/1 var(--body); color: var(--ink); }
+  .mc__num span { display: block; margin-top: 4px; font-size: 11.5px; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mc__nums--wait .mc__num b { color: var(--line); }
+  .mc__chips { display: flex; gap: 5px; min-height: 22px; margin-top: 7px; overflow: hidden; }
+  .mc__chips:empty { display: none; }
+  @media (max-width: 340px) { .mc__chips { display: none; } }   /* 아주 좁은 화면: 창이 화면을 넘지 않게 한 줄 표시는 뺀다(기록 화면에는 다 있다) */
+  .mc__chip { padding: 3px 8px; border-radius: 999px; background: var(--note-bg); font-size: 11.5px; line-height: 1.3; font-weight: 700; color: var(--ink); white-space: nowrap; }
+  .mc__chip--hot { color: var(--sun); }
+  .mc-with { display: flex; align-items: baseline; gap: 6px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; }
+  .mc-with b { font: 700 30px/1 var(--num); }
+  .mc-with span { font-size: 14px; font-weight: 700; }
+  .mc-with small { margin-left: auto; font-size: 12px; color: var(--ink-2); }
+  .me-hero__name .tagx { margin-left: 6px; vertical-align: 2px; }
   .merow { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: 52px; margin: 0 0 8px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; background: none; color: var(--ink); font: inherit; text-align: left; }
   .merow b { display: block; font-size: 15px; font-weight: 800; }
   .merow small { display: block; margin-top: 1px; font-size: 13px; color: var(--ink-2); }
@@ -2696,7 +2728,7 @@
       h('p', { text: '🏆 MVP 투표는 모임 당일 ' + (d.noShowFrom || '05:30') + '부터 그날 나온 회원끼리 하고, ' + mvpCloseWords() + '에 마감돼요.' }),
       newsLive() ? [h('button', { class: 'linkbtn', type: 'button', text: '새 소식', onclick: function () { showNews(true); } }), ' '] : null,
       h('button', { class: 'linkbtn', type: 'button', text: '이용 안내', onclick: openGuide }), ' ',
-      h('button', { class: 'linkbtn', type: 'button', text: '로그아웃', onclick: function () { store.clear(); S.token = ''; S.data = null; S.contacts = {}; S.me = null; CARD = null; renderLogin('', true); } })));
+      h('button', { class: 'linkbtn', type: 'button', text: '로그아웃', onclick: function () { store.clear(); S.token = ''; S.data = null; S.contacts = {}; S.me = null; CARD = null; MC = {}; S.mc = null; renderLogin('', true); } })));
     return out;
   }
 
@@ -3010,11 +3042,12 @@
     var d = S.data, staff = d.me.isStaff, isGuest = a.kind === '게스트';
     var nameEl = h('div', { class: 'who__name', text: a.name + (isGuest ? ' (게스트)' : where === 'practice' ? ' (연습)' : '') });
     var subText = isGuest ? (a.direct ? '게스트 방에서 직접 신청(입금 완료)' : a.by + ' 님이 등록') : a.staff ? a.staff + ' 님이 운영진 권한으로 등록' : '';
-    var who = h('div', { class: 'who' }, h('div', null, nameEl, subText ? h('span', { class: 'who__sub', text: subText }) : null),
-      d.contactsOpen && !isGuest ? h('small', { text: '연락처 확인 중…' }) : null);
+    var headBox = h('div', null, nameEl, subText ? h('span', { class: 'who__sub', text: subText }) : null);
+    var tel = d.contactsOpen && !isGuest ? h('small', { class: 'who__tel', text: '연락처 확인 중…' }) : null;
+    // 회원이면 맨 위가 회원 카드: 캐릭터 + 이름·연락처 + 이달 출석·누적·MVP. 게스트는 예전처럼 이름만
+    var mc = isGuest ? null : memberCardParts(ev, a, function () { var open = body.closest('.veil'); if (open) open.remove(); });
+    var who = mc ? h('div', { class: 'who who--mc' }, mc.pic, h('div', { class: 'mc__side' }, h('div', { class: 'mc__head' }, headBox, mc.go), tel, mc.nums, mc.chips)) : h('div', { class: 'who' }, headBox, tel);
     var boxes = [], body = h('div', null, who), mark = null;
-    if (a.me && !isGuest) body.appendChild(h('button', { class: 'merow', type: 'button', onclick: function () { openMine(); } },   // 내 이름을 눌렀을 때: 내 기록(출석·MVP·배지와 내 캐릭터)으로
-      h('span', null, h('b', { text: '내 기록' }), h('small', { text: '출석 · MVP · 승패 · 배지' })), h('i', { text: '›', 'aria-hidden': 'true' })));
     if (a.me && !isGuest) body.appendChild(myBillBox(function () { var open = body.closest('.veil'); if (open) open.remove(); }));   // 나에게만: 내 정산 요약
     // 지금 할 수 없는 항목은 흐리게 보여 주고 언제 되는지 알려 준다(기능이 있다는 걸 평소에도 알 수 있게)
     var markWhy = ev.canMark ? '' : !ev.started ? (ev.isPast ? '지난 모임이에요' : '모임 당일 ' + (d.noShowFrom || '05:30') + '부터 체크할 수 있어요') : '운영진이 출결을 확정했어요';
@@ -3067,13 +3100,13 @@
     if (d.contactsOpen && !isGuest) {
       var ckey = ev.id + '|' + (a.id || a.k || a.name);
       var show = function (c) {
-        var slot = who.querySelector('small, a');
+        var slot = who.querySelector('.who__tel');
         if (c.year && nameEl.textContent.indexOf('(' + c.year + ')') < 0) nameEl.textContent = nameEl.textContent.replace(a.name, a.name + '(' + c.year + ')');
-        var node = c.phone ? h('a', { href: 'tel:' + c.phone.replace(/[^0-9+]/g, ''), target: '_top', text: c.phone, 'aria-label': a.name + ' 전화 걸기 ' + c.phone }) : h('small', { text: '연락처 없음' });
-        if (slot) who.replaceChild(node, slot); else who.appendChild(node);
+        var node = c.phone ? h('a', { class: 'who__tel', href: 'tel:' + c.phone.replace(/[^0-9+]/g, ''), target: '_top', text: c.phone, 'aria-label': a.name + ' 전화 걸기 ' + c.phone }) : h('small', { class: 'who__tel', text: '연락처 없음' });
+        if (slot) slot.parentNode.replaceChild(node, slot); else who.appendChild(node);
       };
       var fail = function (msg) {
-        var slot = who.querySelector('small');
+        var slot = who.querySelector('small.who__tel');
         if (!slot) return;
         slot.textContent = '';
         slot.appendChild(document.createTextNode(msg + ' '));
@@ -5378,8 +5411,8 @@
     });
   }
   function openMyPlayer() { if (gameUrl()) window.location.href = gameUrl(1); }
-  function cardNode(c, label) {
-    var can = !!gameUrl();
+  function cardNode(c, label, view) {
+    var can = !view && !!gameUrl();
     var go = can ? openMyPlayer : null;
     if (!c || c.none) {
       return h(can ? 'button' : 'div', { class: 'pcard pcard--empty', type: can ? 'button' : null, 'aria-label': can ? '게임에서 내 캐릭터 만들기' : null, onclick: go },
@@ -5389,10 +5422,110 @@
     var img = h('div', { class: 'pcard__img' + (c.sprite ? ' pcard__img--sprite' : '') });
     img.style.backgroundImage = 'url("' + (c.src || c.sprite) + '")';
     if (c.sprite) img.style.backgroundPosition = ((c.i % 12) / 11 * 100) + '% ' + (Math.floor(c.i / 12) / 8 * 100) + '%';
-    var sub = [c.pos, c.h ? c.h + 'cm' : ''].filter(String).join(' · ');
+    var sub = view === 'mini' ? (c.pos || '') : [c.pos, c.h ? c.h + 'cm' : ''].filter(String).join(' · ');
     return h(can ? 'button' : 'div', { class: 'pcard', type: can ? 'button' : null, 'aria-label': can ? '내 캐릭터 꾸미기' : null, title: can ? '내 캐릭터 꾸미기' : null, onclick: go },
       img, can ? h('span', { class: 'pcard__edit' }, penIcon()) : null,
       h('span', { class: 'pcard__tag' }, c.num !== '' && c.num != null ? h('b', { class: 'pcard__no', text: String(c.num) }) : null, sub ? h('span', { class: 'pcard__pos', text: sub }) : null));
+  }
+
+  /* ---------- 회원 카드: 명단에서 이름을 눌렀을 때 창 맨 위에 보이는 카드와 [기록 더 보기] 화면 ----------
+   * 다른 회원에게 보여도 되는 기록만 서버가 준다(memberCard): 이달·올해 출석과 순위, 누적·연속 출석, MVP 횟수, 이긴 경기, 딴 배지, 나와 같이 나온 날.
+   * 정산·금액, 노쇼·급참, 평가 점수는 오지 않는다. 연락처는 예전처럼 contactOne 이 따로 준다(조회 기록). */
+  var MC = {}, MC_KEEP = 5 * 60 * 1000;                       // 이번 접속 동안 받은 카드(명단의 한 줄 → { at, r, card }). 5분 동안은 다시 묻지 않는다
+  var ROSTER = null;                                          // 게임 명단(기본 캐릭터가 묶음 그림의 몇 번째 칸인지). 한 번만 받는다
+  function rosterLoad() {
+    var base = gameBase();
+    if (ROSTER) return Promise.resolve(ROSTER);
+    if (base === null || !window.fetch) return Promise.resolve([]);
+    return fetch(base + '/game/roster.js').then(function (r) { return r.text(); }).then(function (text) {
+      var m = /const ROSTER=(\[[\s\S]*\]);/.exec(text);
+      return (ROSTER = m ? JSON.parse(m[1]) : []);
+    }).then(null, function () { return []; });
+  }
+  /** 그 회원의 선수 카드: 꾸민 캐릭터(서버가 함께 준 그림)가 있으면 그것, 없으면 게임 명단의 기본 모습, 그것도 없으면 빈 카드 */
+  function memberCardImage(r) {
+    var c = r.card || {}, base = gameBase();
+    if (c.img) return Promise.resolve({ src: 'data:image/jpeg;base64,' + c.img, num: c.num, pos: c.pos, h: c.h });
+    if (base === null) return Promise.resolve({ none: true });
+    return rosterLoad().then(function (R) {
+      var i = rosterIndex(R, tidyName(r.name), c.as);
+      if (i < 0 || i >= 108) return { none: true };
+      return { sprite: base + '/game/data/cards_b.webp', i: i, num: (c.own ? c.num : R[i].no) || '', pos: (c.own ? c.pos : R[i].p) || '', h: (c.own ? c.h : R[i].h) || 0 };
+    }).then(null, function () { return { none: true }; });
+  }
+  /** 이름 창에 넣을 조각들: 캐릭터 자리(pic), 숫자 세 칸(nums), 한 줄 표시(chips), 아래 단추(more). 창을 먼저 띄우고 받아 온 뒤 채운다 */
+  function memberCardParts(ev, a, close) {
+    var key = ev.id + '|' + (a.id || a.k || a.name);
+    var open = null;                                          // 받아 온 뒤에 정해진다: 그림이나 [기록]을 누르면 그 회원의 기록 화면으로(내 이름이면 내 기록으로)
+    var goNow = function () { if (a.me) openMine(); else if (open) open(); };
+    var label = a.me ? '내 기록 보기' : a.name + ' 님 기록 보기';
+    var pic = h('button', { class: 'mc__pic', type: 'button', disabled: !a.me, 'aria-label': label, onclick: goNow }, cardNode(null, '', 'mini'));
+    var go = h('button', { class: 'mc__go', type: 'button', disabled: !a.me, 'aria-label': label, onclick: goNow }, a.me ? '내 기록' : '기록', h('i', { text: '›', 'aria-hidden': 'true' }));
+    var blank = function (label) { return h('div', { class: 'mc__num' }, h('b', { text: '–' }), h('span', { text: label })); };
+    var nums = h('div', { class: 'mc__nums mc__nums--wait' }, blank('이달 출석'), blank('누적 출석'), blank('MVP'));
+    var chips = h('div', { class: 'mc__chips' }, h('span', { class: 'mc__chip', style: 'visibility:hidden', text: '·' }));
+    var fill = function (x) {
+      var r = x.r, mm = Number(r.month.ym.slice(5, 7));
+      var cell = function (v, unit, label) { return h('div', { class: 'mc__num' }, h('b', null, String(v), h('small', { text: unit })), h('span', { text: label })); };
+      nums.className = 'mc__nums'; nums.textContent = '';
+      add(nums, [cell(r.month.came, '회', mm + '월 출석'), cell(r.total.came, '회', '누적 출석'), cell(r.total.mvpN, '회', 'MVP')]);
+      var list = [];
+      if (r.month.rank && r.month.rank <= 10) list.push(h('span', { class: 'mc__chip', text: mm + '월 출석 ' + r.month.rank + '위' }));
+      if (r.streak && r.streak.cur >= 2) list.push(h('span', { class: 'mc__chip mc__chip--hot', text: '🔥 ' + r.streak.cur + '주 연속' }));
+      if (r.together) list.push(h('span', { class: 'mc__chip', text: '나와 함께 ' + r.together + '일' }));
+      if (r.badges.length) list.push(h('span', { class: 'mc__chip', text: '배지 ' + r.badges.length + '개' }));
+      chips.textContent = ''; add(chips, list.slice(0, 2));                 // 두 개까지만: 한 줄에 들어가고 창 높이가 늘지 않는다
+      pic.textContent = ''; pic.appendChild(cardNode(x.card, '', 'mini'));
+      if (!a.me) { open = function () { close(); openMemberCard(x); }; pic.disabled = false; go.disabled = false; }
+    };
+    var hit = MC[key];
+    if (hit && Date.now() - hit.at < MC_KEEP) fill(hit);
+    else call('memberCard', keyOf(ev, a)).then(function (r) {
+      if (!r || r.guest || !r.month || !r.total) { nums.style.display = 'none'; chips.style.display = 'none'; return; }
+      var x = MC[key] = { at: Date.now(), r: r, card: null };
+      fill(x);
+      memberCardImage(r).then(function (c) {
+        x.card = c; fill(x);
+        if (S.view === 'mcard' && S.mc === x) { S.scroll = { mode: 'keep', y: scrollTop_() }; render(); }   // 그림이 오기 전에 기록 화면으로 넘어갔으면 거기에도 채운다
+      });
+    }, function () { nums.style.display = 'none'; chips.style.display = 'none'; });   // 못 받아도 이름·연락처·체크는 그대로 쓴다
+    return { pic: pic, nums: nums, chips: chips, go: go };
+  }
+  function openMemberCard(x) {
+    S.mc = x; S.view = 'mcard'; S.scroll = { mode: 'top' }; render(); window.scrollTo(0, 0);
+  }
+  function renderMemberCard() {
+    var x = S.mc, r = x.r, d = S.data, t = r.total, st = r.streak || { cur: 0, best: 0 }, mm = Number(r.month.ym.slice(5, 7)), name = tidyName(r.name);
+    var since = r.old ? (r.since ? dots(r.since) + '부터의 기록' : '') : r.first ? dots(r.first) + ' 첫 참석 · ' + (daysBetween(r.first, r.today) + 1) + '일째' : '아직 첫 참석 전';
+    var root = h('div', { class: 'sheet' }, subTop('회원 기록', d.clubName));
+    var p = h('section', { class: 'panel me' });
+    root.appendChild(p);
+    p.appendChild(h('div', { class: 'me-hero' }, cardNode(x.card, '', true),
+      h('div', { class: 'me-hero__side' },
+        h('p', { class: 'me-hero__name' }, name, r.staff ? h('span', { class: 'tagx tagx--staff', text: '운영진' }) : null),
+        since ? h('p', { class: 'me-hero__sub', text: since }) : null,
+        r.year.rank ? h('p', { class: 'me-hero__rank' }, r.year.y + '년 출석 ', h('b', { text: r.year.rank + '위' }), ' / ' + r.year.of + '명') : null,
+        h('div', { class: 'me-big', 'aria-label': '누적 출석 ' + t.came + '회' }, h('b', { text: String(t.came) }), h('span', { text: '회 출석' })),
+        st.cur > 0 ? h('p', { class: 'me-streak me-streak--on' }, '🔥 ' + st.cur + '주 연속 출석 중', st.best > st.cur ? h('small', { text: '최장 ' + st.best + '주' }) : null)
+          : st.best ? h('p', { class: 'me-streak' }, '최장 ' + st.best + '주 연속') : null)));
+    var stat = function (label, value, unit, sub) { return h('div', { class: 'me-stat' }, h('span', { text: label }), h('b', null, String(value), unit ? h('small', { text: unit }) : null), h('i', { text: sub || '\u00a0' })); };
+    p.appendChild(h('div', { class: 'me-grid' },
+      stat(mm + '월 출석', r.month.came, '회', (r.month.rank ? r.month.rank + '위 · ' : '') + '모임 ' + r.month.events + '회 중'),
+      stat('MVP', t.mvpN, '회', r.month.mvpN ? mm + '월 ' + r.month.mvpN + '회' + (r.month.mvpRank ? ' · ' + r.month.mvpRank + '위' : '') : mm + '월에는 아직'),
+      r.games ? stat('승리', t.w, '승', t.w ? '이긴 경기' : '아직 없음') : stat('연속 출석', st.best, '주', '최장 기록')));
+    if (r.together != null) {
+      p.appendChild(h('h2', { text: '나와 함께' }));
+      p.appendChild(h('div', { class: 'mc-with' }, h('b', { text: String(r.together) }), h('span', { text: '일 같이 나왔어요' }), r.since ? h('small', { text: dots(r.since) + '부터' }) : null));
+    }
+    p.appendChild(h('h2', null, '배지', h('small', { text: r.badges.length + '개' })));
+    p.appendChild(r.badges.length ? h('div', { class: 'medals', role: 'list' }, r.badges.map(function (b) {
+      var word = MEDAL_WORD[b.k] || function (n) { return b.name + ' ' + n + b.unit; };
+      return h('div', { class: 'medal is-got', role: 'listitem', 'aria-label': word(b.got) }, icon(MEDAL_ICON[b.k] || MEDAL_ICON.att, 26), h('b', { text: word(b.got) }));
+    })) : h('p', { class: 'fine', style: 'margin:0', text: '아직 딴 배지가 없어요.' }));
+    p.appendChild(h('p', { class: 'fine', style: 'margin:14px 0 0', text: '여기에는 출석·MVP·이긴 경기·배지만 보여요. 정산 금액은 본인에게만 보입니다.' }));
+    p.appendChild(h('div', { class: 'me-links arows', style: 'margin-left:0;margin-right:0' },
+      h('button', { class: 'arow', type: 'button', onclick: function () { openRank(); } }, '이달의 순위', h('small', { text: 'MVP · 참석왕 · 꼴찌' }))));
+    mount(root);
   }
 
   /* ---------- 내 기록 ---------- */
@@ -6177,6 +6310,7 @@
     if (!d) return;
     if (S.billFrom && S.view !== 'bill' && S.view !== 'me') S.billFrom = '';   // 내 기록에서 연 정산 화면을 다른 길로 벗어났으면 '돌아갈 곳'을 잊는다
     if (S.view === 'me' && S.me && d.stage === 'ready') return renderMe();
+    if (S.view === 'mcard' && S.mc && d.stage === 'ready') return renderMemberCard();
     if (S.view === 'recap' && S.me && d.stage === 'ready') return renderRecap();
     if (S.view === 'guide' && d.stage === 'ready') return renderGuide();
     if (S.view === 'games' && S.games && d.stage === 'ready') return renderGames();

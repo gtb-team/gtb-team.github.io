@@ -808,6 +808,51 @@
   .pcard__edit { position: absolute; top: 6px; right: 6px; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: rgba(10, 14, 20, .55); color: #fff; }
   .pcard--empty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 10px; background: var(--note-bg); color: var(--ink-2); text-align: center; font-size: 12px; line-height: 1.4; box-shadow: inset 0 0 0 1px var(--line); }
   .pcard--empty svg { width: 44px; height: 44px; opacity: .55; }
+  /* 순위 뱃지판: 선수 카드 그림의 왼쪽 위(월간) · 오른쪽 위(연간)에 붙는 흰 판. 뱃지만 봐도 언제 · 무엇의 · 몇 위인지 알 수 있게 글자를 넣는다.
+     머리 띠 = 기간(검은 띠 "12월" 이번 달 · 회색 띠 지난달 확정 · 노란 띠 "26년" 올해 · 노란 두 줄 "26년 결산" 한 해 결산), 그 아래로 아이콘과 종류 글자.
+     아이콘: 메달 = 출석 · 왕관 = MVP(받은 표) · 컵 = 음료수 당번(자유투 꼴찌), 금 · 은 · 동과 숫자 = 1 · 2 · 3위.
+     그림 위에 얹는 딱지라 색은 밝은 화면 · 어두운 화면에서 같다. 누름은 가로채지 않는다(판 위를 눌러도 카드가 눌린다).
+     크기는 카드 너비에 맞춘 세 가지: 기록 화면 136px(기본) · 내 프로필 92px · 이름 창 80px. 내 기록의 내 카드는 오른쪽 위에 연필 단추가 있어 연간 판을 그 아래로 내린다 */
+  .pq { position: absolute; z-index: 1; top: 4px; display: flex; flex-direction: column; align-items: center; width: 36px; padding-bottom: 3px; border-radius: 6px; overflow: hidden;
+    background: #fff; color: #17202B; box-shadow: 0 0 0 1px rgba(10, 14, 20, .16), 0 2px 6px rgba(10, 14, 20, .28); text-align: center; pointer-events: none; }
+  .pq--l { left: 4px; }
+  .pq--r { right: 4px; }
+  .pcard__edit ~ .pq--r { top: 36px; }
+  .pq .pq__h { display: block; width: 100%; background: #17202B; color: #fff; font: 700 11px/14px 'Barlow Condensed', 'Roboto Condensed', 'Arial Narrow', sans-serif-condensed, var(--body); white-space: nowrap; }
+  .pq--p .pq__h { background: #566273; }
+  .pq--y .pq__h, .pq--f .pq__h { background: #F2B21B; color: #17202B; }
+  .pq--f .pq__h { padding: 2px 0; line-height: 11px; }
+  .pq__h em { display: block; font: 700 8px/9px var(--body); }
+  .pcard .pq svg { display: block; width: 24px; height: 28.8px; margin: 3px 0 0; opacity: 1; }
+  .pq svg text, .rkt svg text { font-family: var(--num); font-weight: 700; text-anchor: middle; fill: #17202B; }
+  .pq__w { display: block; font-size: 9px; line-height: 11px; font-weight: 700; white-space: nowrap; }
+  .pf-top .pq { top: 3px; width: 27px; padding-bottom: 2px; border-radius: 5px; }
+  .pf-top .pq--l { left: 3px; }
+  .pf-top .pq--r { right: 3px; }
+  .pf-top .pq__h { font-size: 9.5px; line-height: 12px; }
+  .pf-top .pq--f .pq__h { padding: 1px 0; line-height: 10px; }
+  .pf-top .pq__h em { font-size: 7px; line-height: 8px; }
+  .pf-top .pcard .pq svg { width: 19px; height: 22.8px; margin-top: 2px; }
+  .pf-top .pq__w { font-size: 7.5px; line-height: 9px; }
+  .mc__pic .pq { top: 2px; width: 23px; padding-bottom: 2px; border-radius: 4px; }
+  .mc__pic .pq--l { left: 2px; }
+  .mc__pic .pq--r { right: 2px; }
+  .mc__pic .pq__h { font-size: 9px; line-height: 11px; }
+  .mc__pic .pq--f .pq__h { padding: 1px 0; line-height: 9px; }
+  .mc__pic .pq__h em { font-size: 6.5px; line-height: 7px; }
+  .mc__pic .pcard .pq svg { width: 17px; height: 20.4px; margin-top: 2px; }
+  .mc__pic .pq__w { font-size: 7px; line-height: 8px; }
+  /* 순위 뱃지 모음(기록 화면): 받은 뱃지를 기간이 적힌 타일로 쌓는다. 머리 띠는 뱃지판과 같은 뜻(검은 띠 월간 · 노란 띠 연간). 아직 끝나지 않은 달 · 해는 "진행 중" */
+  .rkt { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+  .rkt__i { display: flex; flex-direction: column; align-items: center; min-width: 0; padding-bottom: 6px; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; text-align: center; }
+  .rkt__i > b { display: block; width: 100%; background: var(--ink); color: var(--paper); font: 700 11.5px/18px 'Barlow Condensed', 'Roboto Condensed', 'Arial Narrow', sans-serif-condensed, var(--body); white-space: nowrap; }
+  .rkt__i--y > b { background: #F2B21B; color: #17202B; }
+  .rkt__i svg { display: block; width: 30px; height: 36px; margin-top: 6px; }
+  .rkt__i span { display: block; margin-top: 3px; font-size: 11px; line-height: 14px; font-weight: 700; white-space: nowrap; }
+  .rkt__i span i { font-style: normal; color: var(--ink-2); }
+  .rkt__i small { display: block; font-size: 9.5px; line-height: 12px; font-weight: 700; color: var(--go); }
+  .rkt__i--live { padding-bottom: 5px; }
+  @media (max-width: 359px) { .rkt { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
   .pcard--empty b { font-size: 12.5px; color: var(--ink); }
   .me-hero__side { min-width: 0; display: flex; flex-direction: column; }
   .me-hero__name { margin: 2px 0 0; font-size: 19px; line-height: 1.25; font-weight: 800; overflow-wrap: anywhere; }
@@ -5495,20 +5540,96 @@
     });
   }
   function openMyPlayer() { if (gameUrl()) window.location.href = gameUrl(1); }
-  function cardNode(c, label, view) {
-    var can = !view && !!gameUrl();
+  /* ---------- 순위 뱃지(선수 카드 그림 위의 뱃지판 · 기록 화면의 모음) ----------
+   * 서버가 준 ranks(Code.gs 의 rankBadges_): m = 왼쪽 위 월간 판, y = 오른쪽 위 연간 판, all = 받은 뱃지 모음. 등수는 [이달의 순위] 화면의 참석 횟수·받은 표·자유투 꼴찌와 같다.
+   * 옛 판 서버는 ranks 를 주지 않는다 → 아무것도 그리지 않는다 */
+  var RK_METAL = ['', '#F2B21B', '#C9D2DC', '#CE8A52'];                       // 1·2·3위 = 금·은·동
+  var RK_KINDS = ['came', 'vote', 'ft'];
+  var RK_WORD = { came: '출석', vote: 'MVP', ft: '음료수' };                    // 뱃지에 적는 짧은 글자
+  var RK_LONG = { came: '출석', vote: 'MVP 받은 표', ft: '음료수 당번' };        // 읽어 주는 말(화면 낭독)
+  var RK_EDGE = { stroke: '#17202B', 'stroke-opacity': 0.3, 'stroke-width': 1, 'stroke-linejoin': 'round' };   // 흰 바탕에서 은색이 묻히지 않게 옅은 테두리
+  var RK_SHAPE = {                                                             // 40×48 안에 그린 그림. [꼴, 값, 테두리를 두를지]. 색 M = 등수의 금·은·동
+    came: { y: 37.7, size: 19, parts: [
+      ['path', { d: 'M8 3h9l6 15-8 3z', fill: '#2456D3' }], ['path', { d: 'M32 3h-9l-6 15 8 3z', fill: '#1B3FA0' }],
+      ['circle', { cx: 20, cy: 31, r: 14, fill: 'M' }, 1], ['circle', { cx: 20, cy: 31, r: 10.8, fill: 'none', stroke: '#17202B', 'stroke-opacity': 0.22, 'stroke-width': 1.2 }]] },
+    vote: { y: 40.3, size: 17, parts: [
+      ['circle', { cx: 5, cy: 14, r: 3, fill: 'M' }, 1], ['circle', { cx: 20, cy: 9, r: 3, fill: 'M' }, 1], ['circle', { cx: 35, cy: 14, r: 3, fill: 'M' }, 1],
+      ['path', { d: 'M5 16l8 8 7-13 7 13 8-8-2.4 25a3 3 0 0 1-3 2.8H10.4a3 3 0 0 1-3-2.8z', fill: 'M' }, 1]] },
+    ft: { y: 38, size: 17, parts: [
+      ['path', { d: 'M24 13l5-8.5', fill: 'none', stroke: '#CF2F3B', 'stroke-width': 3.4, 'stroke-linecap': 'round' }],
+      ['path', { d: 'M9.6 17.5h20.8l-2.7 25.3a2.6 2.6 0 0 1-2.6 2.3H14.9a2.6 2.6 0 0 1-2.6-2.3z', fill: 'M' }, 1], ['rect', { x: 7, y: 11, width: 26, height: 6.5, rx: 2.6, fill: 'M' }, 1],
+      ['path', { d: 'M8.4 17.5h23.2', fill: 'none', stroke: '#17202B', 'stroke-opacity': 0.3, 'stroke-width': 1.2 }]] }
+  };
+  function rankIcon(kind, rank) {
+    var ns = 'http://www.w3.org/2000/svg', S0 = RK_SHAPE[kind], metal = RK_METAL[rank];
+    var el = function (tag, attrs, edge) {
+      var e = document.createElementNS(ns, tag), set = function (o) { Object.keys(o).forEach(function (k) { e.setAttribute(k, String(o[k] === 'M' ? metal : o[k])); }); };
+      if (edge) set(RK_EDGE);
+      set(attrs);
+      return e;
+    };
+    var svg = el('svg', { viewBox: '0 0 40 48', 'aria-hidden': 'true' });
+    S0.parts.forEach(function (p) { svg.appendChild(el(p[0], p[1], p[2])); });
+    var text = el('text', { x: 20, y: S0.y, 'font-size': S0.size });
+    text.textContent = String(rank);
+    svg.appendChild(text);
+    return svg;
+  }
+  /** 한 판에 넣을 뱃지: 출석 · MVP · 음료수 순. max 개를 넘으면 등수가 낮은 것부터 뺀다(같은 등수면 뒤의 것) */
+  function rankItems(o, max) {
+    var ok = function (v) { return v === 1 || v === 2 || v === 3 ? v : 0; };
+    var list = RK_KINDS.map(function (k) { return [k, ok(o && o[k])]; }).filter(function (x) { return x[1]; });
+    while (list.length > max) {
+      var worst = 0;
+      list.forEach(function (x, i) { if (x[1] >= list[worst][1]) worst = i; });
+      list.splice(worst, 1);
+    }
+    return list;
+  }
+  /** 뱃지판 하나. side: 'l'(월간) | 'r'(연간), o: 서버의 ranks.m 또는 ranks.y */
+  function rankPlaque(side, o, max) {
+    var list = rankItems(o, max);
+    if (!list.length) return null;
+    var month = side === 'l', mm = month ? Number(String(o.ym || '').slice(5, 7)) || 0 : 0;
+    var tone = month ? (o.live ? 'm' : 'p') : (o.live ? 'y' : 'f');
+    var head = month ? h('b', { class: 'pq__h', text: mm + '월' }) : h('b', { class: 'pq__h' }, String(o.y).slice(2) + '년', o.live ? null : h('em', { text: '결산' }));
+    var when = month ? mm + '월' + (o.live ? '' : ' 확정') : o.y + '년' + (o.live ? '' : ' 결산');
+    var word = when + ' ' + list.map(function (x) { return RK_LONG[x[0]] + ' ' + x[1] + '위'; }).join(', ');
+    return h('span', { class: 'pq pq--' + side + ' pq--' + tone, role: 'img', 'aria-label': word }, head,
+      list.map(function (x) { return [rankIcon(x[0], x[1]), h('span', { class: 'pq__w', text: RK_WORD[x[0]] })]; }));
+  }
+  /** 카드 그림에 얹을 뱃지판들. maxL · maxR: 왼쪽(월간) · 오른쪽(연간) 판에 넣을 수 있는 개수 — 카드 크기와 그 자리에 있는 것(연필 단추 · 안내 글)에 따라 cardNode 가 정한다 */
+  function rankPlaques(ranks, maxL, maxR) {
+    if (!ranks) return [];
+    return [ranks.m ? rankPlaque('l', ranks.m, maxL) : null, ranks.y ? rankPlaque('r', ranks.y, maxR) : null].filter(Boolean);
+  }
+  /** 기록 화면의 [순위 뱃지] 칸: 받은 뱃지를 기간이 적힌 타일로. 하나도 없으면 칸을 만들지 않는다 */
+  function rankSection(ranks) {
+    var list = ranks && ranks.all ? ranks.all.filter(function (x) { return RK_SHAPE[x.k] && (x.r === 1 || x.r === 2 || x.r === 3) && /^\d{4}(-\d\d)?$/.test(String(x.p)); }) : [];
+    if (!list.length) return null;
+    return [h('h2', null, '순위 뱃지', h('small', { text: list.length + '개' })),
+      h('div', { class: 'rkt', role: 'list' }, list.map(function (x) {
+        var p = String(x.p), year = p.length === 4, yy = p.slice(2, 4);
+        var head = year ? yy + '년' + (x.live ? '' : ' 결산') : yy + '년 ' + Number(p.slice(5, 7)) + '월';
+        var said = (year ? p + '년' + (x.live ? '' : ' 결산') : p.slice(0, 4) + '년 ' + Number(p.slice(5, 7)) + '월') + ' ' + RK_LONG[x.k] + ' ' + x.r + '위' + (x.live ? ', 진행 중' : '');
+        return h('div', { class: 'rkt__i' + (year ? ' rkt__i--y' : '') + (x.live ? ' rkt__i--live' : ''), role: 'listitem', 'aria-label': said },
+          h('b', { text: head }), rankIcon(x.k, x.r), h('span', null, RK_WORD[x.k] + ' ', h('i', { text: x.r + '위' })), x.live ? h('small', { text: '진행 중' }) : null);
+      }))];
+  }
+  function cardNode(c, label, view, ranks) {
+    var can = !view && !!gameUrl(), small = view === 'mini';
     var go = can ? openMyPlayer : null;
     if (!c || c.none) {
       return h(can ? 'button' : 'div', { class: 'pcard pcard--empty', type: can ? 'button' : null, 'aria-label': can ? '게임에서 내 캐릭터 만들기' : null, onclick: go },
         icon(['M10 9.6a3.4 3.4 0 1 0 0-6.8 3.4 3.4 0 0 0 0 6.8z', 'M3.4 17.4c.5-3.5 3.2-5.6 6.6-5.6s6.1 2.1 6.6 5.6'], 44),
-        can ? [h('b', { text: '내 캐릭터 만들기' }), h('span', { text: '사진 한 장이면 돼요' })] : h('span', { text: label || '' }));
+        can ? [h('b', { text: '내 캐릭터 만들기' }), h('span', { text: '사진 한 장이면 돼요' })] : h('span', { text: label || '' }), rankPlaques(ranks, can ? 1 : small ? 2 : 3, can ? 1 : small ? 2 : 3));   // 내 빈 카드: 가운데 [내 캐릭터 만들기] 글자를 가리지 않게 판마다 하나만
     }
     var img = h('div', { class: 'pcard__img' + (c.sprite ? ' pcard__img--sprite' : '') });
     img.style.backgroundImage = 'url("' + (c.src || c.sprite) + '")';
     if (c.sprite) img.style.backgroundPosition = ((c.i % 12) / 11 * 100) + '% ' + (Math.floor(c.i / 12) / 8 * 100) + '%';
     var sub = view === 'mini' ? (c.pos || '') : [c.pos, c.h ? c.h + 'cm' : ''].filter(String).join(' · ');
     return h(can ? 'button' : 'div', { class: 'pcard', type: can ? 'button' : null, 'aria-label': can ? '내 캐릭터 꾸미기' : null, title: can ? '내 캐릭터 꾸미기' : null, onclick: go },
-      img, can ? h('span', { class: 'pcard__edit' }, penIcon()) : null,
+      img, can ? h('span', { class: 'pcard__edit' }, penIcon()) : null, rankPlaques(ranks, small ? 2 : 3, small || can ? 2 : 3),   // 작은 카드는 판마다 두 개까지. 연필 단추가 있으면 그 아래로 내려가는 연간 판도 두 개까지(아래 번호 띠를 가리지 않게)
       h('span', { class: 'pcard__tag' }, c.num !== '' && c.num != null ? h('b', { class: 'pcard__no', text: String(c.num) }) : null, sub ? h('span', { class: 'pcard__pos', text: sub }) : null));
   }
 
@@ -5567,7 +5688,7 @@
           h('button', { class: 'mc__act', type: 'button', onclick: function () { close(); goProf(); } }, penIcon(), '프로필 고치기')]);
         if (!PROF) loadMyCard().then(function () { ph.textContent = photoWord(); });   // 사진 얼굴이 이미 있으면 "사진 바꾸기"
       }
-      pic.textContent = ''; pic.appendChild(cardNode(x.card, '', 'mini'));
+      pic.textContent = ''; pic.appendChild(cardNode(x.card, '', 'mini', r.ranks));
       if (!a.me) { open = function () { close(); openMemberCard(x); }; pic.disabled = false; go.disabled = false; }
     };
     var hit = MC[key];
@@ -5592,7 +5713,7 @@
     var root = h('div', { class: 'sheet' }, subTop('회원 기록', d.clubName));
     var p = h('section', { class: 'panel me' });
     root.appendChild(p);
-    p.appendChild(h('div', { class: 'me-hero' }, cardNode(x.card, '', true),
+    p.appendChild(h('div', { class: 'me-hero' }, cardNode(x.card, '', true, r.ranks),
       h('div', { class: 'me-hero__side' },
         h('p', { class: 'me-hero__name' }, name, r.staff ? h('span', { class: 'tagx tagx--staff', text: '운영진' }) : null),
         posLine(x.card) ? h('p', { class: 'me-hero__pos', text: posLine(x.card) }) : null,
@@ -5606,6 +5727,7 @@
       stat(mm + '월 출석', r.month.came, '회', (r.month.rank ? r.month.rank + '위 · ' : '') + '모임 ' + r.month.events + '회 중'),
       stat('MVP', t.mvpN, '회', r.month.mvpN ? mm + '월 ' + r.month.mvpN + '회' + (r.month.mvpRank ? ' · ' + r.month.mvpRank + '위' : '') : mm + '월에는 아직'),
       r.games ? stat('승리', t.w, '승', t.w ? '이긴 경기' : '아직 없음') : stat('연속 출석', st.best, '주', '최장 기록')));
+    add(p, rankSection(r.ranks));
     if (r.together != null) {
       p.appendChild(h('h2', { text: '나와 함께' }));
       p.appendChild(h('div', { class: 'mc-with' }, h('b', { text: String(r.together) }), h('span', { text: '일 같이 나왔어요' }), r.since ? h('small', { text: dots(r.since) + '부터' }) : null));
@@ -5715,7 +5837,7 @@
       add(shown, ['회원 카드에 ', h('strong', { text: [F.num !== '' ? F.num + '번' : '', posWords(F.pos, F.pos2), Number(F.h) ? Number(F.h) + 'cm' : ''].filter(String).join(' · ') || '아직 없음' }), ' 로 보여요']);
     };
     paintShown();
-    p.appendChild(h('div', { class: 'pf-top' }, cardNode(CARD, '사진 없음', 'mini'), h('div', { class: 'pf-top__side' }, h('b', { text: tidyName(r.name || d.me.nickname) }), shown)));
+    p.appendChild(h('div', { class: 'pf-top' }, cardNode(CARD, '사진 없음', 'mini', S.me ? S.me.ranks : null), h('div', { class: 'pf-top__side' }, h('b', { text: tidyName(r.name || d.me.nickname) }), shown)));
     if (gameUrl()) p.appendChild(h('div', { class: 'pf-acts' },
       h('button', { class: 'btn btn--ghost', type: 'button', onclick: pickPhoto }, cameraIcon(17), photoWord()),
       h('button', { class: 'btn btn--ghost', type: 'button', text: '캐릭터 꾸미기', onclick: openMyPlayer })));
@@ -5840,7 +5962,7 @@
     var root = h('div', { class: 'sheet' }, subTop('내 기록', d.clubName));
     var p = h('section', { class: 'panel me' });
     root.appendChild(p);
-    p.appendChild(h('div', { class: 'me-hero' }, cardNode(CARD, '내 선수 카드'),
+    p.appendChild(h('div', { class: 'me-hero' }, cardNode(CARD, '내 선수 카드', null, r.ranks),
       h('div', { class: 'me-hero__side' },
         h('p', { class: 'me-hero__name', text: r.name }),
         since ? h('p', { class: 'me-hero__sub', text: since }) : null,
@@ -5862,6 +5984,7 @@
       stat('음료수 당번', t.ftN, '회', t.ftN ? '자유투 꼴찌' : '아직 없음'),
       stat('급참', t.late, '회', '마감 뒤 신청'),
       stat('노쇼', t.noshow, '회', '신청 ' + t.signed + '회 중')));
+    add(p, rankSection(r.ranks));
 
     p.appendChild(h('h2', null, '출석 달력'));
     p.appendChild(calendarBox(r));

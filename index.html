@@ -535,6 +535,12 @@
   .teams-pick { display: flex; flex-direction: column; gap: 4px; margin: 0 0 10px; padding: 10px 12px; border: 2px solid var(--ink); border-radius: 10px; font-size: 13px; color: var(--ink-2); }
   .teams-pick b { color: var(--ink); font-size: 15px; }
   .teams-pick .pair { margin-top: 4px; }
+  .teams-saved { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; margin: 12px 0 0; padding: 10px 12px; border-radius: 10px; background: var(--go-bg); color: var(--ink); font-size: 13.5px; }
+  .teams-saved b { color: var(--go); font-weight: 800; }
+  .teams-saved span { color: var(--ink-2); }
+  .teams-saved--bad { background: var(--note-bg); }
+  .teams-saved--bad b { color: var(--sun); }
+  .teams-saved--bad .btn { margin-top: 8px; min-height: 40px; }
   .teams-manual { display: flex; flex-direction: column; gap: 6px; margin: 0 0 10px; padding: 10px 12px; border: 2px solid var(--sat); border-radius: 10px; font-size: 13px; color: var(--ink-2); }
   .teams-manual b { color: var(--ink); font-size: 15px; }
   .ginfo__row { display: flex; gap: 8px; margin: 0 0 10px; }
@@ -3323,7 +3329,12 @@
       el.addEventListener('input', function () { f[name] = el.value; });
       return el;
     }
+    var am = d.staff && d.staff.autoMonth, amLast = am && /^\d{4}-\d{2} · /.test(am.last || '') ? am.last.split(' · ') : null;
     return h('section', { class: 'panel' }, h('h2', { text: '모임 만들기' }),
+      am ? h('p', { class: 'note', style: 'margin:0 0 12px' }, am.on
+        ? '다음 달 모임은 매달 ' + am.day + '일에 자동으로 만들어져요(요일마다 요즘 모임과 같은 제목·정원, 이미 모임이 있는 날은 건너뜀).'
+          + (amLast ? ' 마지막: ' + Number(amLast[0].slice(5, 7)) + (amLast[2] === '0개' ? '월은 이미 모임이 다 있어서 만들지 않음' : '월 모임 ' + (amLast[2] || '')) + ' · ' + (amLast[1] || '') + '.' : '') + ' 쉬는 날은 만들어진 뒤 그날 모임을 취소하면 돼요.'
+        : '다음 달 모임 자동 생성이 꺼져 있어요. 시트 [설정]의 "다음 달 모임 자동 생성"을 TRUE 로 바꾸면 매달 ' + am.day + '일에 만들어져요.') : null,
       h('p', { text: '같은 모임을 여러 날 이어서 열려면 아래 "며칠 연속"을 늘려 주세요.' }),
       h('label', { class: 'field' }, h('span', { text: '날짜' }), bind('date', { type: 'date', min: d.today })),
       h('label', { class: 'field' }, h('span', { text: '제목' }), bind('title', { type: 'text', maxlength: '60', placeholder: '정기모임(5:30~7:30)' })),
@@ -3987,13 +3998,26 @@
     t.noshowRefs = noshow;
     return t;
   }
-  /** 편집을 시작할 때: 노쇼로 표시된 사람은 팀에서 뺀다(저장된 구성을 고칠 때도) */
-  function dropNoshow(T) {
-    var gone = [];
+  /** 편집을 시작할 때: 노쇼로 표시된 사람과, 저장한 뒤에 신청을 취소해 명단에 없는 사람은 팀에서 뺀다(저장된 구성을 고칠 때도) */
+  function dropNoshow(T, quiet) {
+    var gone = [], left = [], pool = teamsPoolRefs(T.r);
     TEAM_COLORS.forEach(function (c) {
-      T.teams[c] = T.teams[c].filter(function (x) { if (x.ref && T.noshowRefs && T.noshowRefs[x.ref]) { gone.push(x.name); return false; } return true; });
+      T.teams[c] = T.teams[c].filter(function (x) {
+        if (x.ref && T.noshowRefs && T.noshowRefs[x.ref]) { gone.push(x.name); return false; }
+        if (x.ref && !pool[x.ref]) { left.push(x.name); return false; }
+        return true;
+      });
     });
-    if (gone.length) toast('노쇼로 표시된 ' + gone.join(', ') + ' 님은 팀에서 뺐어요');
+    var msg = [];
+    if (gone.length) msg.push('노쇼로 표시된 ' + gone.join(', ') + ' 님');
+    if (left.length) msg.push('신청을 취소한 ' + left.join(', ') + ' 님');
+    if (msg.length && !quiet) toast(msg.join(' · ') + '은 팀에서 뺐어요', 4000);
+  }
+  /** 지금 그 모임 명단(확정·연습·대기)에 있는 사람들. 저장된 팀에 있는데 여기 없으면 그 뒤에 신청을 취소한 사람이다 */
+  function teamsPoolRefs(r) {
+    var pool = {};
+    r.players.forEach(function (p) { pool[p.ref] = true; });
+    return pool;
   }
   function closeTeams() { S.view = 'main'; S.team = null; S.scroll = { mode: 'anchor' }; load(); }
   /** 지금 팀 구성을 가리키는 글자(누가 어느 팀인지. 팀 안 순서·직접 적은 이름은 상관없음) */
@@ -4029,17 +4053,82 @@
     var refs = r.players.filter(function (p) { return p.ref && T.sel[p.ref]; }).map(function (p) { return p.ref; });
     if (refs.length < 2) { toast('나눌 참석자가 2명 이상 있어야 해요.'); return; }
     if (document.body.classList.contains('is-busy')) return;
-    T.hist = T.hist || []; T.seen = T.seen || {};
+    var go = function () {
+      if (document.body.classList.contains('is-busy')) return;
+      T.hist = T.hist || []; T.seen = T.seen || {};
+      setBusy(true);
+      call('teamsAuto', { eventId: r.eventId, mode: mode, refs: refs, avoid: Object.keys(T.seen) }).then(function (res) {
+        if (S.team !== T || T.mode !== mode) { setBusy(false); return; }
+        T.seen[res.key] = true; T.noInfo = res.noInfo;
+        if (res.ruleBreaks) toast('팀 규칙 ' + res.ruleBreaks + '개는 지킬 수 없었어요(인원 등). 위 팀 규칙을 확인해 주세요.');
+        if (T.histIdx != null && T.histIdx < T.hist.length - 1) T.hist = T.hist.slice(0, T.histIdx + 1);
+        T.hist.push({ teams: res.teams, check: res.check || null, sig: res.sig || '' }); T.histIdx = T.hist.length - 1;
+        teamsApplyAuto(T, T.hist[T.histIdx]);                                  // 나눈 구성은 바로 저장된다
+      }, function (err) { setBusy(false); if (!handleAuth(err)) toast(err.message || '나누지 못했어요.'); });
+    };
+    // 이 화면에 들어오기 전에 저장돼 있던 구성을 처음 바꿀 때는 한 번 묻는다(나누면 바로 저장되므로, 실수로 남이 나눠 둔 팀을 덮어쓰지 않게)
+    var sv = T.r.saved;
+    if (sv && !T.own) {
+      ask({ title: '저장된 팀을 새로 나눌까요?', text: sv.by + ' 님이 ' + sv.at.slice(5, 16) + '에 저장한 팀 구성이 새로 나눈 구성으로 바뀌어요.' + (T.r.games && T.r.games.n ? '\n이미 적은 경기 ' + T.r.games.n + '판은 그때의 팀 그대로 남아요.' : ''), ok: '새로 나누기', cancel: '그대로 두기' })
+        .then(function (yes) {
+          if (yes) { T.own = true; go(); return; }
+          if (S.team !== T) return;                                            // 그대로 두기: 화면에서 바꾸던 것(팀 수 등)을 저장된 구성으로 되돌린다
+          var N = teamStateFrom(T.r); N.editing = true; N.manual = T.manual; N.rulesOpen = T.rulesOpen; dropNoshow(N, true);
+          S.team = N; S.scroll = { mode: 'keep', y: scrollTop_() }; render();
+        });
+      return;
+    }
+    go();
+  }
+  /** 지금 화면의 팀 구성을 서버에 보낼 모양으로 */
+  function teamsPayload(T) {
+    var r = T.r, colors = TEAM_COLORS.slice(0, T.mode);
+    var payload = { eventId: r.eventId, mode: T.mode, base: r.saved ? r.saved.ver : '', teams: {} };
+    colors.forEach(function (c) { payload.teams[c] = T.teams[c].map(function (x) { return x.ref ? { ref: x.ref, name: x.name } : { name: x.name }; }); });
+    if (T.autoBase) payload.auto = T.autoBase;             // 자동 구성 결과라는 표시(서명). 회원은 이것이 있어야 저장할 수 있다
+    return payload;
+  }
+  /**
+   * 팀 구성 자동 저장: 나누거나(자동 구성·다시 섞기·이전·다음) 고칠 때마다(운영진의 맞바꾸기·옮기기·빼기·이름 넣기) 바로 저장한다.
+   * 저장한 뒤에도 고치는 화면에 그대로 머문다(지난 구성 기록·대상 선택은 그대로). 아무도 팀에 없으면 저장하지 않는다(마지막 저장이 남는다).
+   * 다른 사람이 그사이에 바꿨으면 덮어쓰지 않고 최신 구성을 불러온다.
+   */
+  function teamsSaveNow(T) {
+    var r = T.r, colors = TEAM_COLORS.slice(0, T.mode);
+    if (S.team !== T || r.canEdit === false) { setBusy(false); return; }
+    if (T.saving) { T.saveAgain = true; return; }          // 저장이 오가는 중에 또 바꿨다(대상 체크는 저장 중에도 눌린다): 겹쳐 보내면 뒤의 것이 "다른 분이 바꿨어요"로 튕기므로, 끝난 뒤 화면 그대로 한 번 더 저장한다
+    if (!colors.some(function (c) { return T.teams[c].length; })) { setBusy(false); render(); return; }
+    T.saveErr = '';
+    var payload = teamsPayload(T), sent = JSON.stringify([T.mode, payload.teams]);
+    T.saving = true; T.saveAgain = false;
     setBusy(true);
-    call('teamsAuto', { eventId: r.eventId, mode: mode, refs: refs, avoid: Object.keys(T.seen) }).then(function (res) {
+    call('teamsSave', payload).then(function (x) {
+      T.saving = false;
       setBusy(false);
-      if (S.team !== T || T.mode !== mode) return;
-      T.seen[res.key] = true; T.noInfo = res.noInfo;
-      if (res.ruleBreaks) toast('팀 규칙 ' + res.ruleBreaks + '개는 지킬 수 없었어요(인원 등). 위 팀 규칙을 확인해 주세요.');
-      if (T.histIdx != null && T.histIdx < T.hist.length - 1) T.hist = T.hist.slice(0, T.histIdx + 1);
-      T.hist.push({ teams: res.teams, check: res.check || null, sig: res.sig || '' }); T.histIdx = T.hist.length - 1;
-      teamsApplyAuto(T, T.hist[T.histIdx]);
-    }, function (err) { setBusy(false); if (!handleAuth(err)) toast(err.message || '나누지 못했어요.'); });
+      if (S.team !== T) return;
+      var moved = T.saveAgain || JSON.stringify([T.mode, teamsPayload(T).teams]) !== sent;   // 저장이 오가는 사이에 화면에서 또 바꿨다
+      T.saveAgain = false;
+      T.r = x; T.own = true; T.savedOnce = true;
+      var noshow = {};
+      x.players.forEach(function (q) { if (q.noshow) noshow[q.ref] = true; });
+      T.noshowRefs = noshow;
+      if (moved) { teamsSaveNow(T); return; }              // 화면에 있는 구성을 새 판 번호로 다시 저장(서버 답으로 화면을 덮어쓰지 않는다)
+      if (x.saved) TEAM_COLORS.forEach(function (c) { T.teams[c] = (x.saved.teams[c] || []).map(function (y) { return { ref: y.ref || '', name: y.name }; }); });   // 서버가 정리한 이름·순서로 맞춘다
+      if (x.check && x.saved) T.check = { sig: teamsSig(T), labels: x.check.labels || {}, tilt: !!x.check.tilt };
+      if (S.view === 'teams') { S.scroll = { mode: 'keep', y: scrollTop_() }; render(); }
+    }, function (err) {
+      T.saving = false; T.saveAgain = false;
+      setBusy(false);
+      if (handleAuth(err) || S.team !== T) return;
+      if (err && err.code === 'CONFLICT') {                // 다른 사람이 먼저 바꿨다: 덮어쓰지 않고 최신 구성을 보여 준다
+        toast('다른 분이 방금 팀 구성을 바꿨어요. 최신 구성을 불러왔어요.', 4000);
+        openTeams({ id: r.eventId });
+        return;
+      }
+      T.saveErr = (err && err.message) || '저장하지 못했어요.';
+      toast(T.saveErr, 4000);
+      if (S.view === 'teams') { S.scroll = { mode: 'keep', y: scrollTop_() }; render(); }
+    });
   }
   function teamsApplyAuto(T, entry) {
     var colors = TEAM_COLORS.slice(0, T.mode);
@@ -4055,6 +4144,7 @@
       T.check = { sig: teamsSig(T), labels: labels, tilt: !!entry.check.tilt };
     }
     render();
+    teamsSaveNow(T);                                       // 나눈 구성·골라 본 구성은 바로 저장
   }
   /** 운영진: 게스트 정보 넣기 — 포지션·키와 공격·수비·활동량(0~5, 회원 선수 평가와 같은 눈금). 세 점수를 고르면 오늘 참석자 중 종합이 비슷한 회원을 보여 준다 */
   function openGuestInfo(T, p) {
@@ -4128,7 +4218,7 @@
       mount(root); return;
     }
     if (!T.editing) {                                    // 저장된 구성 보기
-      var done = r.saved.done;
+      var done = r.saved.done, pool = teamsPoolRefs(r);
       panel.appendChild(h('div', { class: 'teams-state' + (done ? ' teams-state--done' : '') },
         h('b', { text: done ? '✓ 확정된 팀 구성' : '저장된 팀 구성 (아직 확정 전)' }),
         h('span', { text: done ? r.saved.doneBy + ' 님이 ' + r.saved.doneAt.slice(5, 16) + '에 확정 · ' + r.saved.by + ' 님이 저장' : r.saved.by + ' 님이 ' + r.saved.at.slice(5, 16) + '에 저장' })));
@@ -4136,10 +4226,15 @@
         var type = r.check && r.check.labels ? r.check.labels[c] : '';
         return h('div', { class: 'team' }, h('p', { class: 'team__name' }, dot(c), c + ' ' + T.teams[c].length + '명'),
           type ? h('p', { class: 'team__type', text: type }) : null,
-          h('ol', null, ordSort(T.teams[c], r.ord).map(function (x) { return h('li', null, x.name, posTag(r.pos, x.ref), x.ref && T.noshowRefs && T.noshowRefs[x.ref] ? h('span', { class: 'ns', text: ' 노쇼' }) : null); })));
+          h('ol', null, ordSort(T.teams[c], r.ord).map(function (x) { return h('li', null, x.name, posTag(r.pos, x.ref),
+            x.ref && !pool[x.ref] ? h('span', { class: 'ns', text: ' 취소' })                       // 저장한 뒤에 신청을 취소한 사람
+              : x.ref && T.noshowRefs && T.noshowRefs[x.ref] ? h('span', { class: 'ns', text: ' 노쇼' }) : null); })));
       })));
       var left = r.players.filter(function (p) { return p.base && !assigned[p.ref]; });
       if (left.length) panel.appendChild(h('p', { class: 'fine', text: '팀에 안 들어간 참석자: ' + left.map(function (p) { return p.name; }).join(', ') }));
+      var goneN = 0;
+      colors.forEach(function (c) { T.teams[c].forEach(function (x) { if (x.ref && !pool[x.ref]) goneN++; }); });
+      if (goneN && r.canEdit) panel.appendChild(h('p', { class: 'note', style: 'margin:8px 0 0', text: '팀에 있는 ' + goneN + '명이 저장한 뒤에 신청을 취소했어요. [수정하기] → [다시 섞기]를 누르면 지금 명단으로 다시 나눠요.' }));
       var confirmCall = function (on) {
         if (document.body.classList.contains('is-busy')) return;
         setBusy(true);
@@ -4179,6 +4274,7 @@
         T.hist = []; T.histIdx = null; T.seen = {}; T.autoBase = null; T.pick = null; T.check = null;   // 지난 구성 기록은 팀 수가 달라서 버린다
         render();
         if (had && !manual) teamsAutoRun(T);              // 이미 나눠 둔 팀이 있으면 새 팀 수로 바로 다시 나눈다(손으로 고치는 중에는 그대로 둔다)
+        else if (had) teamsSaveNow(T);
       } });
     })));
     panel.appendChild(teamRulesBox(T, colors));
@@ -4191,8 +4287,10 @@
         var cb = h('input', { type: 'checkbox', checked: !!T.sel[p.ref], 'aria-label': p.name + ' 팀 나누기에 포함' });
         cb.addEventListener('change', function () {
           T.sel[p.ref] = cb.checked;
+          var was = !cb.checked && colors.some(function (c) { return T.teams[c].some(function (x) { return x.ref === p.ref; }); });
           if (!cb.checked) colors.forEach(function (c) { T.teams[c] = T.teams[c].filter(function (x) { return x.ref !== p.ref; }); });
           render();
+          if (was) teamsSaveNow(T);                        // 팀에 있던 사람을 뺐으면 바로 저장
         });
         var tags = [];
         if (p.guest) tags.push('게스트');
@@ -4216,7 +4314,7 @@
       h('button', { class: 'btn btn--ghost', type: 'button', text: '이전 구성', disabled: !(T.hist && T.histIdx > 0), onclick: function () { T.histIdx--; teamsApplyAuto(T, T.hist[T.histIdx]); } }),
       h('button', { class: 'btn btn--ghost', type: 'button', text: '다음 구성', disabled: !(T.hist && T.hist.length && T.histIdx < T.hist.length - 1), onclick: function () { T.histIdx++; teamsApplyAuto(T, T.hist[T.histIdx]); } })));
     var noInfo = r.staff && r.norate ? r.players.filter(function (p) { return p.ref && T.sel[p.ref] && r.norate[p.ref]; }).length : (T.noInfo || 0);
-    panel.appendChild(h('p', { class: 'fine', style: 'margin:0 0 8px', text: '[자동 구성]은 실력대가 비슷한 사람끼리 서로 다른 팀으로 보내 팀 전력을 맞추고, 포지션과 큰 선수 키가 고르게 나눠요. [다시 섞기]로 다른 구성, 이전·다음으로 골라서 [저장].' + (noInfo ? ' 평가·점수가 없는 ' + noInfo + '명은 평균(회원 3점, 게스트 2.5점)으로 계산해요.' : '') + (T.hist && T.hist.length ? ' (' + (T.histIdx + 1) + '/' + T.hist.length + ')' : '') }));
+    panel.appendChild(h('p', { class: 'fine', style: 'margin:0 0 8px', text: '[자동 구성]은 실력대가 비슷한 사람끼리 서로 다른 팀으로 보내 팀 전력을 맞추고, 포지션과 큰 선수 키가 고르게 나눠요. 나누면 바로 저장되고, [다시 섞기]나 이전·다음으로 고른 구성도 그대로 저장돼요.' + (noInfo ? ' 평가·점수가 없는 ' + noInfo + '명은 평균(회원 3점, 게스트 2.5점)으로 계산해요.' : '') + (T.hist && T.hist.length ? ' (' + (T.histIdx + 1) + '/' + T.hist.length + ')' : '') }));
     if (r.staff && r.ginfo) {                             // 운영진: 게스트 정보(회원 화면에는 내려가지 않는다)
       var gs = r.players.filter(function (p) { return p.guest && p.ref && T.sel[p.ref]; });
       if (gs.length) panel.appendChild(h('div', { class: 'gscore' },
@@ -4241,12 +4339,12 @@
       var x = T.teams[c][i], cur = findPick();
       if (!cur) { T.pick = keyOf(x); T.active = c; render(); return; }
       if (cur.c === c) { T.pick = cur.i === i ? null : keyOf(x); render(); return; }      // 같은 팀: 선택을 풀거나 그 사람으로 바꾼다
-      T.teams[cur.c][cur.i] = x; T.teams[c][i] = cur.x; T.pick = null;
-      render(); toast(cur.x.name + ' ↔ ' + x.name + ' 맞바꿨어요');
+      T.teams[cur.c][cur.i] = x; T.teams[c][i] = cur.x; T.pick = null; T.autoBase = null;
+      render(); toast(cur.x.name + ' ↔ ' + x.name + ' 맞바꿨어요'); teamsSaveNow(T);
     };
     var tapTeam = function (c) {                          // 팀 카드: 선택된 사람이 있으면 그 팀으로 옮긴다
       var cur = findPick();
-      if (cur && cur.c !== c) { T.teams[cur.c].splice(cur.i, 1); T.teams[c].push(cur.x); T.pick = null; T.active = c; render(); toast(cur.x.name + ' → ' + c + ' 팀'); return; }
+      if (cur && cur.c !== c) { T.teams[cur.c].splice(cur.i, 1); T.teams[c].push(cur.x); T.pick = null; T.active = c; T.autoBase = null; render(); toast(cur.x.name + ' → ' + c + ' 팀'); teamsSaveNow(T); return; }
       T.active = c; render();
     };
     panel.appendChild(h('div', { class: 'teams' + (T.mode === 2 ? ' teams--2' : '') }, colors.map(function (c) {
@@ -4267,7 +4365,7 @@
       h('b', { text: picked.x.name + ' 선택됨' }),
       h('span', { text: '다른 팀 선수를 누르면 맞바꾸고, 다른 팀 카드를 누르면 그 팀으로 옮겨요. 아래 안 나눈 참석자를 누르면 그 사람과 바꿔요.' }),
       h('div', { class: 'pair' },
-        h('button', { class: 'btn btn--ghost', type: 'button', text: '팀에서 빼기', onclick: function () { var cur = findPick(); if (cur) T.teams[cur.c].splice(cur.i, 1); T.pick = null; render(); } }),
+        h('button', { class: 'btn btn--ghost', type: 'button', text: '팀에서 빼기', onclick: function () { var cur = findPick(); if (cur) T.teams[cur.c].splice(cur.i, 1); T.pick = null; render(); if (cur) teamsSaveNow(T); } }),
         h('button', { class: 'btn btn--ghost', type: 'button', text: '선택 취소', onclick: function () { T.pick = null; render(); } }))));
     if (chk && chk.tilt) panel.appendChild(h('p', { class: 'note note--warn', style: 'margin:0 0 10px', text: manual ? '전력이 한쪽으로 쏠렸어요. 선수를 맞바꾸거나 ' + autoLabel + ' 눌러 보세요.' : '전력이 한쪽으로 쏠렸어요. ' + autoLabel + ' 눌러 보세요.' }));
     var free = posSort(r.players.filter(function (p) { return T.sel[p.ref] && !assigned[p.ref]; }), r.pos);
@@ -4279,8 +4377,8 @@
         return h('li', { class: 'pool__item' },
           h('button', { type: 'button', 'aria-label': p.name + (picked ? '을(를) ' + picked.x.name + ' 님과 바꾸기' : '을(를) ' + T.active + ' 팀에'), onclick: function () {
               var cur = findPick();
-              if (cur) { T.teams[cur.c][cur.i] = { ref: p.ref, name: p.name }; T.pick = null; render(); toast(cur.x.name + ' ↔ ' + p.name + ' 맞바꿨어요'); return; }
-              T.teams[T.active].push({ ref: p.ref, name: p.name }); render();
+              if (cur) { T.teams[cur.c][cur.i] = { ref: p.ref, name: p.name }; T.pick = null; T.autoBase = null; render(); toast(cur.x.name + ' ↔ ' + p.name + ' 맞바꿨어요'); teamsSaveNow(T); return; }
+              T.teams[T.active].push({ ref: p.ref, name: p.name }); T.autoBase = null; render(); teamsSaveNow(T);
             } },
             p.name + (p.guest ? ' (게스트)' : ''), posTag(r.pos, p.ref), p.noshow ? h('span', { class: 'ns', text: '노쇼' }) : null),
           h('button', { class: 'pool__x', type: 'button', 'aria-label': p.name + ' 팀구성에서 제외', text: '✕', onclick: function () { T.sel[p.ref] = false; render(); } }));
@@ -4306,32 +4404,20 @@
         if (!v) { input.focus(); return; }
         var dup = colors.some(function (c) { return T.teams[c].some(function (x) { return !x.ref && x.name === v; }); });
         if (dup) { toast('이미 들어가 있는 이름이에요.'); return; }
-        T.teams[T.active].push({ ref: '', name: v }); render();
+        T.teams[T.active].push({ ref: '', name: v }); render(); teamsSaveNow(T);
       };
       input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); addFree(); } });
       panel.appendChild(h('div', { class: 'addname' }, input, h('button', { class: 'btn btn--ghost', type: 'button', text: T.active + ' 팀에 추가', style: 'flex:none; width:auto; padding:0 14px', onclick: addFree })));
     }
+    // 저장 상태: 나누거나 고치면 바로 저장된다. [완료]는 저장된 구성을 보는 화면으로(경기 기록·확정은 거기서)
+    var sv2 = r.saved;
+    if (T.saveErr) panel.appendChild(h('div', { class: 'teams-saved teams-saved--bad', role: 'status' }, h('b', { text: '저장하지 못했어요' }), h('span', { text: T.saveErr }),
+      h('button', { class: 'btn btn--ghost', type: 'button', text: '다시 저장', onclick: function () { teamsSaveNow(T); } })));
+    else if (sv2 && anyAssigned) panel.appendChild(h('div', { class: 'teams-saved', role: 'status' },
+      h('b', { text: '✓ 저장됨' }), h('span', { text: sv2.by + ' 님 · ' + sv2.at.slice(5, 16) + ' · 다시 나누거나 고치면 바로 저장돼요' })));
     panel.appendChild(h('div', { class: 'act', style: 'margin-top:14px' },
-      h('button', { class: 'btn', type: 'button', text: '저장', onclick: function () {
-        var payload = { eventId: r.eventId, mode: T.mode, base: r.saved ? r.saved.ver : '', teams: {} };
-        colors.forEach(function (c) { payload.teams[c] = T.teams[c].map(function (x) { return x.ref ? { ref: x.ref, name: x.name } : { name: x.name }; }); });
-        if (T.autoBase) payload.auto = T.autoBase;         // 자동 구성 결과라는 표시(서명). 회원은 이것이 있어야 저장할 수 있다
-        if (!colors.some(function (c) { return T.teams[c].length; })) { toast(manual ? '한 명 이상 팀에 넣어 주세요.' : '먼저 [자동 구성]을 눌러 주세요.'); return; }
-        setBusy(true);
-        call('teamsSave', payload).then(function (x) { setBusy(false); S.team = teamStateFrom(x); render(); toast('팀 구성을 저장했어요'); },
-          function (err) {
-            setBusy(false);
-            if (handleAuth(err)) return;
-            if (err && err.code === 'CONFLICT') {
-              ask({ title: '다른 사람이 먼저 저장했어요', text: err.message, ok: '새로 불러오기', cancel: '닫기' }).then(function (yes) { if (yes) openTeams({ id: r.eventId }); });
-              return;
-            }
-            toast(err.message || '저장하지 못했어요.');
-          });
-      } }),
-      h('button', { class: 'btn btn--ghost', type: 'button', text: r.saved ? '수정 취소' : '돌아가기', onclick: function () {
-        if (r.saved) { S.team = teamStateFrom(r); render(); } else closeTeams();
-      } })));
+      sv2 ? h('button', { class: 'btn', type: 'button', text: '완료', onclick: function () { S.team = teamStateFrom(T.r); S.scroll = { mode: 'top' }; render(); } }) : null,
+      h('button', { class: 'btn btn--ghost', type: 'button', style: sv2 ? 'margin-top:8px' : null, text: '참석신청으로', onclick: closeTeams })));
     mount(root);
   }
 

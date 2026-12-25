@@ -158,6 +158,13 @@
   .rank--page i small { font: 600 12px/1 var(--body); color: var(--ink-2); }
   .rank li.is-me { background: var(--go-bg); border-radius: 6px; }
   .rank li.rank__gap { justify-content: center; color: var(--ink-2); border-top: 0; padding: 2px; }
+  /* 이름 단추: 순위 · 댓글의 이름을 누르면 그 회원의 기록 화면으로(내 이름이면 내 기록). 모양은 글자 그대로 둔다 — 밑줄도 색도 없이 눌리기만 한다.
+     순위는 줄 어디를 눌러도 되게 누르는 자리를 줄 전체로 넓히고(줄 안에 다른 단추가 없다), 댓글은 옆에 [수정] · [삭제]가 있어 이름 둘레만 조금 넓힌다 */
+  .nmlink { margin: 0; padding: 0; border: 0; border-radius: 4px; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-align: inherit; -webkit-appearance: none; appearance: none; cursor: pointer; }
+  .rank li { position: relative; }
+  .rank .nmlink::after { content: ''; position: absolute; inset: 0; }
+  .cmt .nmlink { position: relative; }
+  .cmt .nmlink::after { content: ''; position: absolute; inset: -4px -8px; }
   .rank-month { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 12px; }
   .rank-month b { font-size: 18px; font-weight: 800; }
   .rank-month .iconbtn { font-size: 22px; line-height: 1; }
@@ -1765,7 +1772,7 @@
     var top = ranked.length ? ranked[0].x.v : 0;
     var row = function (e) {
       return h('li', { class: (e.x.v === top ? 'is-top' : '') + (e.x.name === me ? ' is-me' : '') },
-        h('span', { class: 'no', text: String(e.r) }), h('b', { text: e.x.name + (e.x.name === me ? ' (나)' : '') }), fmt(e.x));
+        h('span', { class: 'no', text: String(e.r) }), h('b', null, nameLink(e.x.k, e.x.name, e.x.name === me, e.x.name + (e.x.name === me ? ' (나)' : ''))), fmt(e.x));
     };
     var shown = ranked.filter(function (e) { return e.r <= 10; });
     var mine = ranked.filter(function (e) { return e.x.name === me && e.r > 10; })[0];
@@ -2916,7 +2923,7 @@
     var box = h('div', { class: 'cmts' });
     var editable = ev.date >= S.data.today;                                // 지난 모임의 댓글은 고칠 수 없다
     ev.comments.forEach(function (c) {
-      box.appendChild(h('p', { class: 'cmt' + (c.pending ? ' cmt--pending' : '') }, h('b', { text: c.name }),
+      box.appendChild(h('p', { class: 'cmt' + (c.pending ? ' cmt--pending' : '') }, h('b', null, nameLink(c.k, c.name, c.mine)),
         h('span', null, c.text, c.edited ? h('small', { class: 'cmt__edited', text: ' (수정됨)' }) : null),
         h('small', { text: c.at.slice(0, 5).replace('-', '/') + ' ' + c.at.slice(6) }),
         c.mine && editable ? h('button', { class: 'linkbtn', type: 'button', text: '수정', 'aria-label': c.name + ' 댓글 수정', onclick: function () { editComment(c); } }) : null,
@@ -5704,13 +5711,50 @@
     }, function () { nums.style.display = 'none'; chips.style.display = 'none'; });   // 못 받아도 이름·연락처·체크는 그대로 쓴다
     return { pic: pic, nums: nums, chips: chips, go: go };
   }
-  function openMemberCard(x) {
-    S.mc = x; S.view = 'mcard'; S.scroll = { mode: 'top' }; render(); window.scrollTo(0, 0);
+  /** back: 돌아갈 곳 { view, y }(순위 · 댓글의 이름에서 들어왔을 때). 없으면 예전처럼 참석신청의 다가오는 모임으로 */
+  function openMemberCard(x, back) {
+    S.mc = x; S.mcBack = back || null; S.view = 'mcard'; S.scroll = { mode: 'top' }; render(); window.scrollTo(0, 0);
+  }
+  /** 지금 보던 자리: 이름을 눌러 기록 화면으로 갔다가 돌아올 곳 */
+  function backSpot() { return { view: S.view, y: scrollTop_() }; }
+  /** 기록 화면 머리말의 돌아가기: 들어온 곳이 있으면 그 화면의 보던 자리로. [글자, 누르면 할 일] — 없으면 [null, null](subTop 이 참석신청으로 보낸다) */
+  function backTo(spot, clear) {
+    if (!spot || (spot.view !== 'rank' && spot.view !== 'main') || (spot.view === 'rank' && !S.rank)) return [null, null];
+    return [spot.view === 'rank' ? '순위로' : '참석신청으로', function () {
+      clear(); S.billFrom = ''; S.view = spot.view; S.scroll = { mode: 'keep', y: spot.y }; render();
+      if (spot.view !== 'main') window.scrollTo(0, spot.y);                 // 참석신청 화면은 그리면서 자리를 맞춘다(afterRender). 다른 화면은 여기서 맞춘다
+    }];
+  }
+  /**
+   * 명단 밖에 나온 이름(순위 · 댓글): 누르면 그 회원의 기록 화면으로, 내 이름이면 내 기록으로. 모양은 글자 그대로(.nmlink).
+   * k: 서버가 이름에 딸려 보낸 회원 키(Code.gs 의 memberKey_). 없으면(옛 판 서버 · 탈퇴한 회원) 그냥 글자
+   */
+  function nameLink(k, name, mine, text) {
+    if (!k) return text || name;
+    return h('button', { class: 'nmlink', type: 'button', 'aria-label': mine ? name + ', 내 기록 보기' : name + ' 님 기록 보기',
+      onclick: function () { if (mine) openMine(null, backSpot()); else openMemberByKey(k); } }, text || name);
+  }
+  function openMemberByKey(k) {
+    if (document.body.classList.contains('is-busy')) return;
+    var back = backSpot(), key = 'mk|' + k, hit = MC[key];
+    if (hit && Date.now() - hit.at < MC_KEEP) { openMemberCard(hit, back); return; }
+    setBusy(true);
+    call('memberCard', { mk: k }).then(function (r) {
+      setBusy(false);
+      if (!r || r.guest || !r.month || !r.total) { toast('기록을 불러오지 못했어요.'); return; }
+      var x = MC[key] = { at: Date.now(), r: r, card: null };
+      openMemberCard(x, back);
+      memberCardImage(r).then(function (c) {
+        x.card = c;
+        if (S.view === 'mcard' && S.mc === x) { S.scroll = { mode: 'keep', y: scrollTop_() }; render(); }   // 그림은 뒤따라 온다
+      });
+    }, function (err) { setBusy(false); if (!handleAuth(err)) toast(err.code === 'GONE' ? '기록을 불러오지 못했어요. 잠시 뒤에 다시 눌러 주세요.' : (err.message || '기록을 불러오지 못했어요.')); });
   }
   function renderMemberCard() {
     var x = S.mc, r = x.r, d = S.data, t = r.total, st = r.streak || { cur: 0, best: 0 }, mm = Number(r.month.ym.slice(5, 7)), name = tidyName(r.name);
     var since = r.old ? (r.since ? dots(r.since) + '부터의 기록' : '') : r.first ? dots(r.first) + ' 첫 참석 · ' + (daysBetween(r.first, r.today) + 1) + '일째' : '아직 첫 참석 전';
-    var root = h('div', { class: 'sheet' }, subTop('회원 기록', d.clubName));
+    var bk = backTo(S.mcBack, function () { S.mcBack = null; });
+    var root = h('div', { class: 'sheet' }, subTop('회원 기록', d.clubName, bk[0], bk[1]));
     var p = h('section', { class: 'panel me' });
     root.appendChild(p);
     p.appendChild(h('div', { class: 'me-hero' }, cardNode(x.card, '', true, r.ranks),
@@ -5906,10 +5950,11 @@
   }
 
   /* ---------- 내 기록 ---------- */
-  function openMine(then) {
+  /** back: 돌아갈 곳 { view, y }(순위 · 댓글에서 내 이름을 눌렀을 때). 다른 길로 열면 지워서 예전처럼 참석신청으로 돌아간다 */
+  function openMine(then, back) {
     if (document.body.classList.contains('is-busy')) return;
     var v = document.querySelector('.veil'); if (v) v.remove();
-    S.billFrom = '';
+    S.billFrom = ''; S.meBack = back || null;
     setBusy(true);
     call('mine', {}).then(function (r) {
       setBusy(false); S.me = r; S.meCal = r.today.slice(0, 7);
@@ -5959,7 +6004,8 @@
     var r = S.me, d = S.data, t = r.total, st = r.streak || { cur: 0, best: 0 };
     var since = r.old ? (r.since ? dots(r.since) + '부터의 기록' : '')                 // 앱을 쓰기 전부터 있던 회원: 그 전 출석은 기록에 없다 → "첫 참석"이라 하지 않는다
       : r.first ? dots(r.first) + ' 첫 참석 · ' + (daysBetween(r.first, r.today) + 1) + '일째' : r.joined ? dots(r.joined) + ' 가입 · 아직 첫 참석 전' : '아직 첫 참석 전';
-    var root = h('div', { class: 'sheet' }, subTop('내 기록', d.clubName));
+    var bk = backTo(S.meBack, function () { S.meBack = null; });
+    var root = h('div', { class: 'sheet' }, subTop('내 기록', d.clubName, bk[0], bk[1]));
     var p = h('section', { class: 'panel me' });
     root.appendChild(p);
     p.appendChild(h('div', { class: 'me-hero' }, cardNode(CARD, '내 선수 카드', null, r.ranks),

@@ -157,7 +157,7 @@
       var yJ = function (px) { var t = Math.abs(px - cx) - JX * pu; return yN - (t <= 0 ? 0 : t > JH * pu ? JH * pu : t); };   // 턱선: 가운데는 턱 밑, 옆으로 갈수록 귀 쪽으로 올라간다(그 아래에서는 아주 어두운 그늘도 살로 친다)
       var LIN = new Float32Array(256), toD = function (t) { return t <= 0 ? 0 : t >= 1 ? 255 : 255 * Math.pow(t, 1 / 2.2); };
       for (k = 0; k < 256; k++) LIN[k] = Math.pow(k / 255, 2.2);
-      var hw = new Float32Array(n), hl = new Float32Array(n), rr = Math.max(2, Math.round(8 * pu)), tl, xc2, a0 = 0, be = 1e30, ca, er, c0 = 0, c1 = 0, c2 = 0, cc = 0;
+      var hw = new Float32Array(n), hl = new Float32Array(n), rr = Math.max(2, Math.round(8 * pu)), tl, xc2, a0 = 0, be = 1e30, ca, er, c0, c1, c2;
       for (y = hy0; y <= hyE; y++) for (x = hxa; x < hxb; x++) {
         i = y * W + x; xc2 = x < xl ? xl : x > xr ? xr : x;
         if (y < hyB ? lsk(i) && L3[i] >= q90 * (y > yJ(x) - p4f ? .09 : .22) : seam ? y < yc[xc2] && (skin(i) > .3 || lit(i)) : lit(i) && L3[i] >= f * .45 && !(m && m[i] > .3)) { hw[i] = 1; hl[i] = LIN[Math.min(255, Math.round(L3[i]))]; }   // 머리 쪽 살(이음새 띠 안에서는 이음새 위쪽만)
@@ -175,9 +175,6 @@
       if (a0 < (full ? FDZ + .01 : FDZ)) break;                                    // 이보다 적으면 멀쩡한 얼굴로 본다
       a0 *= FG;                                 // 여유(FDZ)보다 적게 빠졌으면 멀쩡한 얼굴로 본다
       if (a0 > FCAP) a0 = FCAP;
-      for (y = Y0; y < Y1; y++) for (x = X0; x < X1; x++) { i = y * W + x; if (lsk(i) && L3[i] >= q90 * .88) { c0 += LIN[Math.round(R[i])]; c1 += LIN[Math.round(G[i])]; c2 += LIN[Math.round(B[i])]; cc++; } }   // 밝은 살의 빛깔(빛의 양 1 기준)
-      if (!cc) break;
-      tl = c0 * .3 + c1 * .59 + c2 * .11; c0 /= tl; c1 /= tl; c2 /= tl;
       for (y = hy0; y <= hyE; y++) for (x = hxa; x < hxb; x++) {
         i = y * W + x; if (ws[i] < .15) continue;
         if (y >= hyB && (seam ? y >= yc[x < xl ? xl : x > xr ? xr : x] : !hw[i])) continue;   // 이음새 아래(몸 쪽)는 여기서 건드리지 않는다
@@ -185,7 +182,9 @@
         tl = w3[i] > .08 ? LIN[Math.min(255, Math.round(L[i]))] / Math.pow(e3b[i] / w3[i], 1 / 3) : 1;           // 가까운 둘레 살보다 어두운 만큼 덜 더한다(눈·눈썹·안경)
         er = sst(.28, .45, (R[i] - B[i]) / (R[i] || 1)) * sst(8, 20, R[i] - B[i]); if (tl < er) tl = er; if (tl > 1) tl = 1;   // 다만 빛깔이 짙은 살빛이면 그늘진 살이다: 다 더한다
         ca = ls[i] / ws[i] / ql; k = a0 * (1 + FB * (1 - (ca > 1 ? 1 : ca))) * cv * tl; if (k < .002) continue;       // 어두운 자리일수록 조금 더(실제로 잰 값: 이마·코 0.10~0.12, 뺨·턱 밑 0.14~0.17)
-        z = i * 4; R[i] = toD(LIN[Math.round(R[i])] + k * c0); G[i] = toD(LIN[Math.round(G[i])] + k * c1); B[i] = toD(LIN[Math.round(B[i])] + k * c2);
+        c0 = LIN[Math.min(255, Math.round(Rb[i]))] || .001; c1 = LIN[Math.min(255, Math.round(Gb[i]))] / c0; c2 = LIN[Math.min(255, Math.round(Bb[i]))] / c0; er = .2 + .45 * (ca > 1 ? 1 : ca);
+        c1 += (.95 - c1) * er; c2 += (.80 - c2) * er; c0 = 1 / (.3 + .59 * c1 + .11 * c2);
+        z = i * 4; R[i] = toD(LIN[Math.round(R[i])] + k * c0); G[i] = toD(LIN[Math.round(G[i])] + k * c0 * c1); B[i] = toD(LIN[Math.round(B[i])] + k * c0 * c2);
         L[i] = R[i] * .3 + G[i] * .59 + B[i] * .11; d[z] = R[i]; d[z + 1] = G[i]; d[z + 2] = B[i];
       }
       Rb = blur(R, 1); Gb = blur(G, 1); Bb = blur(B, 1); Lb = blur(L, 2);

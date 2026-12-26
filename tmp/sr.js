@@ -91,7 +91,7 @@
     // 3-2) 얼굴 채움빛 준비. 몸을 어둡게 그린 기기는 얼굴도 주변광이 빠져 옆쪽(뺨·턱 밑)이 제 밝기보다 어둡게 나온다(실제 카드: 그늘 쪽 뺨이 제 밝기의 절반, 턱 밑은 검은 띠).
     //      머리카락이 살빛(갈색·금발)이거나 얼굴 옆으로 내려와 있으면 살과 가를 수 없어 하지 않는다
     var lsk = function (j) { var dd = Rb[j] - Bb[j]; return Rb[j] > Gb[j] && Gb[j] > Bb[j] && dd >= 20 && dd >= Rb[j] * .18; };
-    var FG = .85, FCAP = .2, FDZ = .06, FB = .45, JX = 16, JH = 22, q90 = 0, hairy = 0, ht2 = 0, cv, pass;
+    var FG = .85, FCAP = .2, FDZ = .06, FB = .45, JX = 18, JH = 50, q90 = 0, hairy = 0, ht2 = 0, cv, pass;
     hist = new Uint32Array(256); cnt = 0;
     for (y = Y0; y < Y1; y++) for (x = X0; x < X1; x++) { i = y * W + x; if (lsk(i)) { hist[Math.min(255, Math.round(L3[i]))]++; cnt++; } }
     for (s = 0, l = 255; l > 0; l--) { s += hist[l]; if (s >= cnt * .10) { q90 = l; break; } }
@@ -162,21 +162,27 @@
       //  그 빠진 빛의 양(a0) 하나만 찾아서 얼굴·목 윗부분 살에 고르게 더한다(화면 밝기가 아니라 빛의 양으로 더한다: 밝기^2.2). 얼굴이 멀쩡한 그림은 그 양이 0 에 가깝게 나와 그대로 둔다.
       //  같은 캐릭터를 제대로 그리는 기기로 그린 그림과 견주면, 이렇게 고친 얼굴은 화소 평균 차이가 30 → 13 으로 줄고 이마·뺨·턱 밑의 빛깔이 3~5% 안으로 맞는다
       var hy0 = (full ? .06 : .04) * H | 0, hyB = yr - p3, hyE = ye, yN = hyB - p6, p4f = 4 * pu, hxa = (full ? .36 : .27) * W | 0, hxb = Math.ceil((full ? .64 : .73) * W);   // 머리가 들어 있는 칸
-      var yJ = function (px) { var t = Math.abs(px - cx) - JX * pu; return yN - (t <= 0 ? 0 : t > JH * pu ? JH * pu : t); };   // 턱선: 가운데는 턱 밑, 옆으로 갈수록 귀 쪽으로 올라간다(그 아래에서는 아주 어두운 그늘도 살로 친다)
+      var yJ = function (px) { var t = (Math.abs(px - cx) - JX * pu) * 2.2; return yN - (t <= 0 ? 0 : t > JH * pu ? JH * pu : t); };   // 턱선: 가운데는 턱 밑, 옆으로 갈수록 귀 쪽으로 가파르게 올라간다(그 아래에서는 아주 어두운 그늘도 살로 치고, 가는 어두운 줄도 살의 그늘로 본다)
       var LIN = new Float32Array(256), toD = function (t) { return t <= 0 ? 0 : t >= 1 ? 255 : 255 * Math.pow(t, 1 / 2.2); };
       for (k = 0; k < 256; k++) LIN[k] = Math.pow(k / 255, 2.2);
-      var hw = new Float32Array(n), hl = new Float32Array(n), rr = Math.max(2, Math.round(8 * pu)), tl, xc2, a0 = 0, be = 1e30, ca, er, c0, c1, c2;
+      var hw = new Float32Array(n), ha = new Float32Array(n), hl = new Float32Array(n), yE = (full ? .1475 : .205) * H | 0, rr = Math.max(2, Math.round(8 * pu)), tl, xc2, a0 = 0, be = 1e30, ca, er, c0, c1, c2;
       for (y = hy0; y <= hyE; y++) for (x = hxa; x < hxb; x++) {
         i = y * W + x; xc2 = x < xl ? xl : x > xr ? xr : x;
-        if (y < hyB ? lsk(i) && L3[i] >= q90 * (y > yJ(x) - p4f ? .09 : .22) : seam ? y < yc[xc2] && (skin(i) > .3 || lit(i)) : lit(i) && L3[i] >= f * .45 && !(m && m[i] > .3)) { hw[i] = 1; hl[i] = LIN[Math.min(255, Math.round(L3[i]))]; }   // 머리 쪽 살(이음새 띠 안에서는 이음새 위쪽만)
+        if (y < hyB ? lsk(i) && L3[i] >= q90 * (y > yJ(x) - p4f ? .09 : .22) : seam ? y < yc[xc2] && (skin(i) > .3 || lit(i)) : lit(i) && L3[i] >= f * .45 && !(m && m[i] > .3)) { hw[i] = 1; ha[i] = 1; hl[i] = LIN[Math.min(255, Math.round(L3[i]))]; }   // 머리 쪽 살(이음새 띠 안에서는 이음새 위쪽만)
+        else if (y >= yE && y < hyB && lsk(i) && L3[i] >= q90 * .09) ha[i] = 1;          // 눈 아래로는 아주 어두운 살(그늘 쪽 얼굴 가장자리)에도 빛을 더한다. 빛의 양을 찾을 때는 세지 않는다(hw)
       }
-      var ws = blur(blur(hw, rr), rr), ls = blur(blur(hl, rr), rr), sf = blur(hw, 2), ql = LIN[q90], rc = Math.max(2, Math.round(3 * pu));
-      // 가늘고 어두운 것(안경테·눈썹·눈매·콧구멍)을 지운 밝기(cl): 둘레 rc 화소 안 살의 가장 밝은 값을 구한 뒤, 그 값들의 가장 어두운 값을 구한다. 넓은 그늘은 그대로 남고 가는 것만 둘레 살의 밝기로 메워진다.
-      //  화소의 밝기가 이 값의 몇 분의 몇인지가 "그 화소에 살이 얼마나 들었나"이고, 빛은 그만큼만 더한다(다 더하면 안경테와 눈썹이 흐려진다)
-      var cl = mm(mm(L, true, hw, rc, hxa, hxb, hy0, hyE), false, null, rc, hxa, hxb, hy0, hyE);
+      var ws = blur(blur(hw, rr), rr), ls = blur(blur(hl, rr), rr), sf = blur(ha, 2), ql = LIN[q90], rc = Math.max(2, Math.round(3 * pu));
+      // 가늘고 어두운 것(안경테·눈동자·짙은 눈썹)을 가려내는 밝기(cl): 가로·세로·대각선 네 방향마다 "양쪽 rc 화소 안에 있는 살의 가장 밝은 값" 가운데 어두운 쪽을 구하고, 네 방향 중 가장 큰 값을 쓴다.
+      //  양옆이 모두 밝은 살인 가는 줄(안경테)은 둘레 살의 밝기가 나오고, 넓은 그늘이나 얼굴 가장자리의 그늘(한쪽은 배경)은 제 밝기가 나온다. 화소의 밝기가 이 값보다 훨씬 어두우면 살이 아닌 것이다
+      var cl = new Float32Array(n), DS = [1, W, W + 1, W - 1], m1, m2, j;
+      for (y = hy0; y <= hyE; y++) for (x = hxa; x < hxb; x++) {
+        i = y * W + x; er = L[i];
+        for (k = 0; k < 4; k++) { for (m1 = 0, m2 = 0, e = 1; e <= rc; e++) { j = i + DS[k] * e; if (ha[j] && L[j] > m1) m1 = L[j]; j = i - DS[k] * e; if (ha[j] && L[j] > m2) m2 = L[j]; } if (m2 < m1) m1 = m2; if (m1 > er) er = m1; }
+        cl[i] = er;
+      }
       // 빠진 빛의 양 찾기: 눈 아래 얼굴(뺨·코·입·턱)의 살에서 큰 흐름 밝기의 분포(어두운 쪽 5·10·25·50%째 ÷ 밝은 쪽 밝기)를 잰다. 멀쩡한 카드는 이 네 값이 거의 같다(본: FCN. 사진 얼굴이든 아니든).
       //  주변광이 빠지면 어두운 쪽이 훨씬 아래로 떨어진다. 빛을 a 만큼 더했을 때 네 값이 본과 가장 가까워지는 a 를 고른다(멀쩡한 표본 39장에서는 0.06 을 넘지 않고, 실제 카드는 0.1 안팎이 나온다)
-      var FCN = full ? [0.416, 0.441, 0.559, 0.741] : [0.426, 0.446, 0.604, 0.775], yE = (full ? .1475 : .205) * H | 0, lh = new Uint32Array(256), ln = 0, D4 = [0, 0, 0, 0], PQ = [.05, .10, .25, .50];
+      var FCN = full ? [.416, .441, .559, .741] : [.426, .446, .604, .775], lh = new Uint32Array(256), ln = 0, D4 = [0, 0, 0, 0], PQ = [.05, .10, .25, .50];
       for (y = Math.max(hy0, yE); y < hyB; y++) for (x = hxa; x < hxb; x++) { i = y * W + x; if (hw[i] && ws[i] > .3) { k = ls[i] / ws[i] / ql * 200 | 0; lh[k > 255 ? 255 : k]++; ln++; } }
       if (ln < 60 * pu * pu) break;
       for (s = 0, k = 0, l = 0; l < 256 && k < 4; l++) { s += lh[l]; while (k < 4 && s >= ln * PQ[k]) D4[k++] = (l + .5) / 200 * ql; }
@@ -186,7 +192,7 @@
       for (y = hy0; y <= hyE; y++) for (x = hxa; x < hxb; x++) {
         i = y * W + x; if (ws[i] < .15) continue;
         if (y >= hyB && (seam ? y >= yc[x < xl ? xl : x > xr ? xr : x] : !hw[i])) continue;   // 이음새 아래(몸 쪽)는 여기서 건드리지 않는다
-        cv = sst(.35, .7, sf[i]); if (cv < .02) continue;                              // 얼굴 가장자리의 섞인 화소에는 덜 더한다(밝은 테두리가 생기지 않게)
+        cv = ha[i] ? sst(.15, .45, sf[i]) : sst(.4, .8, sf[i]); if (cv < .02) continue;    // 살인 화소에는 다 더하고(가장자리의 그늘진 살까지), 살과 배경·머리카락이 섞인 화소에는 둘레에 살이 많을 때만 더한다(밝은 테두리가 생기지 않게)
         tl = cl[i] > 1 ? LIN[Math.min(255, Math.round(L[i]))] / LIN[Math.min(255, Math.round(cl[i]))] : 1; if (tl > 1) tl = 1;   // 이 화소에 살이 든 만큼(안경테·눈썹은 조금만)
         tl = sst(.2, .6, tl);                                                          // 둘레 살보다 조금 어두운 것(주름·옅은 그늘)은 살이다: 다 더한다. 훨씬 어두운 것(안경테·눈동자·짙은 눈썹)에는 더하지 않는다
         tl += (1 - tl) * sst(yJ(x) - p4f, yJ(x) + p4f, y);                              // 턱선 아래(목)에는 그런 것이 없다: 턱 밑의 가는 그늘 띠까지 다 더한다
@@ -195,6 +201,19 @@
         c1 += (.95 - c1) * er; c2 += (.80 - c2) * er; c0 = 1 / (.3 + .59 * c1 + .11 * c2);                         // 더하는 빛의 빛깔: 그 자리 살빛에 따뜻한 흰빛을 섞는다(밝은 자리일수록 흰빛 쪽. 실제로 잰 "빠진 빛"이 그랬다: 그늘진 뺨은 살빛, 이마는 흰빛에 가깝다)
         z = i * 4; R[i] = toD(LIN[Math.round(R[i])] + k * c0); G[i] = toD(LIN[Math.round(G[i])] + k * c0 * c1); B[i] = toD(LIN[Math.round(B[i])] + k * c0 * c2);
         L[i] = R[i] * .3 + G[i] * .59 + B[i] * .11; d[z] = R[i]; d[z + 1] = G[i]; d[z + 2] = B[i];
+      }
+      // 그늘 쪽 얼굴 가장자리의 검붉은 점: 어두운 살과 밝은 배경이 맞닿은 줄에는 압축(JPEG) 때문에 살보다도 훨씬 어두운 화소가 박혀 있다(빛깔이 아주 짙은 검붉은색. 어두운 그림에서는 눈에 안 띄지만 살이 밝아지면 톱니처럼 남는다).
+      //  배경과 살이 함께 닿아 있는 그런 화소는 둘레의 (밝아진) 살과 배경을 섞은 빛깔로 바꾼다. 검은 안경다리·머리카락은 빛깔이 옅어 해당하지 않는다
+      for (y = Math.max(2, hy0); y < Math.min(H - 2, hyB); y++) for (x = Math.max(2, hxa); x < Math.min(W - 2, hxb); x++) {
+        i = y * W + x; if (L[i] >= q90 * .22 || !(R[i] > G[i] && G[i] >= B[i]) || R[i] - B[i] < R[i] * .6 || R[i] < 16) continue;
+        var s0 = 0, s1 = 0, s2 = 0, sn = 0, b0 = 0, b1 = 0, b2 = 0, bn2 = 0, ey2, ex2;
+        for (ey2 = -2; ey2 <= 2; ey2++) for (ex2 = -2; ex2 <= 2; ex2++) {
+          j = i + ey2 * W + ex2;
+          if (Math.abs(R[j] - G[j]) < 16 && Math.abs(G[j] - B[j]) < 18 && L[j] > f * .6) { b0 += R[j]; b1 += G[j]; b2 += B[j]; bn2++; }
+          else if (ha[j] && L[j] >= q90 * .35) { s0 += R[j]; s1 += G[j]; s2 += B[j]; sn++; }
+        }
+        if (bn2 < 2 || sn < 2) continue;
+        z = i * 4; d[z] = R[i] = s0 / sn * .6 + b0 / bn2 * .4; d[z + 1] = G[i] = s1 / sn * .6 + b1 / bn2 * .4; d[z + 2] = B[i] = s2 / sn * .6 + b2 / bn2 * .4; L[i] = R[i] * .3 + G[i] * .59 + B[i] * .11;
       }
       Rb = blur(R, 1); Gb = blur(G, 1); Bb = blur(B, 1); Lb = blur(L, 2);
       for (i = 0; i < n; i++) L3[i] = Rb[i] * .3 + Gb[i] * .59 + Bb[i] * .11;

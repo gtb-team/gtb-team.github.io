@@ -188,6 +188,7 @@
         if (y >= hyB && (seam ? y >= yc[x < xl ? xl : x > xr ? xr : x] : !hw[i])) continue;   // 이음새 아래(몸 쪽)는 여기서 건드리지 않는다
         cv = sst(.35, .7, sf[i]); if (cv < .02) continue;                              // 얼굴 가장자리의 섞인 화소에는 덜 더한다(밝은 테두리가 생기지 않게)
         tl = cl[i] > 1 ? LIN[Math.min(255, Math.round(L[i]))] / LIN[Math.min(255, Math.round(cl[i]))] : 1; if (tl > 1) tl = 1;   // 이 화소에 살이 든 만큼(안경테·눈썹은 조금만)
+        tl += (1 - tl) * sst(.42, .58, (R[i] - B[i]) / (R[i] || 1)) * sst(8, 20, R[i] - B[i]);   // 다만 빛깔이 짙은 살빛이면 살의 주름·그늘이다: 다 더한다(검은 안경테나 그 둘레는 빛깔이 옅어 그대로 조금만)
         tl += (1 - tl) * sst(yJ(x) - p4f, yJ(x) + p4f, y);                              // 턱선 아래(목)에는 그런 것이 없다: 턱 밑의 가는 그늘 띠까지 다 더한다
         ca = ls[i] / ws[i] / ql; k = a0 * (1 + FB * (1 - (ca > 1 ? 1 : ca))) * cv * tl; if (k < .002) continue;       // 어두운 자리일수록 조금 더(실제로 잰 값: 이마·코 0.10~0.12, 뺨·턱 밑 0.14~0.17)
         c0 = LIN[Math.min(255, Math.round(Rb[i]))] || .001; c1 = LIN[Math.min(255, Math.round(Gb[i]))] / c0; c2 = LIN[Math.min(255, Math.round(Bb[i]))] / c0; er = .2 + .45 * (ca > 1 ? 1 : ca);

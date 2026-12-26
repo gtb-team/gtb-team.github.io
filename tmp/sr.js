@@ -84,7 +84,7 @@
     // 3-2) 얼굴 채움빛 준비. 몸을 어둡게 그린 기기는 얼굴도 주변광이 빠져 옆쪽(뺨·턱 밑)이 제 밝기보다 어둡게 나온다(실제 카드: 그늘 쪽 뺨이 제 밝기의 절반, 턱 밑은 검은 띠).
     //      머리카락이 살빛(갈색·금발)이면 살과 가를 수 없어 하지 않는다
     var lsk = function (j) { var dd = Rb[j] - Bb[j]; return Rb[j] > Gb[j] && Gb[j] > Bb[j] && dd >= 20 && dd >= Rb[j] * .18; };
-    var FG = 0.85, FCAP = 1.9, FDZ = 1.1, NP = 0.2, NZ = 0.92, JX = 16, JH = 22, fx0 = FD.fx[0], fxw = FD.fx[1] - FD.fx[0], fy0 = FD.fy[0], fyh = FD.fy[1] - FD.fy[0], q90 = 0, hairy = 0, ht2 = 0, cv, fu, fv, fm, nl, pass;
+    var FG = 1.0, FCAP = 0.2, FDZ = 0.02, JX = 16, JH = 22, fx0 = FD.fx[0], fxw = FD.fx[1] - FD.fx[0], fy0 = FD.fy[0], fyh = FD.fy[1] - FD.fy[0], q90 = 0, hairy = 0, ht2 = 0, cv, fu, fv, fm, nl, pass;
     hist = new Uint32Array(256); cnt = 0;
     for (y = Y0; y < Y1; y++) for (x = X0; x < X1; x++) { i = y * W + x; if (lsk(i)) { hist[Math.min(255, Math.round(L3[i]))]++; cnt++; } }
     for (s = 0, l = 255; l > 0; l--) { s += hist[l]; if (s >= cnt * .10) { q90 = l; break; } }
@@ -149,39 +149,41 @@
       }
     }
       if (pass || !fillOn) break;
-      // 얼굴 채움빛(위에서 준비한 것). 얼굴·목 윗부분 살의 큰 흐름 밝기를 본(멀쩡한 카드들의 같은 자리 값)과 견줘
-      //  ① 얼굴: 본보다 뚜렷이 어두운 자리만 그만큼 밝힌다. 배율이 자리 따라 천천히 바뀌므로 눈·눈썹·안경은 둘레의 살과 함께 밝아져 생김새는 그대로다. 얼굴이 멀쩡한 그림은 본과 비슷해서 거의 바뀌지 않는다
-      //  ② 턱 아래 목 윗부분: 화소마다 본의 밝기 쪽으로 당긴다(어두울수록 많이). 턱 밑의 검은 띠가 옅은 그늘로 바뀌고, 아래의 몸(본에서 가져온 밝기)과 이어진다
+      // 얼굴 채움빛(위에서 준비한 것). 몸을 어둡게 그린 기기는 머리에도 "주변광"이 빠져 있다: 실제 카드에서 재 보니, 제대로 그린 그림과의 차이가 얼굴 어디서나 거의 같은 양의 빛이었다(빛의 양으로 0.10~0.17. 그래서 밝은 이마는 조금, 어두운 뺨과 턱 밑은 많이 어두워 보인다).
+      //  그 빠진 빛의 양(a0) 하나만 찾아서 얼굴·목 윗부분 살에 고르게 더한다. 찾는 법: 더한 뒤 얼굴 살의 큰 흐름 밝기(자리별 밝기 ÷ 밝은 쪽 밝기)가 본(멀쩡한 카드들의 같은 자리 값)과 가장 잘 맞는 양. 얼굴이 멀쩡한 그림은 0 이 나와 그대로 둔다.
+      //  더하는 빛은 그 사람의 밝은 살 빛깔이고(그늘의 짙은 빛깔이 옅어진다), 눈·눈썹·안경처럼 둘레 살보다 어두운 것에는 그 비율만큼만 더한다(생김새가 흐려지지 않게)
       var hy0 = Math.max(0, fy0 * H | 0), hyB = yr - p3, hyE = ye, yN = hyB - p6, p4f = 4 * pu, hxa = Math.max(0, fx0 * W | 0), hxb = Math.min(W, Math.ceil(FD.fx[1] * W));
-      var yJ = function (px) { var t = Math.abs(px - cx) - JX * pu; return yN - (t <= 0 ? 0 : t > JH * pu ? JH * pu : t); };   // 턱선: 가운데는 턱 밑, 옆으로 갈수록 귀 쪽으로 올라간다
-      var hs = new Uint8Array(n), hw = new Float32Array(n), hl = new Float32Array(n), fa = new Float32Array(n), rr = Math.max(2, Math.round(8 * pu)), any = 0, cn2, gf, tl, cur, wn, cw;
+      var yJ = function (px) { var t = Math.abs(px - cx) - JX * pu; return yN - (t <= 0 ? 0 : t > JH * pu ? JH * pu : t); };   // 턱선: 가운데는 턱 밑, 옆으로 갈수록 귀 쪽으로 올라간다(그 아래에서는 아주 어두운 그늘도 살로 친다)
+      var LIN = new Float32Array(256), toD = function (t) { return t <= 0 ? 0 : t >= 1 ? 255 : 255 * Math.pow(t, 1 / 2.2); };
+      for (k = 0; k < 256; k++) LIN[k] = Math.pow(k / 255, 2.2);
+      var hw = new Float32Array(n), hl = new Float32Array(n), rr = Math.max(2, Math.round(8 * pu)), cn2, tl, xc2, a0 = 0, be = 1e30, ca, er, qa, c0 = 0, c1 = 0, c2 = 0, cc = 0;
       for (y = hy0; y <= hyE; y++) for (x = hxa; x < hxb; x++) {
-        i = y * W + x;
-        if (y < hyB ? lsk(i) && L3[i] >= q90 * (y > yJ(x) - p4f ? .09 : .22) : seam ? y < yc[x < xl ? xl : x > xr ? xr : x] && (skin(i) > .3 || lit(i)) : lit(i) && L3[i] >= f * .45 && !(m && m[i] > .3)) { hs[i] = 1; hw[i] = 1; hl[i] = L3[i]; }   // 머리 쪽 살(이음새 띠 안에서는 이음새 위쪽만)
+        i = y * W + x; xc2 = x < xl ? xl : x > xr ? xr : x;
+        if (y < hyB ? lsk(i) && L3[i] >= q90 * (y > yJ(x) - p4f ? .09 : .22) : seam ? y < yc[xc2] && (skin(i) > .3 || lit(i)) : lit(i) && L3[i] >= f * .45 && !(m && m[i] > .3)) { hw[i] = 1; hl[i] = LIN[Math.min(255, Math.round(L3[i]))]; }   // 머리 쪽 살(이음새 띠 안에서는 이음새 위쪽만)
       }
-      var ws = blur(blur(hw, rr), rr), ls = blur(blur(hl, rr), rr), sf = blur(hw, 2);
+      var ws = blur(blur(hw, rr), rr), ls = blur(blur(hl, rr), rr), sf = blur(hw, 2), ql = LIN[q90];
+      for (ca = 0; ca <= .2401; ca += .01) {                                          // 빠진 빛의 양을 0 부터 0.24 까지 넣어 보며 본과의 어긋남을 잰다
+        er = 0; qa = Math.pow(ql + ca, 1 / 2.2);
+        for (y = hy0; y <= hyE; y += 2) for (x = hxa; x < hxb; x += 2) {
+          i = y * W + x; if (ws[i] < .3) continue;
+          fu = ((x + .5) / W - fx0) / fxw * FD.FW; fv = ((y + .5) / H - fy0) / fyh * FD.FH; cv = samp(FD.c, FD.FW, FD.FH, fu, fv) / 255; if (cv < .3) continue;
+          cn2 = .2 + samp(FD.f, FD.FW, FD.FH, fu, fv) / 255; tl = Math.pow(ls[i] / ws[i] + ca, 1 / 2.2) / qa - cn2; er += cv * tl * tl;
+        }
+        if (er < be) { be = er; a0 = ca; }
+      }
+      a0 = (a0 - FDZ) * FG; if (!(a0 >= .01)) break;                                 // 여유(FDZ)보다 적게 빠졌으면 멀쩡한 얼굴로 본다
+      if (a0 > FCAP) a0 = FCAP;
+      for (y = Y0; y < Y1; y++) for (x = X0; x < X1; x++) { i = y * W + x; if (lsk(i) && L3[i] >= q90 * .88) { c0 += LIN[Math.round(R[i])]; c1 += LIN[Math.round(G[i])]; c2 += LIN[Math.round(B[i])]; cc++; } }   // 밝은 살의 빛깔(빛의 양 1 기준)
+      if (!cc) break;
+      tl = c0 * .3 + c1 * .59 + c2 * .11; c0 /= tl; c1 /= tl; c2 /= tl;
       for (y = hy0; y <= hyE; y++) for (x = hxa; x < hxb; x++) {
         i = y * W + x; if (ws[i] < .15) continue;
-        wn = sst(yJ(x) - p4f, yJ(x) + p4f, y); if (wn >= 1) continue;
-        fu = ((x + .5) / W - fx0) / fxw * FD.FW; fv = ((y + .5) / H - fy0) / fyh * FD.FH;
-        cv = samp(FD.c, FD.FW, FD.FH, fu, fv) / 255; if (cv < .05) continue;
-        cn2 = .2 + samp(FD.f, FD.FW, FD.FH, fu, fv) / 255; gf = cn2 * q90 / (ls[i] / ws[i] * FDZ); if (gf <= 1.01) continue; if (gf > FCAP) gf = FCAP;
-        fa[i] = (Math.pow(gf, FG) - 1) * (1 - wn) * sst(.2, .7, cv) * sst(.3, .6, sf[i]); any = 1;
-      }
-      if (any) fa = blur(fa, 1);
-      for (y = hy0; y <= hyE; y++) for (x = hxa; x < hxb; x++) {
-        i = y * W + x; k = fa[i]; wn = hs[i] ? sst(yJ(x) - p4f, yJ(x) + p4f, y) : 0;
-        if (wn > 0) {
-          fu = ((x + .5) / W - fx0) / fxw * FD.FW; fv = ((y + .5) / H - fy0) / fyh * FD.FH; cw = sst(.2, .7, samp(FD.c, FD.FW, FD.FH, fu, fv) / 255);
-          tl = (.2 + samp(FD.f, FD.FW, FD.FH, fu, fv) / 255) * q90; cur = L3[i] * (1 + k); if (cur < 1) cur = 1;
-          tl *= NZ; if (cur < tl && cw > 0) { gf = Math.pow(tl / cur, 1 - NP); if (gf > 2.4) gf = 2.4; k = (1 + k) * (1 + (gf - 1) * wn * cw) - 1; }
-        }
-        if (k < .004) continue;
-        fm = .45 * sst(.05, .6, k); nl = L[i] * (1 + k); z = i * 4; any = 2;
-        R[i] = Math.min(255, R[i] * (1 + k) * (1 - fm) + fc[0] * nl * fm); G[i] = Math.min(255, G[i] * (1 + k) * (1 - fm) + fc[1] * nl * fm); B[i] = Math.min(255, B[i] * (1 + k) * (1 - fm) + fc[2] * nl * fm);
+        if (y >= hyB && (seam ? y >= yc[x < xl ? xl : x > xr ? xr : x] : !hw[i])) continue;   // 이음새 아래(몸 쪽)는 여기서 건드리지 않는다
+        fu = ((x + .5) / W - fx0) / fxw * FD.FW; fv = ((y + .5) / H - fy0) / fyh * FD.FH; cv = sst(.2, .7, samp(FD.c, FD.FW, FD.FH, fu, fv) / 255) * sst(.25, .6, sf[i]); if (cv < .02) continue;
+        tl = LIN[Math.min(255, Math.round(L[i]))] / (ls[i] / ws[i]); k = a0 * cv * (tl > 1 ? 1 : tl); if (k < .002) continue;
+        z = i * 4; R[i] = toD(LIN[Math.round(R[i])] + k * c0); G[i] = toD(LIN[Math.round(G[i])] + k * c1); B[i] = toD(LIN[Math.round(B[i])] + k * c2);
         L[i] = R[i] * .3 + G[i] * .59 + B[i] * .11; d[z] = R[i]; d[z + 1] = G[i]; d[z + 2] = B[i];
       }
-      if (any < 2) break;
       Rb = blur(R, 1); Gb = blur(G, 1); Bb = blur(B, 1); Lb = blur(L, 2);
       for (i = 0; i < n; i++) L3[i] = Rb[i] * .3 + Gb[i] * .59 + Bb[i] * .11;
       ref();                                                                       // 밝아진 얼굴로 기준을 다시 잰다(몸을 여기에 맞춘다)

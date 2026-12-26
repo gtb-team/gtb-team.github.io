@@ -91,7 +91,7 @@
     // 3-2) 얼굴 채움빛 준비. 몸을 어둡게 그린 기기는 얼굴도 주변광이 빠져 옆쪽(뺨·턱 밑)이 제 밝기보다 어둡게 나온다(실제 카드: 그늘 쪽 뺨이 제 밝기의 절반, 턱 밑은 검은 띠).
     //      머리카락이 살빛(갈색·금발)이거나 얼굴 옆으로 내려와 있으면 살과 가를 수 없어 하지 않는다
     var lsk = function (j) { var dd = Rb[j] - Bb[j]; return Rb[j] > Gb[j] && Gb[j] > Bb[j] && dd >= 20 && dd >= Rb[j] * .18; };
-    var FG = .85, FCAP = .2, FDZ = .06, FB = .45, FW0 = .08, FW1 = .57, JX = 18, JH = 50, q90 = 0, hairy = 0, ht2 = 0, cv, pass;
+    var FG = .85, FCAP = .2, FDZ = .06, FB = .45, FC1 = .19, FC2 = 1.07, FC3 = .03, FC4 = 1.75, JX = 18, JH = 50, q90 = 0, hairy = 0, ht2 = 0, cv, pass;
     hist = new Uint32Array(256); cnt = 0;
     for (y = Y0; y < Y1; y++) for (x = X0; x < X1; x++) { i = y * W + x; if (lsk(i)) { hist[Math.min(255, Math.round(L3[i]))]++; cnt++; } }
     for (s = 0, l = 255; l > 0; l--) { s += hist[l]; if (s >= cnt * .10) { q90 = l; break; } }
@@ -219,8 +219,7 @@
         ca = ls[i] / ws[i] / ql; k = a0 * (1 + FB * (1 - (ca > 1 ? 1 : ca))) * cv * tl; if (k < .002) continue;       // 어두운 자리일수록 조금 더(실제로 잰 값: 이마·코 0.10~0.12, 뺨·턱 밑 0.14~0.17)
         if (al >= 0 && sn[i] > .02) { c0 = LIN[Math.min(255, Math.round(sR[i] / sn[i]))] || .001; c1 = LIN[Math.min(255, Math.round(sG[i] / sn[i]))] / c0; c2 = LIN[Math.min(255, Math.round(sB[i] / sn[i]))] / c0; }   // 가장자리 화소는 안쪽 살의 빛깔로(제 빛깔에는 배경이 섞여 있다)
         else { c0 = LIN[Math.min(255, Math.round(Rb[i]))] || .001; c1 = LIN[Math.min(255, Math.round(Gb[i]))] / c0; c2 = LIN[Math.min(255, Math.round(Bb[i]))] / c0; }
-        er = FW0 + FW1 * (ca > 1 ? 1 : ca);
-        c1 += (.95 - c1) * er; c2 += (.80 - c2) * er; c0 = 1 / (.3 + .59 * c1 + .11 * c2);                         // 더하는 빛의 빛깔: 그 자리 살빛에 따뜻한 흰빛을 섞는다(밝은 자리일수록 흰빛 쪽. 실제로 잰 "빠진 빛"이 그랬다: 그늘진 뺨은 살빛, 이마는 흰빛에 가깝다)
+        c1 = FC1 + FC2 * c1; if (c1 > .95) c1 = .95; c2 = FC3 + FC4 * c2; if (c2 > .80) c2 = .80; if (c2 > c1) c2 = c1; c0 = 1 / (.3 + .59 * c1 + .11 * c2);                         // 더하는 빛의 빛깔: 그 자리 살빛에 따뜻한 흰빛을 섞는다(밝은 자리일수록 흰빛 쪽. 실제로 잰 "빠진 빛"이 그랬다: 그늘진 뺨은 살빛, 이마는 흰빛에 가깝다)
         z = i * 4; R[i] = toD(LIN[Math.round(R[i])] + k * c0); G[i] = toD(LIN[Math.round(G[i])] + k * c0 * c1); B[i] = toD(LIN[Math.round(B[i])] + k * c0 * c2);
         L[i] = R[i] * .3 + G[i] * .59 + B[i] * .11; d[z] = R[i]; d[z + 1] = G[i]; d[z + 2] = B[i];
       }

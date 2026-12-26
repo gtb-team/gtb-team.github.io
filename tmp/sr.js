@@ -178,9 +178,9 @@
       for (y = hy0; y <= hyE; y++) for (x = hxa; x < hxb; x++) {
         i = y * W + x; if (ws[i] < .15) continue;
         if (y >= hyB && (seam ? y >= yc[x < xl ? xl : x > xr ? xr : x] : !hw[i])) continue;   // 이음새 아래(몸 쪽)는 여기서 건드리지 않는다
-        cv = sst(.45, .8, sf[i]); if (cv < .02) continue;                              // 얼굴 가장자리의 섞인 화소에는 덜 더한다(밝은 테두리가 생기지 않게)
+        cv = sst(.35, .7, sf[i]); if (cv < .02) continue;                              // 얼굴 가장자리의 섞인 화소에는 덜 더한다(밝은 테두리가 생기지 않게)
         tl = w3[i] > .08 ? LIN[Math.min(255, Math.round(L[i]))] / Math.pow(e3b[i] / w3[i], 1 / 3) : 1;           // 가까운 둘레 살보다 어두운 만큼 덜 더한다(눈·눈썹·안경)
-        if (tl > 1) tl = 1; tl += (1 - tl) * sst(.28, .45, (R[i] - B[i]) / (R[i] || 1)) * sst(8, 20, R[i] - B[i]) * sst(.45, .75, tl);   // 다만 빛깔이 짙은 살빛이고 둘레보다 조금만 어두우면 그늘진 살이다: 다 더한다(눈썹처럼 둘레보다 훨씬 어두운 것은 아니다)
+        er = sst(.28, .45, (R[i] - B[i]) / (R[i] || 1)) * sst(8, 20, R[i] - B[i]); if (tl < er) tl = er; if (tl > 1) tl = 1;   // 다만 빛깔이 짙은 살빛이면 그늘진 살이다: 다 더한다(검은 안경테·눈동자는 빛깔이 옅어 덜 더해진다)
         ca = ls[i] / ws[i] / ql; k = a0 * (1 + FB * (1 - (ca > 1 ? 1 : ca))) * cv * tl; if (k < .002) continue;       // 어두운 자리일수록 조금 더(실제로 잰 값: 이마·코 0.10~0.12, 뺨·턱 밑 0.14~0.17)
         c0 = LIN[Math.min(255, Math.round(Rb[i]))] || .001; c1 = LIN[Math.min(255, Math.round(Gb[i]))] / c0; c2 = LIN[Math.min(255, Math.round(Bb[i]))] / c0; er = .2 + .45 * (ca > 1 ? 1 : ca);
         c1 += (.95 - c1) * er; c2 += (.80 - c2) * er; c0 = 1 / (.3 + .59 * c1 + .11 * c2);

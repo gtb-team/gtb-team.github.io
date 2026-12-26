@@ -85,7 +85,7 @@
     // 3-2) 얼굴 채움빛 준비. 몸을 어둡게 그린 기기는 얼굴도 주변광이 빠져 옆쪽(뺨·턱 밑)이 제 밝기보다 어둡게 나온다(실제 카드: 그늘 쪽 뺨이 제 밝기의 절반, 턱 밑은 검은 띠).
     //      머리카락이 살빛(갈색·금발)이거나 얼굴 옆으로 내려와 있으면 살과 가를 수 없어 하지 않는다
     var lsk = function (j) { var dd = Rb[j] - Bb[j]; return Rb[j] > Gb[j] && Gb[j] > Bb[j] && dd >= 20 && dd >= Rb[j] * .18; };
-    var FG = 1.0, FCAP = 0.2, FDZ = 0.06, FB = 0.45, JX = 16, JH = 22, fx0 = FD.fx[0], fxw = FD.fx[1] - FD.fx[0], fy0 = FD.fy[0], fyh = FD.fy[1] - FD.fy[0], q90 = 0, hairy = 0, ht2 = 0, cv, fu, fv, fm, nl, pass;
+    var FG = 0.92, FCAP = 0.2, FDZ = 0.06, FB = 0.45, JX = 16, JH = 22, fx0 = FD.fx[0], fxw = FD.fx[1] - FD.fx[0], fy0 = FD.fy[0], fyh = FD.fy[1] - FD.fy[0], q90 = 0, hairy = 0, ht2 = 0, cv, fu, fv, fm, nl, pass;
     hist = new Uint32Array(256); cnt = 0;
     for (y = Y0; y < Y1; y++) for (x = X0; x < X1; x++) { i = y * W + x; if (lsk(i)) { hist[Math.min(255, Math.round(L3[i]))]++; cnt++; } }
     for (s = 0, l = 255; l > 0; l--) { s += hist[l]; if (s >= cnt * .10) { q90 = l; break; } }
@@ -178,9 +178,9 @@
       for (y = hy0; y <= hyE; y++) for (x = hxa; x < hxb; x++) {
         i = y * W + x; if (ws[i] < .15) continue;
         if (y >= hyB && (seam ? y >= yc[x < xl ? xl : x > xr ? xr : x] : !hw[i])) continue;   // 이음새 아래(몸 쪽)는 여기서 건드리지 않는다
-        cv = sst(.25, .6, sf[i]); if (cv < .02) continue;
+        cv = sst(.45, .8, sf[i]); if (cv < .02) continue;                              // 얼굴 가장자리의 섞인 화소에는 덜 더한다(밝은 테두리가 생기지 않게)
         tl = w3[i] > .08 ? LIN[Math.min(255, Math.round(L[i]))] / Math.pow(e3b[i] / w3[i], 1 / 3) : 1;           // 가까운 둘레 살보다 어두운 만큼 덜 더한다(눈·눈썹·안경)
-        er = sst(.28, .45, (R[i] - B[i]) / (R[i] || 1)) * sst(8, 20, R[i] - B[i]); if (tl < er) tl = er; if (tl > 1) tl = 1;   // 다만 빛깔이 짙은 살빛이면 그늘진 살이다: 다 더한다
+        if (tl > 1) tl = 1; tl += (1 - tl) * sst(.28, .45, (R[i] - B[i]) / (R[i] || 1)) * sst(8, 20, R[i] - B[i]) * sst(.45, .75, tl);   // 다만 빛깔이 짙은 살빛이고 둘레보다 조금만 어두우면 그늘진 살이다: 다 더한다(눈썹처럼 둘레보다 훨씬 어두운 것은 아니다)
         ca = ls[i] / ws[i] / ql; k = a0 * (1 + FB * (1 - (ca > 1 ? 1 : ca))) * cv * tl; if (k < .002) continue;       // 어두운 자리일수록 조금 더(실제로 잰 값: 이마·코 0.10~0.12, 뺨·턱 밑 0.14~0.17)
         c0 = LIN[Math.min(255, Math.round(Rb[i]))] || .001; c1 = LIN[Math.min(255, Math.round(Gb[i]))] / c0; c2 = LIN[Math.min(255, Math.round(Bb[i]))] / c0; er = .2 + .45 * (ca > 1 ? 1 : ca);
         c1 += (.95 - c1) * er; c2 += (.80 - c2) * er; c0 = 1 / (.3 + .59 * c1 + .11 * c2);

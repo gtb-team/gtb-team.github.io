@@ -91,7 +91,7 @@
     // 3-2) 얼굴 채움빛 준비. 몸을 어둡게 그린 기기는 얼굴도 주변광이 빠져 옆쪽(뺨·턱 밑)이 제 밝기보다 어둡게 나온다(실제 카드: 그늘 쪽 뺨이 제 밝기의 절반, 턱 밑은 검은 띠).
     //      머리카락이 살빛(갈색·금발)이거나 얼굴 옆으로 내려와 있으면 살과 가를 수 없어 하지 않는다
     var lsk = function (j) { var dd = Rb[j] - Bb[j]; return Rb[j] > Gb[j] && Gb[j] > Bb[j] && dd >= 20 && dd >= Rb[j] * .18; };
-    var FG = .85, FCAP = .2, FDZ = .06, FB = .45, FW0 = .2, FW1 = .45, JX = 18, JH = 50, q90 = 0, hairy = 0, ht2 = 0, cv, pass;
+    var FG = .85, FCAP = .2, FDZ = .06, FB = .45, FW0 = .08, FW1 = .57, JX = 18, JH = 50, q90 = 0, hairy = 0, ht2 = 0, cv, pass;
     hist = new Uint32Array(256); cnt = 0;
     for (y = Y0; y < Y1; y++) for (x = X0; x < X1; x++) { i = y * W + x; if (lsk(i)) { hist[Math.min(255, Math.round(L3[i]))]++; cnt++; } }
     for (s = 0, l = 255; l > 0; l--) { s += hist[l]; if (s >= cnt * .10) { q90 = l; break; } }
@@ -165,7 +165,7 @@
       var yJ = function (px) { var t = (Math.abs(px - cx) - JX * pu) * 2.2; return yN - (t <= 0 ? 0 : t > JH * pu ? JH * pu : t); };   // 턱선: 가운데는 턱 밑, 옆으로 갈수록 귀 쪽으로 가파르게 올라간다(그 아래에서는 아주 어두운 그늘도 살로 치고, 가는 어두운 줄도 살의 그늘로 본다)
       var LIN = new Float32Array(256), toD = function (t) { return t <= 0 ? 0 : t >= 1 ? 255 : 255 * Math.pow(t, 1 / 2.2); };
       for (k = 0; k < 256; k++) LIN[k] = Math.pow(k / 255, 2.2);
-      var hw = new Float32Array(n), ha = new Float32Array(n), hl = new Float32Array(n), yE = (full ? .1475 : .205) * H | 0, rr = Math.max(2, Math.round(8 * pu)), tl, xc2, a0 = 0, be = 1e30, ca, er, c0, c1, c2;
+      var hw = new Float32Array(n), ha = new Float32Array(n), hl = new Float32Array(n), yE = (full ? .1475 : .205) * H | 0, yT = (full ? .191 : .27) * H | 0, rr = Math.max(2, Math.round(8 * pu)), tl, xc2, a0 = 0, be = 1e30, ca, er, c0, c1, c2;
       for (y = hy0; y <= hyE; y++) for (x = hxa; x < hxb; x++) {
         i = y * W + x; xc2 = x < xl ? xl : x > xr ? xr : x;
         if (y < hyB ? lsk(i) && L3[i] >= q90 * (y > yJ(x) - p4f ? .09 : .22) : seam ? y < yc[xc2] && (skin(i) > .3 || lit(i)) : lit(i) && L3[i] >= f * .45 && !(m && m[i] > .3)) { hw[i] = 1; ha[i] = 1; hl[i] = LIN[Math.min(255, Math.round(L3[i]))]; }   // 머리 쪽 살(이음새 띠 안에서는 이음새 위쪽만)
@@ -208,7 +208,7 @@
           e0 = sR[i] / sn[i] - (c0 = bR[i] / bgn[i]); e1 = sG[i] / sn[i] - (c1 = bG[i] / bgn[i]); e2 = sB[i] / sn[i] - (c2 = bB[i] / bgn[i]); er = e0 * e0 + e1 * e1 + e2 * e2;
           if (er >= 300) {
             al = ((R[i] - c0) * e0 + (G[i] - c1) * e1 + (B[i] - c2) * e2) / er; al = al < 0 ? 0 : al > 1 ? 1 : al;
-            if (y > yJ(x) - p4f && y >= yE) { cv = al; tl = 1; }                           // 턱선 아래의 가장자리: 살보다도 어둡게 튄 화소는 그늘진 살이다(다 더한다). 그 위(관자놀이·귀)에는 검은 머리카락·안경다리가 있어 줄이기만 한다
+            if (y >= yE && (y >= yT || y > yJ(x) - p4f) && R[i] > G[i] && G[i] >= B[i] && R[i] - B[i] >= R[i] * (al >= 1 ? .3 : .14)) { cv = al; tl = 1; }   // 귀 아래(턱·목)의 가장자리: 살보다도 어둡게 튄 검붉은 화소는 그늘진 살이다(다 더한다). 빛깔이 없는 검은 것(머리카락)과 그 위(관자놀이·귀: 안경다리)는 줄이기만 한다
             else if (al < cv) cv = al;
             if (al < .2 && L[i] > c0 * .3 + c1 * .59 + c2 * .11 + 6) {                        // 배경 쪽으로 밝게 튄 줄은 배경 빛깔로 눌러 준다(얼굴이 밝아지면 연분홍 테두리로 보인다)
               er = .8 * (1 - al / .2); z = i * 4; d[z] = R[i] += (c0 - R[i]) * er; d[z + 1] = G[i] += (c1 - G[i]) * er; d[z + 2] = B[i] += (c2 - B[i]) * er; L[i] = R[i] * .3 + G[i] * .59 + B[i] * .11;
@@ -319,14 +319,15 @@
     // 11) 목 고르기: 턱 아래부터 이음새 조금 아래까지의 목에는 무늬가 없다(제대로 그린 그림에서는 매끈한 음영뿐). 그런데 고친 그림에는 톱니 이음새의 자취(머리 쪽이던 자리와 몸 쪽이던 자리의 옅은 얼룩),
     //     크게 밝힌 자리의 압축 잡음이 남는다. 이 띠의 살만 모아 넓게 흐린 빛깔(살 바깥은 섞지 않는다)로 바꾼다. 둘레와 뚜렷이 다른 화소(턱 밑의 가는 그늘 줄 같은 진짜 윤곽)는 그대로 둔다
     if (seam && NS > 0) {
-      var nr = Math.max(2, Math.round(NS * pu)), ny0 = Math.max(1, yr + Math.round(4 * pu)), ny1 = Math.min(H - 2, ye + Math.round(12 * pu)), nx0 = Math.max(1, xl - 3 * p6), nx1 = Math.min(W - 2, xr + 3 * p6);
+      var nr = Math.max(2, Math.round(NS * pu)), ny0 = Math.max(1, yr - Math.round(4 * pu)), ny1 = Math.min(H - 2, ye + Math.round(12 * pu)), nx0 = Math.max(1, xl - 3 * p6), nx1 = Math.min(W - 2, xr + 3 * p6);
       var nk = new Uint8Array(n), nm = new Float32Array(n), nR = new Float32Array(n), nG = new Float32Array(n), nB = new Float32Array(n);
       for (y = Math.max(1, ny0 - 2 * nr); y <= Math.min(H - 2, ny1 + 2 * nr); y++) for (x = Math.max(1, nx0 - 2 * nr); x <= Math.min(W - 2, nx1 + 2 * nr); x++) { i = y * W + x; z = i * 4; a = d[z]; e = d[z + 1]; v = d[z + 2]; if (a > e && e > v && a - v >= 24 && a - v >= a * .17 && a * .3 + e * .59 + v * .11 >= f * .45) nk[i] = 1; }
       for (y = Math.max(2, ny0 - 2 * nr); y <= Math.min(H - 3, ny1 + 2 * nr); y++) for (x = Math.max(2, nx0 - 2 * nr); x <= Math.min(W - 3, nx1 + 2 * nr); x++) { i = y * W + x; if (nk[i] && nk[i - 1] && nk[i + 1] && nk[i - W] && nk[i + W]) { z = i * 4; nm[i] = 1; nR[i] = d[z]; nG[i] = d[z + 1]; nB[i] = d[z + 2]; } }   // 가장자리 한 줄(배경·유니폼과 섞인 화소)은 빼고 모은다
       var nmb = blur(blur(nm, nr), nr); nR = blur(blur(nR, nr), nr); nG = blur(blur(nG, nr), nr); nB = blur(blur(nB, nr), nr);
       for (y = ny0; y <= ny1; y++) for (x = nx0; x <= nx1; x++) {
         i = y * W + x; if (!nm[i] || nmb[i] < .2) continue;
-        wy = sst(yr + 4 * pu, yr + 9 * pu, y) * (1 - sst(ye + 5 * pu, ye + 12 * pu, y)); if (wy < .02) continue;
+        q = yr + 4 * pu - 8 * pu * sst(10 * pu, 24 * pu, Math.abs(x - cx));                // 가운데는 턱 끝 아래부터, 옆으로 갈수록(턱선이 올라가므로) 조금 위부터
+        wy = sst(q, q + 5 * pu, y) * (1 - sst(ye + 5 * pu, ye + 12 * pu, y)); if (wy < .02) continue;
         z = i * 4; a = nR[i] / nmb[i]; e = nG[i] / nmb[i]; v = nB[i] / nmb[i]; q = a * .3 + e * .59 + v * .11;
         wy *= 1 - sst(NE0, NE1, Math.abs(d[z] * .3 + d[z + 1] * .59 + d[z + 2] * .11 - q) / (q || 1));
         d[z] += (a - d[z]) * wy; d[z + 1] += (e - d[z + 1]) * wy; d[z + 2] += (v - d[z + 2]) * wy;

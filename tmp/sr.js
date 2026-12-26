@@ -51,6 +51,12 @@
       for (x = 0; x < W; x++) { for (a = t[x] * (rad + 1), e = 1; e <= rad; e++) a += t[(e < H ? e : H - 1) * W + x]; for (y = 0; y < H; y++) { o[y * W + x] = a / k2; v = y + rad + 1; a += t[(v < H ? v : H - 1) * W + x]; v = y - rad; a -= t[(v > 0 ? v : 0) * W + x]; } }
       return o;
     };
+    var mm = function (src, big, msk, rad, x0, x1, y0b, y1b) {                    // 칸(x0~x1, y0b~y1b) 안에서 둘레 rad 화소의 가장 밝은(big) / 가장 어두운 값. msk 를 주면 그 화소들만 센다
+      var t = new Float32Array(n), o = new Float32Array(n), a, e, v, ya = Math.max(0, y0b - 2 * rad), yb = Math.min(H - 1, y1b + 2 * rad), xa = Math.max(0, x0 - 2 * rad), xb = Math.min(W - 1, x1 + 2 * rad);
+      for (y = ya; y <= yb; y++) for (x = xa; x <= xb; x++) { i = y * W + x; a = msk && !msk[i] ? 0 : src[i]; for (e = -rad; e <= rad; e++) { v = x + e; if (v < xa || v > xb || (msk && !msk[y * W + v])) continue; v = src[y * W + v]; if (big ? v > a : v < a) a = v; } t[i] = a; }
+      for (y = ya; y <= yb; y++) for (x = xa; x <= xb; x++) { a = t[y * W + x]; for (e = -rad; e <= rad; e++) { v = y + e; if (v < ya || v > yb) continue; v = t[v * W + x]; if (big ? v > a : v < a) a = v; } o[y * W + x] = a; }
+      return o;
+    };
     var R = new Float32Array(n), G = new Float32Array(n), B = new Float32Array(n), L = new Float32Array(n), L3 = new Float32Array(n);
     for (i = 0; i < n; i++) { z = i * 4; R[i] = d[z]; G[i] = d[z + 1]; B[i] = d[z + 2]; L[i] = d[z] * .3 + d[z + 1] * .59 + d[z + 2] * .11; }
     var Rb = blur(R, 1), Gb = blur(G, 1), Bb = blur(B, 1), Lb = blur(L, 2);
@@ -85,7 +91,7 @@
     // 3-2) 얼굴 채움빛 준비. 몸을 어둡게 그린 기기는 얼굴도 주변광이 빠져 옆쪽(뺨·턱 밑)이 제 밝기보다 어둡게 나온다(실제 카드: 그늘 쪽 뺨이 제 밝기의 절반, 턱 밑은 검은 띠).
     //      머리카락이 살빛(갈색·금발)이거나 얼굴 옆으로 내려와 있으면 살과 가를 수 없어 하지 않는다
     var lsk = function (j) { var dd = Rb[j] - Bb[j]; return Rb[j] > Gb[j] && Gb[j] > Bb[j] && dd >= 20 && dd >= Rb[j] * .18; };
-    var FG = .92, FCAP = .2, FDZ = .06, FB = .45, JX = 16, JH = 22, q90 = 0, hairy = 0, ht2 = 0, cv, pass;
+    var FG = .85, FCAP = .2, FDZ = .06, FB = .45, JX = 16, JH = 22, q90 = 0, hairy = 0, ht2 = 0, cv, pass;
     hist = new Uint32Array(256); cnt = 0;
     for (y = Y0; y < Y1; y++) for (x = X0; x < X1; x++) { i = y * W + x; if (lsk(i)) { hist[Math.min(255, Math.round(L3[i]))]++; cnt++; } }
     for (s = 0, l = 255; l > 0; l--) { s += hist[l]; if (s >= cnt * .10) { q90 = l; break; } }
@@ -101,8 +107,10 @@
       for (col.length = 0, y = yr - p3; y <= ye; y++) { i = y * W + x; if (lit(i) && L3[i] >= f * .45 && !(m && m[i] > .3)) col.push(i); }
       if (col.length < p3) continue;
       col.sort(function (p, t) { return L3[t] - L3[p]; });
-      for (a = 0, e = 0, v = 0, q = 0, k = 0; k < Math.max(3, col.length / 5 | 0); k++) { a += Rb[col[k]]; e += Gb[col[k]]; v += Bb[col[k]]; q += (col[k] - x) / W; }
-      HR[x] = a / k; HG[x] = e / k; HB[x] = v / k; yc[x] = q / k; hv[x] = 1; ns++; if (xl < 0) xl = x; xr = x;
+      for (q = 0, k = 0; k < Math.max(3, col.length / 5 | 0); k++) q += (col[k] - x) / W;                    // 높이: 가장 밝은 5분의 1 이 있는 줄
+      yc[x] = q / k;
+      for (a = 0, e = 0, v = 0, k = 0; k < Math.max(3, col.length >> 1); k++) { a += Rb[col[k]]; e += Gb[col[k]]; v += Bb[col[k]]; }   // 빛깔: 밝은 쪽 절반의 평균(가장 밝은 것만 쓰면 이음새 바로 아래가 위보다 밝아져 가는 줄이 보인다)
+      HR[x] = a / k; HG[x] = e / k; HB[x] = v / k; hv[x] = 1; ns++; if (xl < 0) xl = x; xr = x;
       if (Math.abs(x - cx) <= nx / 3) rts.push((HR[x] - HB[x]) / HR[x]);
     }
     var seam = ns >= 10 * pu && rts.length >= 5 * pu, hcn = null;
@@ -110,7 +118,7 @@
       // 가장자리 세로줄은 배경과 섞여 빛깔이 옅다(회색빛). 가운데 줄들보다 빛깔이 뚜렷이 옅은 줄은 버리고 안쪽 이웃 것을 쓴다. 빈 줄은 가장 가까운 줄의 값으로 채우고, 가로로 고르게 한다(세로줄 무늬가 생기지 않게)
       rts.sort(function (p, t) { return p - t; }); q = rts[rts.length >> 1] * .85;
       for (x = xl; x <= xr; x++) if (hv[x] && (HR[x] - HB[x]) / HR[x] < q) hv[x] = 0;
-      var nh = new Int16Array(W), lastv = -1, sm = Math.max(1, Math.round(10 * pu)), tr = new Float32Array(W), tg2 = new Float32Array(W), tb = new Float32Array(W), ty = new Float32Array(W), cr = 0, cg = 0, cb = 0, cn = 0;
+      var nh = new Int16Array(W), lastv = -1, sm = Math.max(1, Math.round(5 * pu)), tr = new Float32Array(W), tg2 = new Float32Array(W), tb = new Float32Array(W), ty = new Float32Array(W), cr = 0, cg = 0, cb = 0, cn = 0;
       for (x = xl; x <= xr; x++) { if (hv[x]) lastv = x; nh[x] = lastv; }
       for (lastv = -1, x = xr; x >= xl; x--) { if (hv[x]) lastv = x; if (lastv >= 0 && (nh[x] < 0 || lastv - x < x - nh[x])) nh[x] = lastv; }
       if (lastv < 0) seam = false;
@@ -162,9 +170,10 @@
         i = y * W + x; xc2 = x < xl ? xl : x > xr ? xr : x;
         if (y < hyB ? lsk(i) && L3[i] >= q90 * (y > yJ(x) - p4f ? .09 : .22) : seam ? y < yc[xc2] && (skin(i) > .3 || lit(i)) : lit(i) && L3[i] >= f * .45 && !(m && m[i] > .3)) { hw[i] = 1; hl[i] = LIN[Math.min(255, Math.round(L3[i]))]; }   // 머리 쪽 살(이음새 띠 안에서는 이음새 위쪽만)
       }
-      var ws = blur(blur(hw, rr), rr), ls = blur(blur(hl, rr), rr), sf = blur(hw, 2), ql = LIN[q90], r3 = Math.max(1, Math.round(3 * pu)), h3 = new Float32Array(n);
-      for (i = 0; i < n; i++) if (hw[i]) h3[i] = hl[i] * hl[i] * hl[i];
-      var w3 = blur(blur(hw, r3), r3), e3b = blur(blur(h3, r3), r3);                // 가까운 둘레 살의 밝은 쪽 평균(세제곱 평균)
+      var ws = blur(blur(hw, rr), rr), ls = blur(blur(hl, rr), rr), sf = blur(hw, 2), ql = LIN[q90], rc = Math.max(2, Math.round(3 * pu));
+      // 가늘고 어두운 것(안경테·눈썹·눈매·콧구멍)을 지운 밝기(cl): 둘레 rc 화소 안 살의 가장 밝은 값을 구한 뒤, 그 값들의 가장 어두운 값을 구한다. 넓은 그늘은 그대로 남고 가는 것만 둘레 살의 밝기로 메워진다.
+      //  화소의 밝기가 이 값의 몇 분의 몇인지가 "그 화소에 살이 얼마나 들었나"이고, 빛은 그만큼만 더한다(다 더하면 안경테와 눈썹이 흐려진다)
+      var cl = mm(mm(L, true, hw, rc, hxa, hxb, hy0, hyE), false, null, rc, hxa, hxb, hy0, hyE);
       // 빠진 빛의 양 찾기: 눈 아래 얼굴(뺨·코·입·턱)의 살에서 큰 흐름 밝기의 분포(어두운 쪽 5·10·25·50%째 ÷ 밝은 쪽 밝기)를 잰다. 멀쩡한 카드는 이 네 값이 거의 같다(본: FCN. 사진 얼굴이든 아니든).
       //  주변광이 빠지면 어두운 쪽이 훨씬 아래로 떨어진다. 빛을 a 만큼 더했을 때 네 값이 본과 가장 가까워지는 a 를 고른다(멀쩡한 표본 39장에서는 0.06 을 넘지 않고, 실제 카드는 0.1 안팎이 나온다)
       var FCN = full ? [0.416, 0.441, 0.559, 0.741] : [0.426, 0.446, 0.604, 0.775], yE = (full ? .1475 : .205) * H | 0, lh = new Uint32Array(256), ln = 0, D4 = [0, 0, 0, 0], PQ = [.05, .10, .25, .50];
@@ -178,8 +187,8 @@
         i = y * W + x; if (ws[i] < .15) continue;
         if (y >= hyB && (seam ? y >= yc[x < xl ? xl : x > xr ? xr : x] : !hw[i])) continue;   // 이음새 아래(몸 쪽)는 여기서 건드리지 않는다
         cv = sst(.35, .7, sf[i]); if (cv < .02) continue;                              // 얼굴 가장자리의 섞인 화소에는 덜 더한다(밝은 테두리가 생기지 않게)
-        tl = w3[i] > .08 ? LIN[Math.min(255, Math.round(L[i]))] / Math.pow(e3b[i] / w3[i], 1 / 3) : 1;           // 가까운 둘레 살보다 어두운 만큼 덜 더한다(눈·눈썹·안경)
-        er = sst(.28, .45, (R[i] - B[i]) / (R[i] || 1)) * sst(8, 20, R[i] - B[i]); if (tl < er) tl = er; if (tl > 1) tl = 1;   // 다만 빛깔이 짙은 살빛이면 그늘진 살이다: 다 더한다(검은 안경테·눈동자는 빛깔이 옅어 덜 더해진다)
+        tl = cl[i] > 1 ? LIN[Math.min(255, Math.round(L[i]))] / LIN[Math.min(255, Math.round(cl[i]))] : 1; if (tl > 1) tl = 1;   // 이 화소에 살이 든 만큼(안경테·눈썹은 조금만)
+        tl += (1 - tl) * sst(yJ(x) - p4f, yJ(x) + p4f, y);                              // 턱선 아래(목)에는 그런 것이 없다: 턱 밑의 가는 그늘 띠까지 다 더한다
         ca = ls[i] / ws[i] / ql; k = a0 * (1 + FB * (1 - (ca > 1 ? 1 : ca))) * cv * tl; if (k < .002) continue;       // 어두운 자리일수록 조금 더(실제로 잰 값: 이마·코 0.10~0.12, 뺨·턱 밑 0.14~0.17)
         c0 = LIN[Math.min(255, Math.round(Rb[i]))] || .001; c1 = LIN[Math.min(255, Math.round(Gb[i]))] / c0; c2 = LIN[Math.min(255, Math.round(Bb[i]))] / c0; er = .2 + .45 * (ca > 1 ? 1 : ca);
         c1 += (.95 - c1) * er; c2 += (.80 - c2) * er; c0 = 1 / (.3 + .59 * c1 + .11 * c2);                         // 더하는 빛의 빛깔: 그 자리 살빛에 따뜻한 흰빛을 섞는다(밝은 자리일수록 흰빛 쪽. 실제로 잰 "빠진 빛"이 그랬다: 그늘진 뺨은 살빛, 이마는 흰빛에 가깝다)
@@ -204,10 +213,11 @@
     //    (배율을 곱하면 어두운 자리의 잔무늬와 JPEG 잡음이 서너 배로 커져 줄무늬·얼룩이 된다. 잘못 그려진 몸은 옆에서 스치는 빛만 받아 살결이 유난히 도드라져 있다)
     //    빛깔은 흐린 빛깔을 쓰고, 많이 밝힌 화소일수록 기준 빛깔 쪽으로 옮긴다(어두운 살은 빛깔이 짙어 그대로 밝히면 주황빛이 된다).
     //    목 이음새 가까이는 경계 바로 위(머리 쪽 목)의 빛깔을 그대로 잇고, 아래로 내려갈수록 본의 밝기 쪽으로 옮겨 간다
-    var TY = 12 * pu, TF = 4 * pu, hx0 = 56 * pu, hx1 = 79 * pu, p4 = 4 * pu;
+    var TY = 6 * pu, TF = 2 * pu, hx0 = 56 * pu, hx1 = 79 * pu, p4 = 4 * pu;
     for (y = 0; y < H; y++) for (x = 0; x < W; x++) {
       i = y * W + x; if (!IN[i]) continue; var wv = 1;
       var lb = Lb[i] < 1 ? 1 : Lb[i], stc = wm[i] > .05 ? Math.pow(lb * wm[i] / (wl[i] || 1), SE) : 1; stc = stc < SLO ? SLO : stc > SHI ? SHI : stc;
+      if (seam && y < ye + 10 * pu && x >= xl - p6 && x <= xr + p6) stc = 1 + (stc - 1) * sst(ye + 2 * pu, ye + 10 * pu, y);   // 목 이음새 띠에서는 굴곡을 얹지 않는다(머리 쪽의 밝은 살과 몸 쪽의 어두운 살이 섞여 있어 굴곡이 아니라 경계가 얹힌다)
       var tv = f * LV * (.3 + samp(FD.b, FD.GW, FD.GH, (x + .5) / W * FD.GW, (y + .5) / H * FD.GH) / 255) * stc, gn = tv / lb; gn = gn < 1 ? 1 : gn > 6 ? 6 : gn;
       var det = (L[i] - lb) * DG, dm = tv * DC; det = det > dm ? dm : det < -dm ? -dm : det; var lo2 = tv + det, cb2 = L3[i] || 1, mx = MX * sst(1.05, 1.6, gn), zr = 0;
       var o0 = (Rb[i] / cb2 * (1 - mx) + rc[0] * mx) * lo2, o1 = (Gb[i] / cb2 * (1 - mx) + rc[1] * mx) * lo2, o2 = (Bb[i] / cb2 * (1 - mx) + rc[2] * mx) * lo2;
@@ -251,6 +261,18 @@
       al = m ? AL[i] : (AL[i] * 4 + AL[i - 1] + AL[i + 1] + AL[i - W] + AL[i + W]) / 8; if (al < .02) continue;
       z = i * 4; a = R[i] + al * ER[i]; e = G[i] + al * EG[i]; v = B[i] + al * EB[i];
       d[z] = a > 255 ? 255 : a < R[i] ? R[i] : a; d[z + 1] = e > 255 ? 255 : e < G[i] ? G[i] : e; d[z + 2] = v > 255 ? 255 : v < B[i] ? B[i] : v;
+    }
+    // 10) 목 둘레의 가는 틈 메우기: 톱니 이음새가 지나가던 자리와 목 옆 가장자리에는, 위아래(또는 양옆)가 모두 밝은 살인데 한두 화소만 어둡게 남는 줄·점이 생긴다(머리 쪽도 몸 쪽도 아니게 걸친 화소).
+    //     고친 그림에서 "살의 밝기"를 둘레 3화소만큼 넓혔다가 다시 좁히면 살 안의 가는 틈만 메워진 밝기가 나온다(살 바깥으로는 번지지 않는다). 그보다 뚜렷이 어두운 화소만 그 밝기로 올린다
+    if (seam) {
+      var gx0 = Math.max(3, xl - 3 * p6), gx1 = Math.min(W - 4, xr + 3 * p6), gy0 = Math.max(3, yr - p3 - p6), gy1 = Math.min(H - 4, ye + 2 * p6), rg = Math.max(2, Math.round(3 * pu)), L2 = new Float32Array(n), sk2 = new Uint8Array(n), gl;
+      for (y = Math.max(0, gy0 - 2 * rg); y <= Math.min(H - 1, gy1 + 2 * rg); y++) for (x = Math.max(0, gx0 - 2 * rg); x <= Math.min(W - 1, gx1 + 2 * rg); x++) { i = y * W + x; z = i * 4; a = d[z]; e = d[z + 1]; v = d[z + 2]; L2[i] = a * .3 + e * .59 + v * .11; if (a > e && e > v && a - v >= 20 && L2[i] >= f * .5) sk2[i] = 1; }
+      gl = mm(mm(L2, true, sk2, rg, gx0, gx1, gy0, gy1), false, null, rg, gx0, gx1, gy0, gy1);
+      for (y = gy0; y <= gy1; y++) for (x = gx0; x <= gx1; x++) {
+        i = y * W + x; if (!(gl[i] > 0) || L2[i] >= gl[i] * .9) continue;
+        z = i * 4; q = gl[i] * .97; a = L2[i] < 1 ? 1 : L2[i]; e = q / a;
+        d[z] = Math.min(255, d[z] * e * .4 + rc[0] * q * .6); d[z + 1] = Math.min(255, d[z + 1] * e * .4 + rc[1] * q * .6); d[z + 2] = Math.min(255, d[z + 2] * e * .4 + rc[2] * q * .6);
+      }
     }
     g.putImageData(I, 0, 0);
     return true;

@@ -1116,7 +1116,7 @@
   .gadd .fine { margin: 6px 0 0; color: var(--ink-2); }
   .gadd--in { margin: -4px 0 0; text-align: right; }
   .gadd--in .linkbtn { padding: 6px 2px; font-size: 13.5px; }
-  .gadd__fine { margin: -6px 0 4px; color: var(--ink-2); }
+  .gadd__fine { margin: -4px 0 6px; color: var(--ink-2); }
   .gmatch { margin: 0 0 16px; }
   .gmatch__h { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; padding: 0 2px; font-size: 15.5px; font-weight: 800; }
   .gmatch__h span { display: inline-flex; align-items: center; gap: 5px; }
@@ -7330,7 +7330,9 @@
   }
 
   /* ---------- 경기 기록: 팀 구성이 있는 모임에서 게임마다 두 팀의 점수(모르면 이긴 팀)를 적는다 ----------
-     한 게임은 두 팀이 뛴다. 두 팀인 날은 대진이 검정-흰색 하나, 세 팀인 날(3파전)은 검정-흰색 · 흰색-주황 · 주황-검정 셋이고, 대진마다 1번째 게임 · 2번째 게임…을 적는다 */
+     한 게임은 두 팀이 뛴다. 날마다 구성이 다르다(검정-흰색이 두세 게임 · 3파전으로 한 게임씩 · 3파전을 일부만).
+     그래서 기본 게임을 잡아 두고 더할 수 있게 한다: 2파전은 검정-흰색 한 게임, 3파전은 검정-흰색 · 검정-주황 · 흰색-주황 세 게임이 기본이고,
+     같은 두 팀이 더 한 게임은 그 대진의 [게임 추가]로 적는다(2번째 게임 · 3번째 게임…). 안 한 기본 게임은 비워 두면 된다 */
   function teamDot(c) { return h('span', { class: 'team__dot team__dot--' + c, 'aria-hidden': 'true' }); }
   var GAMES_MANY = 9;                                                          // 하루 게임이 이보다 많으면 "잘못 늘어난 기록일 수 있다"고 맨 위에서 알려 준다
   function openGames(ev) {
@@ -7349,10 +7351,10 @@
   function gameOrder(list) { return ['검정', '흰색', '주황'].filter(function (c) { return list.indexOf(c) >= 0; }); }
   /** 대진의 열쇠(두 팀, 순서와 상관없이 같은 값) */
   function gamePairKey(a, b) { return gameOrder([a, b]).join('|'); }
-  /** 그날의 대진 목록 [{ key, t: [두 팀(보여 주는 순서)], games: [그 대진의 게임들(적힌 순서)] }].
-   *  두 팀인 날은 검정-흰색 하나, 세 팀인 날은 검정-흰색 · 흰색-주황 · 주황-검정. 지금 팀에 없는 대진으로 적힌 게임이 있으면 뒤에 붙인다(게임을 적은 뒤 팀을 다시 나눈 날) */
+  /** 그날의 대진 목록 [{ key, t: [두 팀(늘 검정 → 흰색 → 주황 순서)], games: [그 대진의 게임들(적힌 순서)] }].
+   *  두 팀인 날은 검정-흰색 하나, 세 팀인 날은 검정-흰색 · 검정-주황 · 흰색-주황. 지금 팀에 없는 대진으로 적힌 게임이 있으면 뒤에 붙인다(게임을 적은 뒤 팀을 다시 나눈 날) */
   function gamePairs(r) {
-    var c = r.colors || [], list = c.length === 3 ? [[c[0], c[1]], [c[1], c[2]], [c[2], c[0]]] : c.length === 2 ? [[c[0], c[1]]] : [];
+    var c = gameOrder(r.colors || []), list = c.length === 3 ? [[c[0], c[1]], [c[0], c[2]], [c[1], c[2]]] : c.length === 2 ? [[c[0], c[1]]] : [];
     var pairs = list.map(function (t) { return { key: gamePairKey(t[0], t[1]), t: t, games: [] }; });
     (r.games || []).forEach(function (x) {
       var t = x.t || [x.a, x.b], k = gamePairKey(t[0], t[1]), q = pairs.filter(function (y) { return y.key === k; })[0];
@@ -7463,7 +7465,7 @@
     };
     var cancel = first ? null : h('button', { class: 'btn btn--ghost', type: 'button', text: '취소', onclick: function () { delete gameForms(G)[key]; S.scroll = { mode: 'keep', y: scrollTop_() }; render(); } });
     return h('div', { class: 'gform', 'data-key': key },
-      h('p', { class: 'gform__t' }, n + '번째 게임', h('small', { text: x ? '고치는 중' : !first ? '새로 적는 중' : multi ? '아직 안 적었어요' : '보통 한 게임이면 여기만 적으면 돼요' })),
+      h('p', { class: 'gform__t' }, n + '번째 게임', h('small', { text: x ? '고치는 중' : !first ? '새로 적는 중' : '아직 안 적었어요' })),
       F.now ? h('p', { class: 'note gform__now', role: 'status', text: '방금 다른 분이 고친 값: ' + F.now + '. 내가 적은 값이 맞으면 [저장]을 한 번 더 눌러 주세요.' }) : null,
       h('div', { class: 'gsc gsc--2' }, inputs),
       hint, chips,
@@ -7490,9 +7492,9 @@
   function gamesLead(r, inMvp, voted) {
     var multi = gamePairs(r).length > 1;
     if (!r.n) return (voted ? '투표했어요. 오늘 경기 결과도 남겨 주세요. ' : '') + (multi
-      ? (inMvp ? '세 팀인 날은 두 팀씩 한 게임이에요. ' : '두 팀씩 한 게임이 한 칸이에요. ') + '아는 게임만 두 팀 점수를 적고 [저장]을 눌러 주세요(모르면 이긴 팀만).'
+      ? '3파전은 두 팀씩 세 게임이 기본이에요. 한 게임씩 두 팀 점수를 적고 [저장]을 눌러 주세요(모르면 이긴 팀만).'
       : inMvp ? '점수를 알면 팀마다 점수를, 모르면 이긴 팀만 골라 [저장]을 눌러 주세요.' : '게임마다 한 칸이에요. 점수를 알면 점수를, 모르면 이긴 팀만 골라 [저장]을 눌러 주세요.');
-    if (multi) return (inMvp ? '적힌 결과를 확인해 주세요. ' : '두 팀씩 한 게임이 한 칸이에요. ') + '비어 있는 게임은 아는 분이 채우고, 틀린 점수는 그 게임의 [고치기]에서 바로잡아 주세요.';
+    if (multi) return (inMvp ? '적힌 결과를 확인해 주세요. ' : '게임마다 한 칸이에요. ') + '틀린 점수는 그 게임의 [고치기]에서 바로잡고, 안 한 게임은 비워 두면 돼요.';
     return inMvp ? '적힌 결과를 확인해 주세요. 점수가 비었거나 틀렸으면 그 게임의 [고치기]에서 적고, 한 게임을 더 했을 때만 [게임 추가]를 눌러 주세요.'
       : '게임마다 한 칸이에요. 점수는 그 게임의 [고치기]에서 적고, 한 게임을 더 했을 때만 아래 [게임 추가]를 눌러 주세요.';
   }
@@ -7546,7 +7548,10 @@
       if (q.games.length) box.appendChild(h('ul', { class: 'gcards' }, q.games.map(function (x, i) {
         return F[x.id] ? h('li', { class: 'gcard gcard--edit' }, gameForm(G, q, x, i + 1, multi)) : gameCard(G, q, x, i + 1, multi);
       })));
-      if (F[nk]) box.appendChild(gameForm(G, q, null, q.games.length + 1, multi));
+      if (F[nk]) {
+        box.appendChild(gameForm(G, q, null, q.games.length + 1, multi));
+        if (!multi && !q.games.length) box.appendChild(h('p', { class: 'fine gadd__fine', text: '한 게임을 더 했으면, 이 게임을 저장한 뒤 나오는 [게임 추가]로 적어요.' }));
+      }
       else if (!q.games.length) box.appendChild(h('p', { class: 'gnone', text: '적힌 결과가 없어요.' }));
       else if (room) {
         adds++;
@@ -7562,7 +7567,8 @@
       }
       if (multi) p.appendChild(box);
     });
-    if (multi && adds) p.appendChild(h('p', { class: 'fine gadd__fine', text: '[게임 추가]는 같은 두 팀이 한 게임을 더 했을 때만 눌러 주세요. 점수는 그 게임의 [고치기]에서 적어요.' }));
+    if (multi && room) p.appendChild(h('p', { class: 'fine gadd__fine', text: adds ? '[게임 추가]는 같은 두 팀이 한 게임을 더 했을 때만 눌러 주세요. 안 한 게임은 비워 두면 돼요.'
+      : '안 한 게임은 비워 두면 돼요. 같은 두 팀이 한 게임 더 했으면, 그 게임을 저장한 뒤 나오는 [게임 추가]로 적어요.' }));
     if (!r.canRecord && r.why) p.appendChild(h('p', { class: 'note', style: 'margin:10px 0 0', text: r.why }));
     if (r.canClear) p.appendChild(h('p', { class: 'gclear' }, h('button', { class: 'linkbtn', type: 'button', text: '이 날 게임 기록 모두 지우기 (운영진)', onclick: clearAll })));
     if (r.mode && !inMvp) p.appendChild(sides(false));

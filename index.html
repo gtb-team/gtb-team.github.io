@@ -1078,7 +1078,7 @@
   .psum span { display: block; margin-top: 4px; font-size: 11.5px; color: var(--ink-2); }
 
   /* 경기 기록 */
-  /* 경기 기록: 게임마다 칸 하나(.gcard = 적힌 게임, .gform = 적는 칸). 게임을 더하는 단추(.gadd)는 따로 */
+  /* 경기 기록: 게임마다 칸 하나(.gcard = 적힌 게임, .gform = 적는 칸). 게임을 더하는 단추(.gadd)는 따로. 세 팀인 날은 대진마다 묶음(.gmatch) */
   .gsum { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 0 0 12px; padding: 8px 12px; border-radius: 10px; background: var(--note-bg); font-size: 13.5px; color: var(--ink-2); }
   .gsum b { color: var(--ink); font-weight: 800; }
   .gsum span { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
@@ -1090,7 +1090,7 @@
   .gcard__res { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 999px; background: var(--ink); color: var(--paper); font-size: 13px; font-weight: 800; white-space: nowrap; }
   .gcard__res.is-draw { background: none; border: 1px solid var(--line); color: var(--ink-2); }
   .gcard__s { display: grid; gap: 6px; }
-  .gcard__s--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .gcard__s--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .gcard__s--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .gcard__t { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; padding: 8px 4px 7px; border-radius: 10px; background: var(--note-bg); color: var(--ink-2); }
   .gcard__t > span { display: flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 700; }
   .gcard__t > b { font: 700 28px/1 var(--num); }
@@ -1102,7 +1102,6 @@
   .gform { margin: 0 0 12px; padding: 12px; border: 2px solid var(--ink); border-radius: 14px; }
   .gform__t { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 0 0 2px; font-size: 15px; font-weight: 800; }
   .gform__t small { font-size: 12.5px; font-weight: 400; color: var(--ink-2); text-align: right; }
-  .gform__fine { margin: -2px 0 10px; font-size: 12.5px; line-height: 1.45; color: var(--ink-2); }
   .gform__hint { margin: 0 0 6px; font-size: 13px; color: var(--ink-2); }
   .gform__now { margin: 6px 0 10px; font-size: 13px; line-height: 1.45; }
   .gchips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; }
@@ -1115,13 +1114,22 @@
   .gadd { margin: 0 0 4px; }
   .gadd .btn { width: 100%; }
   .gadd .fine { margin: 6px 0 0; color: var(--ink-2); }
+  .gadd--in { margin: -4px 0 0; text-align: right; }
+  .gadd--in .linkbtn { padding: 6px 2px; font-size: 13.5px; }
+  .gadd__fine { margin: -6px 0 4px; color: var(--ink-2); }
+  .gmatch { margin: 0 0 16px; }
+  .gmatch__h { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; padding: 0 2px; font-size: 15.5px; font-weight: 800; }
+  .gmatch__h span { display: inline-flex; align-items: center; gap: 5px; }
+  .gmatch__h i { font-style: normal; font-size: 12.5px; font-weight: 600; color: var(--ink-2); }
+  .gmatch .gcards, .gmatch .gform { margin-bottom: 8px; }
+  .gnone { margin: 0 0 8px; padding: 12px; border: 1px dashed var(--line); border-radius: 12px; font-size: 13px; color: var(--ink-2); text-align: center; }
   .gclear { margin: 14px 0 0; text-align: center; font-size: 13px; }
   .gmany { margin: 0 0 12px; line-height: 1.5; }
   .gmany .linkbtn { padding: 6px 0; font-size: inherit; font-weight: 700; }
   .grow__me { font-size: 11px; font-weight: 800; white-space: nowrap; }
   .grow__me.is-w { color: var(--go); } .grow__me.is-l { color: var(--sun); } .grow__me.is-d { color: var(--ink-2); }
   .gsc { display: grid; gap: 8px; margin: 8px 0 10px; }
-  .gsc--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .gsc--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .gsc--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .gsc label { display: flex; flex-direction: column; gap: 4px; min-width: 0; font-size: 13px; font-weight: 700; }
   .gsc label span { display: flex; align-items: center; gap: 5px; }
   .gsc input { width: 100%; min-height: 52px; padding: 4px 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); color: var(--ink); font: 700 28px/1 var(--num); text-align: center; -moz-appearance: textfield; appearance: textfield; }
@@ -4831,7 +4839,7 @@
   function mvpTyping() {
     var box = document.getElementById('mvp-games'), a = document.activeElement, G = S.games;
     if (!box) return false;
-    if (G && G.form && G.form.dirty) return true;                             // 점수를 적었거나 이긴 팀을 골라 둔 채 아직 저장하지 않음
+    if (gameDirty(G)) return true;                                            // 점수를 적었거나 이긴 팀을 골라 둔 채 아직 저장하지 않은 칸이 있음
     return !!(a && a.tagName === 'INPUT' && box.contains(a));
   }
   function refreshMvp() {
@@ -4969,9 +4977,7 @@
     if (!r.none && r.started && G && (G.r.mode || G.r.n || isToday)) {         // 그날의 팀과 경기 결과: 투표하는 김에 이긴 팀(과 점수)도 남긴다
       var gp = h('div', { class: 'mvp-games', id: 'mvp-games' });
       add(gp, [h('h2', { class: 'mvp-h', text: (isToday ? '오늘' : dayLabel(r.date)) + ' 경기 결과' }),
-        G.r.canRecord ? h('p', { class: 'fine', style: 'margin:0 0 10px', text: G.r.n
-            ? '적힌 결과를 확인해 주세요. 점수가 비었거나 틀렸으면 그 게임의 [고치기]에서 적고, 한 게임을 더 했을 때만 [게임 추가]를 눌러 주세요.'
-            : (r.mine ? '투표했어요. 오늘 경기 결과도 남겨 주세요. ' : '') + '점수를 알면 팀마다 점수를, 모르면 이긴 팀만 골라 [저장]을 눌러 주세요.' })
+        G.r.canRecord ? h('p', { class: 'fine', style: 'margin:0 0 10px', text: gamesLead(G.r, true, !!r.mine) })
           : !G.r.mode && !G.r.n ? h('p', { class: 'fine', style: 'margin:0 0 10px', text: '오늘 팀을 앱에서 나눠 두면(팀 구성), 여기서 팀 명단을 보고 경기 결과(이긴 팀·점수)를 남길 수 있어요.' }) : null]);
       gamesBody(gp, G, true, !(open && (r.candidates || []).length && mvpGroups(r).length > 1));   // 위에서 나온 사람을 팀별로 보여 주는 중이면(투표 중) 명단은 접어 둔다
       add(panel, gp);
@@ -7164,7 +7170,7 @@
         text: '이번 달 정산 금액이 지금까지 얼마인지, 지난달은 얼마였는지 날짜별 내역과 함께 볼 수 있어요. 다른 회원에게는 보이지 않아요.',
         ico: function () { return lockIcon(46); }, go: ['내 정산 보기', function () { openMyBill(); }] },
       { k: 'games', c: 5, name: '경기 기록', line: '점수를 적으면 내 승패가 쌓여요', where: '모임 날, 날짜 아래 [🏀 경기]', head: '경기 결과를 남겨요',
-        text: '팀을 나눈 날에는 게임이 끝나면 팀마다 점수를 적어요. 점수를 모르면 이긴 팀만 골라도 돼요. 보통 한 게임이면 한 칸만 적으면 되고, 내 승패와 배지에도 쌓여요.',
+        text: '팀을 나눈 날에는 게임이 끝나면 두 팀 점수를 적어요(3파전은 두 팀씩 세 게임). 점수를 모르면 이긴 팀만 골라도 되고, 내 승패와 배지에도 쌓여요.',
         ico: function () { return icon(MEDAL_ICON.win, 46); } },
       { k: 'game', c: 6, fill: true, one: true, eg: false, name: '농구 게임', line: '내 캐릭터로 뛰는 우리 코트', where: '맨 위 농구공 단추', head: 'GTB 퍼스트 스텝',
         text: '우리 코트에서 내 캐릭터로 뛰는 3D 농구 게임이에요. 사진 한 장으로 내 얼굴을 만들 수 있고, 슛과 덩크 동작이 실제 선수처럼 바뀌었어요.',
@@ -7323,9 +7329,10 @@
     return box;
   }
 
-  /* ---------- 경기 기록: 팀 구성이 있는 모임에서 게임마다 팀별 점수(모르면 이긴 팀)를 적는다 ---------- */
+  /* ---------- 경기 기록: 팀 구성이 있는 모임에서 게임마다 두 팀의 점수(모르면 이긴 팀)를 적는다 ----------
+     한 게임은 두 팀이 뛴다. 두 팀인 날은 대진이 검정-흰색 하나, 세 팀인 날(3파전)은 검정-흰색 · 흰색-주황 · 주황-검정 셋이고, 대진마다 1번째 게임 · 2번째 게임…을 적는다 */
   function teamDot(c) { return h('span', { class: 'team__dot team__dot--' + c, 'aria-hidden': 'true' }); }
-  var GAMES_MANY = 5;                                                          // 하루 게임이 이보다 많으면 "잘못 늘어난 기록일 수 있다"고 맨 위에서 알려 준다
+  var GAMES_MANY = 9;                                                          // 하루 게임이 이보다 많으면 "잘못 늘어난 기록일 수 있다"고 맨 위에서 알려 준다
   function openGames(ev) {
     if (document.body.classList.contains('is-busy')) return;
     setBusy(true);
@@ -7338,57 +7345,89 @@
     if (G && G.from === 'teams' && S.team) { S.view = 'teams'; S.games = null; S.scroll = { mode: 'top' }; render(); return; }
     S.view = 'main'; S.games = null; S.scroll = { mode: 'anchor' }; load();
   }
+  /** 팀들을 늘 검정 → 흰색 → 주황 순서로 */
+  function gameOrder(list) { return ['검정', '흰색', '주황'].filter(function (c) { return list.indexOf(c) >= 0; }); }
+  /** 대진의 열쇠(두 팀, 순서와 상관없이 같은 값) */
+  function gamePairKey(a, b) { return gameOrder([a, b]).join('|'); }
+  /** 그날의 대진 목록 [{ key, t: [두 팀(보여 주는 순서)], games: [그 대진의 게임들(적힌 순서)] }].
+   *  두 팀인 날은 검정-흰색 하나, 세 팀인 날은 검정-흰색 · 흰색-주황 · 주황-검정. 지금 팀에 없는 대진으로 적힌 게임이 있으면 뒤에 붙인다(게임을 적은 뒤 팀을 다시 나눈 날) */
+  function gamePairs(r) {
+    var c = r.colors || [], list = c.length === 3 ? [[c[0], c[1]], [c[1], c[2]], [c[2], c[0]]] : c.length === 2 ? [[c[0], c[1]]] : [];
+    var pairs = list.map(function (t) { return { key: gamePairKey(t[0], t[1]), t: t, games: [] }; });
+    (r.games || []).forEach(function (x) {
+      var t = x.t || [x.a, x.b], k = gamePairKey(t[0], t[1]), q = pairs.filter(function (y) { return y.key === k; })[0];
+      if (!q) { q = { key: k, t: gameOrder(t), games: [] }; pairs.push(q); }
+      q.games.push(x);
+    });
+    return pairs;
+  }
+  /** 적는 칸들의 상태: G.forms[열쇠] = { win, sc: { 팀: 적은 글자 }, dirty, ver(고칠 때), at(새 게임: 칸을 열 때 그 대진에 적혀 있던 게임 수), now(다른 사람이 먼저 고쳤을 때의 안내) }.
+   *  열쇠는 고치는 게임의 id, 새 게임이면 'new:' + 대진. 칸마다 따로 저장하므로 여러 칸이 함께 열려 있을 수 있다(세 팀인 날의 빈 대진 셋) */
+  function gameForms(G) { return G.forms || (G.forms = {}); }
   /** 적힌 게임을 고치는 칸의 처음 값 */
   function gameFormOf(x) {
     var sc = {};
     if (x.s) x.t.forEach(function (c, i) { sc[c] = String(x.s[i]); });
-    return { id: x.id, ver: x.ver, win: x.s ? '' : (x.win || '무'), sc: sc, dirty: false };
+    return { ver: x.ver, win: x.s ? '' : (x.win || '무'), sc: sc, dirty: false };
   }
-  /** 새로 받은 기록에 고치던 칸을 맞춘다: 그 게임이 사라졌으면(다른 사람이 지움) 칸을 닫고, 아직 손대지 않은 칸은 그 사이 바뀐 값으로 바꾼다 */
+  /** 새로 받은 기록에 적던 칸들을 맞춘다: 적을 수 없게 됐으면 모두 닫고, 고치던 게임이 사라졌으면(다른 사람이 지움) 그 칸을 닫고, 아직 손대지 않은 칸은 그 사이 바뀐 값으로 바꾼다.
+   *  새 게임 칸은 그 대진의 게임 수가 칸을 열 때와 달라졌으면(다른 사람이 그 게임을 먼저 적음 · 팀을 다시 나눠 대진이 없어짐) 닫는다 — 같은 게임을 두 번 적지 않게 */
   function gameFormCheck(G) {
-    var F = G.form;
-    if (!F || F.id === 'new') return;
-    var x = (G.r.games || []).filter(function (g) { return g.id === F.id; })[0];
-    if (!x) G.form = null;
-    else if (!F.dirty && x.ver !== F.ver) G.form = gameFormOf(x);
+    var F = gameForms(G), r = G.r, pairs = gamePairs(r);
+    Object.keys(F).forEach(function (k) {
+      if (!r.canRecord) { delete F[k]; return; }
+      if (k.indexOf('new:') === 0) {
+        var q = pairs.filter(function (y) { return 'new:' + y.key === k; })[0];
+        if (!q || q.games.length !== F[k].at || r.n >= r.max) delete F[k];
+        return;
+      }
+      var x = (r.games || []).filter(function (g) { return g.id === k; })[0];
+      if (!x) delete F[k];
+      else if (!F[k].dirty && x.ver !== F[k].ver) F[k] = gameFormOf(x);
+    });
   }
-  function gameCall(action, payload, msg) {
+  /** 적고 있는 칸이 있는지(점수를 적었거나 이긴 팀을 골라 둔 채 아직 저장하지 않음) */
+  function gameDirty(G) { var F = G && G.forms; return !!F && Object.keys(F).some(function (k) { return F[k].dirty; }); }
+  /** 게임 기록을 바꾸는 요청. key: 이 요청을 보낸 칸의 열쇠(끝나면 그 칸만 닫는다. 없으면 모든 칸을 닫는다) */
+  function gameCall(action, payload, msg, key) {
     if (document.body.classList.contains('is-busy')) return;
     var G = S.games;
     payload.eventId = G.r.eventId;
     setBusy(true);
     call(action, payload).then(function (r) {
-      setBusy(false); G.r = r; G.at = Date.now(); G.form = null; S.scroll = { mode: 'keep', y: scrollTop_() }; render(); if (msg) toast(msg);
+      setBusy(false); G.r = r; G.at = Date.now();
+      if (key) delete gameForms(G)[key]; else G.forms = {};
+      gameFormCheck(G); S.scroll = { mode: 'keep', y: scrollTop_() }; render(); if (msg) toast(msg);
     }, function (err) {
       setBusy(false);
       if (handleAuth(err)) return;
       toast(err.message || '저장하지 못했어요.');
       if (err.code === 'CONFLICT' || err.code === 'GONE' || err.code === 'LOCKED') call('gamesState', { eventId: G.r.eventId }).then(function (r) {
         G.r = r;
-        if (err.code === 'CONFLICT' && G.form && G.form.id === 'new' && r.n) G.form = null;   // 그 사이 다른 사람이 게임을 적었다: 새 게임 칸은 접고 적힌 게임을 보여 준다(같은 게임이면 그걸 고친다)
-        else if (G.form && G.form.id !== 'new') {                                 // 고치던 게임을 다른 사람이 먼저 고쳤다: 적던 값은 두고, 지금 적혀 있는 값을 칸 안에 보여 준다(견줘 보고 한 번 더 저장)
-          var x = (r.games || []).filter(function (g) { return g.id === G.form.id; })[0];
-          if (x && G.form.dirty) { G.form.ver = x.ver; if (err.code === 'CONFLICT') G.form.now = gameWords(x.t, x.s, x.win) + (x.editBy ? ' (' + x.editBy + ' 고침)' : ''); }   // 손대지 않은 칸은 아래 gameFormCheck 가 새 값으로 바꾼다
+        var f = key ? gameForms(G)[key] : null, x = f && key.indexOf('new:') !== 0 ? (r.games || []).filter(function (g) { return g.id === key; })[0] : null;
+        if (x && f.dirty && err.code === 'CONFLICT') {                           // 고치던 게임을 다른 사람이 먼저 고쳤다: 적던 값은 두고, 지금 적혀 있는 값을 칸 안에 보여 준다(견줘 보고 한 번 더 저장)
+          f.ver = x.ver; f.now = gameWords(x.t, x.s, x.win) + (x.editBy ? ' (' + x.editBy + ' 고침)' : '');
         }
-        gameFormCheck(G); render();
+        gameFormCheck(G); render();                                              // 손대지 않은 칸은 새 값으로, 다른 사람이 먼저 적은 새 게임 칸은 접고 적힌 게임을 보여 준다
       }, function () {});
     });
   }
-  /** 그 게임의 팀들을 늘 검정 → 흰색 → 주황 순서로 */
-  function gameOrder(list) { return ['검정', '흰색', '주황'].filter(function (c) { return list.indexOf(c) >= 0; }); }
-  /** 게임 결과 한 줄(알림·읽어 주는 글): "검정 21 : 흰색 13 : 주황 10" 또는 "검정 승" / "무승부" */
+  /** 게임 결과 한 줄(알림·읽어 주는 글): "검정 21 : 흰색 18" 또는 "검정 승" / "무승부" */
   function gameWords(t, s, win) {
     return s ? t.map(function (c, i) { return c + ' ' + s[i]; }).join(' : ') : (win ? win + ' 승' : '무승부');
   }
+  /** 그 게임을 가리키는 말: 대진이 여럿인 날은 "검정 vs 흰색"(2번째부터는 "검정 vs 흰색 2번째 게임"), 하나인 날은 "1번째 게임" */
+  function gameName(q, n, multi) { return multi ? q.t[0] + ' vs ' + q.t[1] + (n > 1 ? ' ' + n + '번째 게임' : '') : n + '번째 게임'; }
   /** 적힌 게임을 고치려고 칸을 연다 */
   function gameEdit(x) {
-    S.games.form = gameFormOf(x);
+    gameForms(S.games)[x.id] = gameFormOf(x);
     S.scroll = { mode: 'keep', y: scrollTop_() }; render();
   }
-  /** 게임 한 판을 적는 칸(새 게임 또는 고치기): 팀마다 점수 칸 하나 + 점수를 모를 때 고르는 이긴 팀 + [저장]. 적던 값은 G.form 에 두어 화면을 다시 그려도 남는다 */
-  function gameForm(G, x) {
-    var r = G.r, F = G.form, no = x ? x.no : r.n + 1;
-    var teams = gameOrder(r.colors.concat(x ? x.t : []));
+  /** 게임 한 판을 적는 칸(새 게임 또는 고치기): 두 팀의 점수 칸 + 점수를 모를 때 고르는 이긴 팀 + [저장]. 적던 값은 G.forms 에 두어 화면을 다시 그려도 남는다.
+   *  q: 대진, x: 고치는 게임(새 게임이면 null), n: 그 대진의 몇 번째 게임인지, multi: 대진이 여럿인 날인지 */
+  function gameForm(G, q, x, n, multi) {
+    var r = G.r, key = x ? x.id : 'new:' + q.key, F = gameForms(G)[key], teams = q.t;
+    var first = !x && !q.games.length;                                         // 아직 아무도 적지 않은 대진의 1번째 게임: 늘 열려 있는 칸(취소가 없다)
     var chips = h('div', { class: 'gchips', role: 'group', 'aria-label': '이긴 팀' });
     var hint = h('p', { class: 'gform__hint' });
     var filled = function () { return teams.filter(function (c) { return String(F.sc[c] || '').trim() !== ''; }); };
@@ -7399,7 +7438,7 @@
         chips.appendChild(h('button', { type: 'button', 'aria-pressed': String(!typed && F.win === c), disabled: typed, onclick: function () { F.win = F.win === c ? '' : c; F.dirty = true; paint(); } },
           c === '무' ? '무승부' : [teamDot(c), c + ' 승']));
       });
-      hint.textContent = typed ? '점수를 적었으니 이긴 팀은 점수로 정해져요(가장 높은 팀이 승, 같으면 무승부).' : '점수를 모르면 이긴 팀만 골라도 돼요.';
+      hint.textContent = typed ? '점수를 적었으니 이긴 팀은 점수로 정해져요(같으면 무승부).' : '점수를 모르면 이긴 팀만 골라도 돼요.';
     };
     var inputs = teams.map(function (c) {
       var inp = h('input', { type: 'number', inputmode: 'numeric', min: '0', max: '199', 'aria-label': c + ' 점수', placeholder: '점수' });   // 빈 칸 안내는 글자로("-" 는 21-18 처럼 적으라는 뜻으로 읽힌다)
@@ -7408,44 +7447,54 @@
       return h('label', null, h('span', null, teamDot(c), c), inp);
     });
     paint();
+    var name = gameName(q, n, multi);
     var save = function () {
       var f = filled(), bad = f.filter(function (c) { var v = String(F.sc[c]).trim(); return !/^\d{1,3}$/.test(v) || Number(v) > 199; });
       if (bad.length) { toast('점수는 0~199 숫자로 적어 주세요.'); return; }
-      if (f.length === 1) { toast(teams.length === 2 ? '두 팀 점수를 모두 적어 주세요. 모르면 비워 두고 이긴 팀만 골라 주세요.' : '점수는 뛴 팀 모두 적어 주세요. 모르면 모두 비워 두고 이긴 팀만 골라 주세요.'); return; }
+      if (f.length === 1) { toast('두 팀 점수를 모두 적어 주세요. 모르면 비워 두고 이긴 팀만 골라 주세요.'); return; }
       if (!f.length && !F.win) { toast('점수를 적거나 이긴 팀을 골라 주세요.'); return; }
-      var pay = { scores: {} }, words;
+      var pay = { teams: teams.slice(), scores: {} }, words;
       if (f.length) {
-        f.forEach(function (c) { pay.scores[c] = Number(String(F.sc[c]).trim()); });
-        words = gameWords(f, f.map(function (c) { return pay.scores[c]; }));
-        if (f.length < teams.length) words += ' (' + teams.filter(function (c) { return f.indexOf(c) < 0; }).join('·') + '은 쉰 팀)';
+        teams.forEach(function (c) { pay.scores[c] = Number(String(F.sc[c]).trim()); });
+        words = multi ? pay.scores[teams[0]] + ' : ' + pay.scores[teams[1]] : gameWords(teams, teams.map(function (c) { return pay.scores[c]; }));
       } else { pay.win = F.win === '무' ? '무승부' : F.win; words = gameWords(teams, null, F.win === '무' ? '' : F.win); }
-      if (x) { pay.id = x.id; pay.ver = F.ver; } else pay.expect = r.n;
-      gameCall('gameSave', pay, no + '번째 게임 · ' + words);
+      if (x) { pay.id = x.id; pay.ver = F.ver; } else pay.pexpect = q.games.length;
+      gameCall('gameSave', pay, name + ' · ' + words, key);
     };
-    var cancel = x || r.n ? h('button', { class: 'btn btn--ghost', type: 'button', text: '취소', onclick: function () { G.form = null; S.scroll = { mode: 'keep', y: scrollTop_() }; render(); } }) : null;
-    return h('div', { class: 'gform', id: 'gform' },
-      h('p', { class: 'gform__t' }, no + '번째 게임', h('small', { text: x ? '고치는 중' : r.n ? '새로 적는 중' : '보통 한 게임이면 여기만 적으면 돼요' })),
+    var cancel = first ? null : h('button', { class: 'btn btn--ghost', type: 'button', text: '취소', onclick: function () { delete gameForms(G)[key]; S.scroll = { mode: 'keep', y: scrollTop_() }; render(); } });
+    return h('div', { class: 'gform', 'data-key': key },
+      h('p', { class: 'gform__t' }, n + '번째 게임', h('small', { text: x ? '고치는 중' : !first ? '새로 적는 중' : multi ? '아직 안 적었어요' : '보통 한 게임이면 여기만 적으면 돼요' })),
       F.now ? h('p', { class: 'note gform__now', role: 'status', text: '방금 다른 분이 고친 값: ' + F.now + '. 내가 적은 값이 맞으면 [저장]을 한 번 더 눌러 주세요.' }) : null,
-      h('div', { class: 'gsc gsc--' + teams.length }, inputs),
-      teams.length === 3 ? h('p', { class: 'gform__fine', text: '세 팀이 한 게임(3파전)을 했으면 세 팀 점수를 모두 적어 주세요. 쉰 팀이 있으면 그 팀 칸만 비워 두세요.' }) : null,
+      h('div', { class: 'gsc gsc--2' }, inputs),
       hint, chips,
-      h('div', { class: 'gform__acts' + (cancel ? '' : ' is-one') }, h('button', { class: 'btn', type: 'button', text: no + '번째 게임 저장', onclick: save }), cancel),
+      h('div', { class: 'gform__acts' + (cancel ? '' : ' is-one') }, h('button', { class: 'btn', type: 'button', 'aria-label': name + ' 저장', text: (first && multi ? '' : n + '번째 게임 ') + '저장', onclick: save }), cancel),
       x && x.canDel ? h('p', { class: 'gform__del' }, h('button', { class: 'linkbtn', type: 'button', text: '이 게임 지우기', onclick: function () {
-        ask({ title: x.no + '번째 게임을 지울까요?', text: gameWords(x.t, x.s, x.win), ok: '지우기', danger: true }).then(function (yes) { if (yes) gameCall('gameDelete', { id: x.id }, '지웠어요'); });
+        ask({ title: name + '을 지울까요?', text: gameWords(x.t, x.s, x.win), ok: '지우기', danger: true }).then(function (yes) { if (yes) gameCall('gameDelete', { id: x.id }, '지웠어요', key); });
       } })) : null);
   }
-  /** 적힌 게임 한 판(보기): 팀마다 점수(없으면 이긴 팀만) · 내 승패 · 적은 사람 · [고치기] */
-  function gameCard(G, x) {
+  /** 적힌 게임 한 판(보기): 두 팀의 점수(없으면 이긴 팀만) · 내 승패 · 적은 사람 · [고치기]. 팀은 대진의 순서로 보여 준다 */
+  function gameCard(G, q, x, n, multi) {
     var mine = x.mine === 'w' ? '내 승' : x.mine === 'l' ? '내 패' : x.mine === 'd' ? '내 무' : '';
-    var draw = !x.win, tops = x.s ? x.t.filter(function (c, i) { return x.s[i] === Math.max.apply(null, x.s); }) : (x.win ? [x.win] : []);
-    return h('li', { class: 'gcard', 'aria-label': x.no + '번째 게임 ' + gameWords(x.t, x.s, x.win) + (x.s ? (x.win ? ', ' + x.win + ' 승' : ', 무승부') : '') },
-      h('p', { class: 'gcard__h' }, h('b', { text: x.no + '번째 게임' }), h('span', { class: 'gcard__res' + (draw ? ' is-draw' : '') }, draw ? '무승부' : [teamDot(x.win), x.win + ' 승'])),
-      h('div', { class: 'gcard__s gcard__s--' + x.t.length }, x.t.map(function (c, i) {
-        return h('span', { class: 'gcard__t' + (tops.indexOf(c) >= 0 && !draw ? ' is-win' : '') }, h('span', null, teamDot(c), c), h('b', { class: x.s ? '' : 'is-none', text: x.s ? String(x.s[i]) : (x.win === c ? '승' : draw ? '무' : '패') }));
+    var draw = !x.win, name = gameName(q, n, multi);
+    var pts = function (c) { return x.s[x.t.indexOf(c)]; };
+    return h('li', { class: 'gcard', 'aria-label': name + ' ' + (x.s ? q.t.map(function (c) { return c + ' ' + pts(c); }).join(' 대 ') + ', ' : '') + (x.win ? x.win + ' 승' : '무승부') },
+      h('p', { class: 'gcard__h' }, h('b', { text: n + '번째 게임' }), h('span', { class: 'gcard__res' + (draw ? ' is-draw' : '') }, draw ? '무승부' : [teamDot(x.win), x.win + ' 승'])),
+      h('div', { class: 'gcard__s gcard__s--2' }, q.t.map(function (c) {
+        return h('span', { class: 'gcard__t' + (x.win === c ? ' is-win' : '') }, h('span', null, teamDot(c), c), h('b', { class: x.s ? '' : 'is-none', text: x.s ? String(pts(c)) : (x.win === c ? '승' : draw ? '무' : '패') }));
       })),
       h('p', { class: 'gcard__m' }, mine ? h('span', { class: 'grow__me is-' + x.mine, text: mine }) : null,
         h('span', { text: (x.s ? '' : '점수 없이 적음 · ') + x.by + ' ' + x.at + (x.edited ? ' · ' + (x.editBy ? x.editBy + ' 고침' : '고침') : '') }),
-        x.canEdit ? h('button', { class: 'gcard__edit', type: 'button', 'aria-label': x.no + '번째 게임 ' + (x.s ? '고치기' : '점수 적기'), text: x.s ? '고치기' : '점수 적기 · 고치기', onclick: function () { gameEdit(x); } }) : null));
+        x.canEdit ? h('button', { class: 'gcard__edit', type: 'button', 'aria-label': name + ' ' + (x.s ? '고치기' : '점수 적기'), text: x.s ? '고치기' : '점수 적기 · 고치기', onclick: function () { gameEdit(x); } }) : null));
+  }
+  /** 경기 결과를 적는 법 한 줄(경기 기록 화면 · MVP 화면). voted: MVP 화면에서 방금 투표한 사람에게 붙이는 인사 */
+  function gamesLead(r, inMvp, voted) {
+    var multi = gamePairs(r).length > 1;
+    if (!r.n) return (voted ? '투표했어요. 오늘 경기 결과도 남겨 주세요. ' : '') + (multi
+      ? (inMvp ? '세 팀인 날은 두 팀씩 한 게임이에요. ' : '두 팀씩 한 게임이 한 칸이에요. ') + '아는 게임만 두 팀 점수를 적고 [저장]을 눌러 주세요(모르면 이긴 팀만).'
+      : inMvp ? '점수를 알면 팀마다 점수를, 모르면 이긴 팀만 골라 [저장]을 눌러 주세요.' : '게임마다 한 칸이에요. 점수를 알면 점수를, 모르면 이긴 팀만 골라 [저장]을 눌러 주세요.');
+    if (multi) return (inMvp ? '적힌 결과를 확인해 주세요. ' : '두 팀씩 한 게임이 한 칸이에요. ') + '비어 있는 게임은 아는 분이 채우고, 틀린 점수는 그 게임의 [고치기]에서 바로잡아 주세요.';
+    return inMvp ? '적힌 결과를 확인해 주세요. 점수가 비었거나 틀렸으면 그 게임의 [고치기]에서 적고, 한 게임을 더 했을 때만 [게임 추가]를 눌러 주세요.'
+      : '게임마다 한 칸이에요. 점수는 그 게임의 [고치기]에서 적고, 한 게임을 더 했을 때만 아래 [게임 추가]를 눌러 주세요.';
   }
   function renderGames() {
     var G = S.games, r = G.r;
@@ -7453,12 +7502,12 @@
     var p = h('section', { class: 'panel' });
     root.appendChild(p);
     p.appendChild(shareBar('games=' + r.date));
-    if (r.canRecord) p.appendChild(h('p', { class: 'fine', style: 'margin:0 0 10px', text: r.n ? '게임마다 한 칸이에요. 점수는 그 게임의 [고치기]에서 적고, 한 게임을 더 했을 때만 아래 [게임 추가]를 눌러 주세요.' : '게임마다 한 칸이에요. 점수를 알면 점수를, 모르면 이긴 팀만 골라 [저장]을 눌러 주세요.' }));
+    if (r.canRecord) p.appendChild(h('p', { class: 'fine', style: 'margin:0 0 10px', text: gamesLead(r, false) }));
     gamesBody(p, G, false);
     mount(root);
   }
   /** 경기 기록의 몸통. 경기 기록 화면과 MVP 화면이 함께 쓴다. inMvp: MVP 화면 안에 넣는 경우
-   *  게임마다 칸 하나: 적힌 게임은 결과와 [고치기], 적는 게임은 팀마다 점수 칸. 게임을 더하는 것은 따로 있는 [게임 추가] 단추로만(점수를 적으려다 게임이 늘어나지 않게) */
+   *  대진마다(세 팀인 날은 셋) 게임을 한 칸씩: 적힌 게임은 결과와 [고치기], 아직 안 적힌 대진은 1번째 게임을 적는 칸. 같은 두 팀이 한 게임을 더 했을 때만 [게임 추가](점수를 적으려다 게임이 늘어나지 않게) */
   function gamesBody(p, G, inMvp, sidesOpen) {
     var r = G.r;
     var sides = function (open) {
@@ -7475,9 +7524,7 @@
       return;
     }
     gameFormCheck(G);
-    if (!G.form && r.canRecord && !r.n) G.form = { id: 'new', win: '', sc: {}, dirty: false };   // 아직 적힌 게임이 없으면 1번째 게임 칸을 바로 보여 준다
-    if (G.form && !r.canRecord) G.form = null;
-    var F = G.form;
+    var F = gameForms(G), pairs = gamePairs(r), multi = pairs.length > 1, room = r.canRecord && r.n < r.max, adds = 0;
     var clearAll = function () {
       ask({ title: '적힌 ' + r.n + '게임을 모두 지울까요?', text: '이 날의 게임 기록이 모두 사라지고 되돌릴 수 없어요. 잘못 적힌 기록을 치우고 다시 적을 때 쓰세요.', ok: '모두 지우기', danger: true })
         .then(function (yes) { if (yes) gameCall('gamesClear', { expect: r.n }, '모두 지웠어요. 다시 적어 주세요'); });
@@ -7486,23 +7533,36 @@
       p.appendChild(h('p', { class: 'note gmany' }, '게임이 ' + r.n + '개 적혀 있어요. 점수를 적으려다 잘못 늘어난 기록이면 ',
         r.canClear ? [h('button', { class: 'linkbtn', type: 'button', text: '모두 지우고 다시 적기', onclick: clearAll }), '를 눌러 주세요.'] : '운영진에게 알려 주세요(운영진이 한 번에 지울 수 있어요).'));
     }
-    if (r.n >= 2) {                                                            // 두 게임 이상일 때만: 이긴 게임 수(점수와 헷갈리지 않게 작은 글씨 한 줄)
-      var order = gameOrder(r.table.map(function (t) { return t.team; }));
-      p.appendChild(h('p', { class: 'gsum', 'aria-label': '이긴 게임 수' }, h('b', { text: '게임 전적' }), order.map(function (c) {
-        var t = r.table.filter(function (x) { return x.team === c; })[0];
-        return h('span', null, teamDot(c), c + ' ' + t.w + '승' + (t.d ? ' ' + t.d + '무' : ''));
+    if (r.n >= 2) {                                                            // 두 게임 이상일 때만: 팀마다 이긴 게임 · 진 게임 수(점수와 헷갈리지 않게 작은 글씨 한 줄). 순서는 많이 이긴 팀부터
+      p.appendChild(h('p', { class: 'gsum', 'aria-label': '오늘 게임 전적' }, h('b', { text: '게임 전적' }), r.table.map(function (t) {
+        return h('span', null, teamDot(t.team), t.team + ' ' + t.w + '승 ' + t.l + '패' + (t.d ? ' ' + t.d + '무' : ''));
       })));
     }
-    if (r.n) p.appendChild(h('ul', { class: 'gcards' }, r.games.map(function (x) { return F && F.id === x.id ? h('li', { class: 'gcard gcard--edit' }, gameForm(G, x)) : gameCard(G, x); })));
-    if (F && F.id === 'new') p.appendChild(gameForm(G, null));
-    else if (r.canRecord && r.n && r.n < r.max && !F) {
-      p.appendChild(h('div', { class: 'gadd' },
-        h('button', { class: 'btn btn--ghost', type: 'button', text: '+ ' + (r.n + 1) + '번째 게임 추가', onclick: function () {
-          G.form = { id: 'new', win: '', sc: {}, dirty: false }; S.scroll = { mode: 'keep', y: scrollTop_() }; render();
-          var el = document.getElementById('gform'); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'center' });
-        } }),
-        h('p', { class: 'fine', text: '오늘 한 게임을 더 했을 때만 눌러 주세요. 점수는 위 게임의 [고치기]에서 적어요.' })));
-    }
+    pairs.forEach(function (q) {
+      var nk = 'new:' + q.key;
+      var box = multi ? h('section', { class: 'gmatch', 'data-pair': q.key, 'aria-label': q.t[0] + ' 대 ' + q.t[1] },
+        h('h3', { class: 'gmatch__h' }, h('span', null, teamDot(q.t[0]), q.t[0]), h('i', { text: 'vs' }), h('span', null, teamDot(q.t[1]), q.t[1]))) : p;
+      if (!q.games.length && room && !F[nk]) F[nk] = { at: 0, win: '', sc: {}, dirty: false };   // 아직 아무도 적지 않은 대진: 1번째 게임 칸을 바로 보여 준다
+      if (q.games.length) box.appendChild(h('ul', { class: 'gcards' }, q.games.map(function (x, i) {
+        return F[x.id] ? h('li', { class: 'gcard gcard--edit' }, gameForm(G, q, x, i + 1, multi)) : gameCard(G, q, x, i + 1, multi);
+      })));
+      if (F[nk]) box.appendChild(gameForm(G, q, null, q.games.length + 1, multi));
+      else if (!q.games.length) box.appendChild(h('p', { class: 'gnone', text: '적힌 결과가 없어요.' }));
+      else if (room) {
+        adds++;
+        var addIt = function () {
+          F[nk] = { at: q.games.length, win: '', sc: {}, dirty: false }; S.scroll = { mode: 'keep', y: scrollTop_() }; render();
+          var el = [].slice.call(document.querySelectorAll('.gform')).filter(function (e) { return e.getAttribute('data-key') === nk; })[0];
+          if (el && el.scrollIntoView) el.scrollIntoView({ block: 'center' });
+        };
+        box.appendChild(multi
+          ? h('p', { class: 'gadd gadd--in' }, h('button', { class: 'linkbtn', type: 'button', 'aria-label': q.t[0] + ' 대 ' + q.t[1] + ' ' + (q.games.length + 1) + '번째 게임 추가', text: '+ ' + (q.games.length + 1) + '번째 게임 추가', onclick: addIt }))
+          : h('div', { class: 'gadd' }, h('button', { class: 'btn btn--ghost', type: 'button', text: '+ ' + (q.games.length + 1) + '번째 게임 추가', onclick: addIt }),
+              h('p', { class: 'fine', text: '오늘 한 게임을 더 했을 때만 눌러 주세요. 점수는 위 게임의 [고치기]에서 적어요.' })));
+      }
+      if (multi) p.appendChild(box);
+    });
+    if (multi && adds) p.appendChild(h('p', { class: 'fine gadd__fine', text: '[게임 추가]는 같은 두 팀이 한 게임을 더 했을 때만 눌러 주세요. 점수는 그 게임의 [고치기]에서 적어요.' }));
     if (!r.canRecord && r.why) p.appendChild(h('p', { class: 'note', style: 'margin:10px 0 0', text: r.why }));
     if (r.canClear) p.appendChild(h('p', { class: 'gclear' }, h('button', { class: 'linkbtn', type: 'button', text: '이 날 게임 기록 모두 지우기 (운영진)', onclick: clearAll })));
     if (r.mode && !inMvp) p.appendChild(sides(false));

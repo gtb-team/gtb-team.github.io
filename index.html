@@ -852,6 +852,13 @@
   .deskmake > summary { color: var(--sat); }
   .deskmake { margin-top: -4px; border-top: 0; }
   .deskfold { margin-top: 14px; }
+  .dirbox { margin: 0 0 14px; padding: 12px; border: 1px solid var(--sun); border-radius: 12px; }
+  .dirbox h3 { margin: 0 0 6px; font-size: 15px; font-weight: 800; }
+  .dirbox p { margin: 0 0 8px; font-size: 13.5px; }
+  .dirbox ol { margin: 0 0 8px; padding: 0 0 0 20px; font-size: 13.5px; }
+  .dirbox li + li { margin-top: 5px; }
+  .dirbox .pair { margin-top: 10px; }
+  .dirbox .pair .btn { flex: 1; margin: 0; text-align: center; text-decoration: none; }
   .deskfoot { margin: 12px 0 0 !important; color: var(--ink-2); }
   .psum.psum--3 { grid-template-columns: 1.5fr 1fr 1fr; }
   .psum--3 b { white-space: nowrap; }
@@ -1310,7 +1317,7 @@
   var KEY = REMOTE ? 'gtb.token' : 'moim.session.v1';
   var TRIED = 'gtb.autoTried';                 // 이번 접속에서 카카오 자동 로그인을 이미 시도했는지(반복 방지)
   var FASTKEY = 'gtb.fast';                    // 빠른 읽기(Cloudflare Worker) 주소. Apps Script 가 알려 주면 기억해 둔다
-  var GAS_DIRECT = { myBill: 1, payState: 1, paySave: 1, logState: 1, depositApply: 1, depositSwitch: 1 };      // 구글 쪽 시트(정산 · 신청로그)를 읽어야 답할 수 있는 요청
+  var GAS_DIRECT = { myBill: 1, payState: 1, paySave: 1, logState: 1, dirCheck: 1, depositApply: 1, depositSwitch: 1 };      // 구글 쪽 시트(정산 · 신청로그 · 회원현황)를 읽어야 답할 수 있는 요청
   var READ_FAST = { state: 1, moreEvents: 1, draftState: 1, teamsState: 1, teamsCheck: 1, mvpState: 1, freethrowRank: 1, rankState: 1, contactOne: 1, contacts: 1, rateList: 1 };
   function fastUrl() { try { return REMOTE ? (window.localStorage.getItem(FASTKEY) || '') : ''; } catch (e) { return ''; } }
   function rememberFast(u) {
@@ -3590,7 +3597,7 @@
       tip: '게스트 방에서 비회원이 직접 신청한 내역이에요(내일 모임만, 입금 확인 후 참석 확정). 게스트 페이지 주소: https://gtb-team.github.io/guest.html' },
     dep: { t: '입금 자동확인', view: depositView,
       tip: '계좌로 들어온 입금(페이액션 알림 메일)을 월회비 · 정산 납부 · 기타 항목(유니폼·타월·회식 등)으로 자동 분류해요. 입금자명 약속: 월회비 = 이름+월(홍길동1), 정산 = 이름+월+참석(홍길동12참석), 기타 = 이름+항목(홍길동유니폼). 약속대로 안 적어도 이름과 금액으로 맞춰 보고, 못 맞춘 것만 [확인 필요]에서 연결해요. 정산 납부로 연결한 돈은 정산 시트의 납부 칸에 저절로 적히니 [납부 적기]에서 또 적지 마세요.' },
-    fill: { t: '회원현황에서 빈칸 채우기', view: fillView },
+    fill: { t: '회원현황과 빈칸 맞추기', view: fillView },
     past: { t: '지난 이벤트', view: pastView },
     help: { t: '시트에서 하는 일', view: helpView }
   };
@@ -3720,7 +3727,7 @@
     return h('section', { class: 'panel' }, h('h2', { text: '시트에서 하는 일' }),
       h('p', { text: '자주 하는 일은 이제 운영진 메뉴에서 다 할 수 있어요. 시트에서 직접 고쳐도 몇 초 뒤 앱에 반영돼요.' }),
       h('h3', { text: '운영진 메뉴에서 되는 일' }),
-      list([['회원 관리', '이름, 연락처, 년생, 생일, 키, 포지션, 정산 이름, 운영진 지정, 후순위, 이용 중지'], ['모임 관리', '모임 만들기, 제목·정원·장소·메모 고치기, 취소, 다시 열기'], ['납부 적기', '정산 시트의 납부 칸'],
+      list([['회원 관리', '이름, 연락처, 년생, 생일, 키, 포지션(회원현황 파일에도 함께 적힘), 정산 이름, 운영진 지정, 후순위, 이용 중지'], ['모임 관리', '모임 만들기, 제목·정원·장소·메모 고치기, 취소, 다시 열기'], ['납부 적기', '정산 시트의 납부 칸'],
         ['요금 · 시간 설정', '참석비, 월회비, 마감 시각, 게스트 규칙'], ['신청 · 취소 기록', '누가 언제 신청하고 취소했는지']]),
       h('h3', { text: '시트에서만 되는 일' }),
       list([['정산 (월) 시트', '금액이나 횟수를 손으로 고치기, 그 달만 이름·등급·지정요일 바꾸기'], ['정산조정 탭', '벌금·환불처럼 따로 더하고 뺄 금액'], ['회원현황 파일', '주소, 직업, 등번호, 사진, 탈퇴·휴면 정리'],
@@ -3759,24 +3766,29 @@
     return box;
   }
 
-  /* ---------- 운영진: 회원 명부에서 연락처·년생 연결 ---------- */
+  /* ---------- 운영진: 앱과 회원현황 파일의 빈칸을 서로 채우기 ---------- */
   function fillView() {
-    function run() {
-      if (document.body.classList.contains('is-busy')) return;
-      setBusy(true);
-      call('adminFill').then(function (r) {
-        setBusy(false);
-        ask({ title: '명부와 연결했어요', ok: false, cancel: '확인',
-          text: '연락처 ' + r.phones + '칸, 년생 ' + r.years + '칸, 생일 ' + (r.bdays || 0) + '칸을 회원현황과 연결했어요. 회원현황이 바뀌면 이 칸들도 저절로 바뀌어요.'
-            + (r.heights || r.spots ? '\n비어 있던 키 ' + r.heights + '칸, 포지션 ' + r.spots + '칸은 회원현황의 값을 적어 넣었어요.' : '')
-            + (r.manual ? '\n직접 다른 값을 적어 둔 ' + r.manual + '칸은 그대로 뒀어요.' : '')
-            + (r.unmatched.length ? '\n\n회원현황에서 찾지 못했거나 동명이인이라 비워 둔 회원 ' + r.unmatched.length + '명\n' + r.unmatched.slice(0, 20).join(', ') + '\n[회원 관리]에서 직접 적어 주세요.' : '') });
-      }, function (err) { setBusy(false); if (!handleAuth(err)) ask({ title: '채우지 못했어요', text: err.message || '', ok: false, cancel: '확인' }); });
-    }
-    admFresh();
-    return h('section', { class: 'panel' }, h('h2', { text: '회원현황에서 빈칸 채우기' }),
-      h('p', { text: '회원현황 파일에서 같은 이름을 찾아 연락처 · 년생 · 생일을 이어 주고, 비어 있는 키 · 포지션을 채워요. 이어 둔 칸은 회원현황이 바뀌면 저절로 바뀌어요. 다른 값을 직접 적어 둔 칸은 건드리지 않아요. 새로 가입하는 회원은 저절로 이렇게 되니, 회원현황에 여러 명을 한꺼번에 적었을 때만 누르면 돼요.' }),
-      h('button', { class: 'btn btn--ghost', type: 'button', text: '빈칸 채우기', onclick: run }));
+    if (admFresh()) S.fillR = null;
+    var box = h('section', { class: 'panel' }, h('h2', { text: '회원현황과 빈칸 맞추기' }),
+      h('p', { text: '앱의 빈칸은 회원현황 값으로, 회원현황의 빈칸은 앱 값으로 채워요(연락처 · 년생 · 생일 · 키 · 포지션). 두 곳에 서로 다르게 적힌 값은 바꾸지 않고 아래에 알려 드려요.' }),
+      h('p', { class: 'fine', style: 'color:var(--ink-2)', text: '새로 가입한 회원과 앱에서 고친 값은 저절로 맞춰져요. 회원현황에 여러 명을 한꺼번에 적었을 때나, 두 곳의 값이 같은지 보고 싶을 때 누르세요.' }),
+      h('button', { class: 'btn', type: 'button', text: '빈칸 맞추기', onclick: function () { deskCall('adminFill', {}, function (r) { S.fillR = r; S.mem = null; redraw(); toast('빈칸을 맞췄어요'); }); } }));
+    var r = S.fillR, k = r && r.back;
+    if (!r) return box;
+    var cells = function (list) { return list.filter(function (x) { return x[1]; }).map(function (x) { return x[0] + ' ' + x[1]; }).join(' · '); };
+    var mine = cells([['키', r.heights], ['포지션', r.spots]]);
+    var why = { API: '아직 켜지 않아 회원현황 파일에는 적지 못했어요. [회원 관리] 위쪽 안내대로 한 번만 켜 주세요.', OFF: '', PERM: '회원현황 파일을 고칠 권한이 없어 적지 못했어요.', LAYOUT: DIR_SAY.LAYOUT, MOVED: '적는 사이에 누가 회원현황을 고쳤어요. 한 번 더 눌러 주세요.' };
+    var rows = function (title, note, list, sub) {
+      return !list.length ? null : h('details', { class: 'fold deskfold', open: 'open' }, h('summary', null, title, h('small', { class: 'is-todo', text: list.length + '명' })), h('p', { class: 'fine', text: note }),
+        list.map(function (x) { return h('button', { class: 'mrow', type: 'button', onclick: function () { openMember(x.id); } }, h('span', { class: 'mrow__top' }, h('b', { text: x.name })), h('span', { class: 'mrow__sub', text: sub(x) })); }));
+    };
+    add(box, [h('ul', { class: 'result', style: 'margin-top:14px' },
+      h('li', null, h('b', { text: '앱' }), ' ' + (mine ? mine + '칸을 회원현황 값으로 채웠어요.' : '새로 채울 키 · 포지션 칸이 없어요.') + ' 연락처 · 년생 · 생일은 회원현황과 이어져 있어요.'),
+      k && !(k.err === 'OFF') ? h('li', null, h('b', { text: '회원현황 파일' }), ' ' + (k.err ? why[k.err] || '구글이 잠시 답하지 않아 적지 못했어요. 조금 뒤에 다시 눌러 주세요.' : k.n ? k.who + '명의 빈칸 ' + k.n + '개를 앱 값으로 채웠어요.' : '새로 채울 빈칸이 없어요.')) : null),
+      k ? rows('값이 서로 다른 회원', '이름을 누르면 어느 쪽 값으로 맞출지 고를 수 있어요.', k.diff, function (x) { return x.what.join(' · ') + ' 다름'; }) : null,
+      k && !k.err ? rows('회원현황에서 찾지 못한 회원', '이름이 다르게 적혔거나 아직 없는 회원이에요.', k.none, function (x) { return x.why || '회원현황에 이 이름이 없어요'; })
+        : r.unmatched.length ? h('p', { class: 'fine', style: 'color:var(--ink-2)', text: '회원현황에서 찾지 못했거나 동명이인이라 비워 둔 회원 ' + r.unmatched.length + '명: ' + r.unmatched.slice(0, 20).join(', ') }) : null]);
+    return box;
   }
 
   /* ---------- 운영진: 선수 정보 ----------
@@ -7579,6 +7591,32 @@
   function comma(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
   function mdw(s) { var p = ymd(s); return p.m + '/' + p.d + '(' + DOW[p.dow] + ')'; }                  // 2027-01-01 → 1/1(금)
 
+  /* ----- 회원현황 파일과의 연결 ----- */
+  var DIR_SAY = {
+    PERM: '참석관리 시트 주인 계정에 회원현황 파일을 고칠 권한이 없어요. 회원현황 파일의 [공유]에서 그 계정을 편집자로 넣어 주세요. 넣고 나면 밀린 것까지 이어서 적어요.',
+    GONE: '회원현황 파일을 찾지 못했어요. 참석관리 시트 [설정] 탭에 적힌 회원명부 시트 주소를 확인해 주세요.',
+    LAYOUT: '회원현황 파일의 칸 순서가 바뀐 것 같아 적기를 멈췄어요. 이름 · 연락처 · 신장 · 포지션 · 생년 · 생일 칸을 원래 자리로 돌려놓으면 밀린 것까지 이어서 적어요.',
+    BUSY: '구글이 잠시 답하지 않아 아직 적지 못한 것이 있어요. 5분마다 저절로 다시 해요.'
+  };
+  /** 적지 못하고 있을 때만 나오는 상자: 까닭과 할 일 */
+  function dirBox(f) {
+    if (!f.on || f.ok || f.code === 'WAIT') return null;
+    var again = h('button', { class: 'btn btn--ghost', type: 'button', text: '다시 확인', onclick: function () {
+      deskCall('dirCheck', {}, function (r) {
+        if (S.mem) S.mem.file = r;
+        redraw();
+        toast(r.ok ? (r.n ? '이어졌어요. 밀린 ' + r.n + '칸도 적었어요.' : '회원현황 파일과 이어졌어요.') : r.code === 'API' ? '아직 켜지지 않았어요. 켠 뒤 1~2분 걸릴 수 있어요.' : '아직 적지 못하고 있어요.', 4200);
+      });
+    } });
+    if (f.code !== 'API') return h('section', { class: 'dirbox' }, h('h3', { text: '회원현황 파일에 적지 못하고 있어요' }), h('p', { text: DIR_SAY[f.code] || DIR_SAY.BUSY }), h('div', { class: 'pair' }, again));
+    var url = /^https:\/\/console\.(developers|cloud)\.google\.com\//.test(f.url) ? f.url : 'https://console.cloud.google.com/apis/library/sheets.googleapis.com';
+    return h('section', { class: 'dirbox' }, h('h3', { text: '회원현황 파일에도 적히게 한 번만 켜 주세요' }),
+      h('ol', null, h('li', { text: '[구글에서 켜기]를 눌러 시트 주인인 GTB 구글 계정으로 로그인해요. 컴퓨터가 편해요.' }), h('li', { text: '"Google Sheets API" 화면의 파란 [사용] 단추를 눌러요. 돈은 들지 않아요.' }), h('li', { text: '1~2분 뒤 여기서 [다시 확인]을 눌러요.' })),
+      h('p', { class: 'fine', text: '켜기 전에 고친 것도 켜고 나면 모두 적혀요.' }),
+      h('div', { class: 'pair' }, h('a', { class: 'btn', href: /KAKAOTALK/i.test(navigator.userAgent) ? 'kakaotalk://web/openExternal?url=' + encodeURIComponent(url) : url, target: '_blank', rel: 'noopener noreferrer', text: '구글에서 켜기' }), again),
+      h('button', { class: 'linkbtn', type: 'button', text: '주소 복사(컴퓨터에서 열 때)', onclick: function () { copyText(url, '주소를 복사했어요. 컴퓨터의 인터넷 창에 붙여 넣으세요.'); } }));
+  }
+
   /* ----- 회원 관리 ----- */
   var NEED_WORD = { name: '이름 뒤에 번호가 붙어 있음', phone: '연락처 없음', year: '년생 없음', bday: '생일 없음', h: '키 없음', pos: '포지션 없음' };
   function needText(x) { return x.need.map(function (k) { return NEED_WORD[k]; }).join(' · '); }
@@ -7597,6 +7635,8 @@
     if (!S.memF) S.memF = rows.some(function (x) { return x.need.indexOf('name') >= 0 || (x.kind === 'new' && x.need.length); }) ? 'fix' : 'all';        // 신입의 빈칸이 있으면 그것부터
     var find = h('input', { type: 'search', class: 'rate-search', placeholder: '이름으로 찾기', value: S.memQ || '', 'aria-label': '이름으로 찾기' });
     var list = h('div', { class: 'mlist' });
+    var file = R.file || { on: false, miss: [] }, fbox = dirBox(file);
+    if (fbox) box.appendChild(fbox);
     box.appendChild(find);
     box.appendChild(chipRow(F, S.memF, function (k) { S.memF = k; S.memQ = ''; redraw(); }, '회원 고르기'));
     box.appendChild(list);
@@ -7626,7 +7666,14 @@
     find.addEventListener('input', function () { S.memQ = find.value; paint(); });
     paint();
     if (S.memF === 'fresh' || S.memF === 'rest') box.appendChild(h('p', { class: 'fine deskfoot', text: S.memF === 'fresh' ? '가입한 지 ' + R.newDays + '일 안 된 회원이에요.' : '마지막으로 나온 지 ' + Math.round(R.dormantDays / 7) + '주가 넘었거나 나온 기록이 없는 회원이에요. 출석은 앱에 기록이 남은 ' + dots(R.since) + '부터 셌어요.' }));
-    box.appendChild(h('p', { class: 'fine deskfoot', text: '여기서 고친 내용은 참석관리 시트의 [회원] 탭에 저장돼요. 회원현황 파일은 바뀌지 않아요.' }));
+    if (file.on && file.miss.length) {
+      box.appendChild(h('details', { class: 'fold deskfold' }, h('summary', null, '회원현황에 적지 못한 회원', h('small', { class: 'is-todo', text: file.miss.length + '명' })),
+        h('p', { class: 'fine', text: '앱에는 저장됐지만 회원현황 파일의 어느 줄에 적을지 정하지 못했어요. 회원현황에서 이름이나 연락처를 바로잡은 뒤, 회원을 눌러 [다시 적기]를 눌러 주세요.' }),
+        file.miss.map(function (x) { return h('button', { class: 'mrow', type: 'button', onclick: function () { openMember(x.id); } }, h('span', { class: 'mrow__top' }, h('b', { text: x.name })), h('span', { class: 'mrow__sub' }, h('em', { class: 'is-warn', text: x.why }))); })));
+    }
+    box.appendChild(h('p', { class: 'fine deskfoot', text: file.on && file.ok ? '여기서 고친 이름 · 연락처 · 년생 · 생일 · 키 · 포지션은 참석관리 시트와 회원현황 파일에 함께 적혀요.'
+      : file.on ? '여기서 고친 내용은 참석관리 시트의 [회원] 탭에 저장돼요. 회원현황 파일에는 아직 적히지 않아요' + (fbox ? '(위 안내를 봐 주세요).' : '(몇 분 안에 저절로 이어져요).')
+      : '여기서 고친 내용은 참석관리 시트의 [회원] 탭에 저장돼요. 회원현황 파일은 바뀌지 않아요.' }));
     var note = h('textarea', { rows: '4', maxlength: '600', placeholder: '예: 처음 오시면 운영진을 찾아 주세요. 주차는 건물 뒤편이에요.' });
     note.value = (d.guide && d.guide.note) || '';
     box.appendChild(h('details', { class: 'fold deskfold' }, h('summary', null, '신입에게 보이는 안내', h('small', { text: note.value ? '적혀 있음' : '비어 있음' })),
@@ -7677,8 +7724,15 @@
       ['pos', 'bill', 'staff', 'pen'].forEach(function (k) { if (v[k] !== one[k]) put(k, one[k], v[k]); });
       return n ? set : null;
     };
-    function send(set, msg, close) {
-      deskCall('memberSave', { id: one.id, set: set }, function (r) { S.mem = r.list; S.contacts = {}; keepRange(r.state); close(); redraw(); toast(msg); });
+    function send(set, msg, close, dirKeys) {
+      deskCall('memberSave', dirKeys ? { id: one.id, set: set, dir: dirKeys } : { id: one.id, set: set }, function (r) {
+        S.mem = r.list; S.contacts = {}; keepRange(r.state);
+        if (S.fillR && S.fillR.back) ['diff', 'none'].forEach(function (k) { S.fillR.back[k] = S.fillR.back[k].filter(function (x) { return x.id !== one.id; }); });      // [빈칸 맞추기] 결과에서 방금 맞춘 회원을 뺀다
+        close(); redraw(); toast(msg);
+        if (dirKeys) window.setTimeout(function () {                              // 회원현황에는 2~3초 뒤에 적힌다: 그 결과(못 적은 까닭)를 목록에 반영한다
+          if (S.tab === 'admin' && S.adm === 'members' && !document.querySelector('.modal')) call('memberList').then(function (x) { S.mem = x; if (S.adm === 'members' && !document.querySelector('.modal')) redraw(); }, function () {});
+        }, 6000);
+      });
     }
     function bad(el, msg) { toast(msg); el.focus(); }
     function save(close) {
@@ -7703,10 +7757,26 @@
     var notes = [], other = [];
     if (one.clean) notes.push('이름 뒤에 붙은 번호를 떼어 연락처로 옮겨 두었어요. [저장]을 누르면 바뀌어요.');
     if (mark.h || mark.pos) notes.push('비어 있던 ' + [mark.h ? '키' : '', mark.pos ? '포지션' : ''].filter(String).join(' · ') + '는 회원현황에 적힌 값을 넣어 두었어요.');
-    if (one.h && dir.h && dir.h !== one.h) other.push('키 ' + dir.h);
-    if (dir.phone && dir.phone !== one.phone) other.push('연락처 ' + dir.phone);
-    if (dir.year && dir.year !== one.year) other.push(dir.year + '년생');
-    if (dir.bday && dir.bday !== one.bday) other.push('생일 ' + Number(dir.bday.slice(0, 2)) + '/' + Number(dir.bday.slice(3)));
+    // 회원현황에 다르게 적힌 칸. 방금 앱에서 적어 보낸 칸은 뺀다(불러온 사본에는 조금 늦게 들어온다)
+    var file = one.file || {}, wrote = one.wrote || [], apart = [], unlike = function (k, text) { if (wrote.indexOf(k) < 0) { apart.push(k); other.push(text); } };
+    if (one.h && dir.h && dir.h !== one.h) unlike('h', '키 ' + dir.h);
+    if (one.pos && dir.pos && String(dir.pos).charAt(0) !== one.pos.charAt(0)) unlike('pos', '포지션 ' + String(dir.pos).charAt(0) + '번');
+    if (dir.phone && dir.phone !== one.phone) unlike('phone', '연락처 ' + dir.phone);
+    if (dir.year && dir.year !== one.year) unlike('year', dir.year + '년생');
+    if (dir.bday && dir.bday !== one.bday) unlike('bday', '생일 ' + Number(dir.bday.slice(0, 2)) + '/' + Number(dir.bday.slice(3)));
+    var kept = function (go) { return function () { if (JSON.stringify(cur()) !== first) { toast('고친 내용을 먼저 저장해 주세요.'); return; } go(); }; };
+    var more = function (text, msg, keys) { return h('button', { class: 'linkbtn', type: 'button', text: text, onclick: kept(function () { send({}, msg, close, keys); }) }); }, addLine = file.there ? null : more('새 줄로 넣기', '회원현황에 새 줄로 넣어요', ['add']);
+    var differ = !other.length ? null : h('p', { class: 'fine deskwant' }, '회원현황에 적힌 값: ' + other.join(' · ') + ' ',
+      h('button', { class: 'linkbtn', type: 'button', text: '옮겨 적기', onclick: function () {
+        var on = function (k) { return apart.indexOf(k) >= 0; };
+        if (on('h')) tall.value = String(dir.h); if (on('phone')) phone.value = dir.phone; if (on('year')) year.value = dir.year; if (on('bday')) { bday.value = dir.bday.replace('-', ''); showB(); }
+        if (on('pos')) { var q = String(dir.pos).split('/'); p1.value = q[0]; p2.value = q[1] || ''; }
+      } }),
+      file.on && file.ok ? more('회원현황을 앱 값으로', '회원현황도 앱의 값으로 맞춰요', apart) : null);
+    var lost = !(file.on && file.ok) || one.st ? null
+      : file.miss ? h('p', { class: 'fine deskwant' }, file.miss + '. ', more('다시 적기', '회원현황에 다시 적어 볼게요', ['phone', 'year', 'bday', 'h', 'pos']), addLine)
+      : file.there ? null : file.fresh ? h('p', { class: 'fine deskwant', text: '회원현황 파일에 아직 없는 회원이에요. 고쳐서 저장하면 맨 아래에 새 줄로 적혀요.' })
+      : h('p', { class: 'fine deskwant' }, '회원현황 파일에서 찾지 못한 회원이에요. ', addLine);
     var wp = want.pos && want.pos !== one.pos ? want.pos : '', wh = want.h && want.h !== one.h ? want.h : 0;
     var mine = wp || wh ? h('p', { class: 'fine deskwant' }, '본인이 [내 프로필]에 적은 값: ' + [wh ? wh + 'cm' : '', wp ? '희망 ' + wp + '번' : ''].filter(String).join(' · ') + ' ',
       h('button', { class: 'linkbtn', type: 'button', text: '옮겨 적기', onclick: function () { if (wh) tall.value = String(wh); if (wp) { var q = wp.split('/'); p1.value = q[0]; p2.value = q[1] || ''; } } })) : null;
@@ -7716,7 +7786,7 @@
       field('이름', name), field('연락처', phone),
       h('div', { class: 'row2' }, field('년생', year), field('생일(월일)', bday, bHint)),
       h('div', { class: 'row3' }, field('키', tall), field('포지션', p1), field('부 포지션', p2)),
-      mine, other.length ? h('p', { class: 'fine deskwant', text: '회원현황에 적힌 값: ' + other.join(' · ') }) : null,
+      mine, differ, lost,
       h('details', { class: 'fold mmore' }, h('summary', null, '더 보기', h('small', { text: '운영진 · 후순위 · 정산 이름 · 이용 중지' })),
         h('label', { class: 'check' }, staff, h('span', null, '운영진', h('small', { text: one.owner ? '방장 계정이라 바꿀 수 없어요' : one.self ? '내 권한은 다른 운영진이 바꿀 수 있어요' : '참석비 무료 · 운영진 메뉴 사용' }))),
         h('label', { class: 'check' }, pen, h('span', null, '신청 순번을 맨 뒤로(후순위)', h('small', { text: '회비를 안 낸 회원에게 써요' }))),

@@ -636,6 +636,8 @@
   .grsub { margin: 18px 0 2px; font-size: 15px; font-weight: 800; }
   .grday { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px 10px; padding: 10px 0; border-top: 1px solid var(--line); }
   .grsub + .grday, .grsub + .dep { border-top: 0; }
+  .gguide__img { display: block; margin: 8px 0 6px; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--note-bg, #f3f5f8); }
+  .gguide__img img { display: block; width: 100%; height: auto; }
   .grday__when { font-weight: 800; }
   .grday__tag { margin-left: 6px; padding: 1px 7px; border-radius: 999px; background: var(--note-bg); font-size: 12px; font-weight: 700; color: var(--ink-2); }
   .grday__ctl { display: flex; align-items: center; gap: 8px; }
@@ -3624,7 +3626,7 @@
     gprof: { t: '게스트 선수 정보', view: profileView,
       tip: '게스트의 포지션(1~5)·키와 공격·수비·활동량(0~5)을 보고 고쳐요. 운영진만 볼 수 있어요. 팀 구성 화면에서도 바로 넣을 수 있고, 점수를 안 넣으면 2.5점으로 계산해요. 회원의 포지션·키는 [선수 평가 · 키 · 포지션]에서 고쳐요. 최근 60일 명단에 나온 게스트와 저장된 게스트가 나와요. 게스트 방 형식 이름(실명/키/포지션/나이)은 키·포지션을 이름에서 미리 채워요. 공격·수비·활동량(3 = 모임 평균)은 세 칸을 모두 적거나 모두 비워요. 적어 두면 같은 게스트가 다시 올 때 그대로 써요(이름 뒤 나이·포지션 글자가 달라져도 실명으로 찾아요). 흐린 숫자는 예전에 넣은 점수예요.' },
     guest: { t: '게스트 신청', view: guestAdminView,
-      tip: '게스트 방에 [게스트 방 링크]를 올리면 비회원이 내일 모임에 직접 신청해요. 그날 받을 인원(게스트 자리)은 모임마다 −/+ 로 정하고(기본 자리는 [요금 · 시간 설정]), 0이면 그날은 받지 않아요. [일반]인 날은 게스트비가 입금되면 저절로 확정되고(입금 자동확인이 켜져 있을 때), [무료]로 바꾼 날은 입금 없이 운영진이 [확정]만 누르면 돼요. 확정된 게스트는 참석 명단에 "직접 신청" 게스트로 들어가요. 확정할 신청이 생기거나 게스트 입금이 확인되면 앱을 열 때 창으로 알려 주고("○○ 입금 확인되었습니다 · 참석 회신을 해 주세요"), [답변 복사]를 누르면 다른 운영진에게는 더 알리지 않아요.' },
+      tip: '게스트 방에 [게스트 방 링크]를 올리면 비회원이 내일 모임에 직접 신청해요. 그날 받을 인원(게스트 자리)은 모임마다 −/+ 로 정하고(기본 자리는 [요금 · 시간 설정]), 0이면 그날은 받지 않아요. [일반]인 날은 게스트비가 입금되면 저절로 확정되고(입금 자동확인이 켜져 있을 때), [무료]로 바꾼 날은 입금 없이 운영진이 [확정]만 누르면 돼요. 확정된 게스트는 참석 명단에 "직접 신청" 게스트로 들어가요. 확정할 신청이 생기거나 게스트 입금이 확인되면 앱을 열 때 창으로 알려 주고("○○ 입금 확인되었습니다 · 참석 회신을 해 주세요"), [답변 복사]를 누르면 다른 운영진에게는 더 알리지 않아요. 맨 아래 [주차 안내 그림]에 지도에 주차할 곳을 표시한 그림을 올리면 게스트 페이지 [오시는 길]에 보여요.' },
     dep: { t: '입금 자동확인', view: depositView,
       tip: '계좌로 들어온 입금(페이액션 알림 메일)을 월회비 · 정산 납부 · 기타 항목(유니폼·타월·회식 등)으로 자동 분류해요. 입금자명 약속: 월회비 = 이름+월(홍길동1), 정산 = 이름+월+참석(홍길동12참석), 기타 = 이름+항목(홍길동유니폼). 약속대로 안 적어도 이름과 금액으로 맞춰 보고, 못 맞춘 것만 [확인 필요]에서 연결해요. 정산 납부로 연결한 돈은 정산 시트의 납부 칸에 저절로 적히니 [납부 적기]에서 또 적지 마세요.' },
     fill: { t: '회원현황과 빈칸 맞추기', view: fillView },
@@ -3962,6 +3964,99 @@
   /** 게스트 방에 올릴 고정 링크. 방금 복사한 링크라는 시각 꼬리표를 붙여, 카톡 미리보기에 지금 인원과 남은 자리가 나오게 한다 */
   function guestLink() { var f = fastUrl(); return f ? f + '/g?t=' + stampTag() : 'https://gtb-team.github.io/guest.html'; }
   function guestWhen(at) { return String(at || '').slice(5, 16).replace('-', '/'); }
+  /* ---------- 운영진: 게스트 페이지의 주차 안내 그림 ----------
+   * 지도에 주차할 곳을 표시한 그림 한 장을 올리면 게스트 페이지 [오시는 길]에 보인다. 그림은 저장 서버(…/g/img, guide.js)가 맡는다.
+   * 올리기 전에 이 화면이 긴 쪽 1600px 이하로 줄여 다시 그린다(사진에 붙어 있던 찍은 곳 같은 정보는 이때 떨어진다). 게스트 페이지는 누구나 여는 주소라 올리기 전에 한 번 묻는다 */
+  var GUIDE = null, GUIDE_BUSY = false, GUIDE_PAINT = null;   // GUIDE: { parking: { v, at, by, w, h } | null } | { err: true } (아직 안 받았으면 null)
+  var GUIDE_PX = [1600, 1400, 1200, 1000], GUIDE_Q = [0.9, 0.82, 0.74, 0.66], GUIDE_CHARS = 560000;
+  function guidePost(a, extra) {
+    var base = gameBase();
+    if (base === null) return Promise.reject({ message: '이 주소에서는 그림을 올릴 수 없어요.' });
+    var body = { a: a, t: S.token };
+    Object.keys(extra || {}).forEach(function (k) { body[k] = extra[k]; });
+    return fetch(base + '/g/img', { method: 'POST', credentials: 'omit', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json(); }).then(function (r) { if (r && r.ok) return r.data; throw r || {}; });
+  }
+  function guideSrc(g) { return (gameBase() || '') + '/g/img/parking-' + g.v + '.jpg'; }
+  function guideWhen(ms) { var t = new Date(Number(ms) + 9 * 3600000).toISOString(); return Number(t.slice(5, 7)) + '/' + Number(t.slice(8, 10)) + ' ' + t.slice(11, 16); }
+  /** 고른 사진을 줄여서 JPEG 로 다시 그린다 → { img: base64, url: 미리보기 주소, w, h } */
+  function guideShrink(file) {
+    return new Promise(function (resolve, reject) {
+      var url = URL.createObjectURL(file), im = new Image();
+      im.onload = function () {
+        URL.revokeObjectURL(url);
+        var W = im.naturalWidth, H = im.naturalHeight, out = null;
+        if (!W || !H) { reject({ message: '그림을 읽지 못했어요.' }); return; }
+        if (Math.min(W, H) < 240) { reject({ message: '그림이 너무 작아요. 더 큰 그림으로 올려 주세요.' }); return; }
+        for (var i = 0; i < GUIDE_PX.length && !out; i++) {
+          var k = Math.min(1, GUIDE_PX[i] / Math.max(W, H)), w = Math.max(1, Math.round(W * k)), hh = Math.max(1, Math.round(H * k));
+          var cv = document.createElement('canvas'); cv.width = w; cv.height = hh;
+          var cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, w, hh); cx.drawImage(im, 0, 0, w, hh);
+          for (var j = 0; j < GUIDE_Q.length; j++) { var u = cv.toDataURL('image/jpeg', GUIDE_Q[j]), b = u.slice(u.indexOf(',') + 1); if (u.indexOf('data:image/jpeg') === 0 && b.length <= GUIDE_CHARS) { out = { img: b, url: u, w: w, h: hh }; break; } }
+        }
+        if (!out || Math.min(out.w, out.h) < 240) { reject({ message: '그림을 줄이지 못했어요. 다른 그림으로 해 주세요.' }); return; }
+        resolve(out);
+      };
+      im.onerror = function () { URL.revokeObjectURL(url); reject({ message: '그림을 읽지 못했어요. 사진(JPG·PNG)으로 올려 주세요.' }); };
+      im.src = url;
+    });
+  }
+  function guideBox() {
+    var box = h('div', { class: 'gguide' });
+    function fail(err, msg) { if (!handleAuth(err)) toast((err && err.message) || msg); }
+    function load() {
+      if (GUIDE_BUSY || gameBase() === null) return;
+      GUIDE_BUSY = true;
+      guidePost('list').then(function (d) { GUIDE = d || {}; }, function (err) { GUIDE = { err: true }; if (err && err.code === 'AUTH') handleAuth(err); })
+        .then(function () { GUIDE_BUSY = false; if (GUIDE_PAINT) GUIDE_PAINT(); });
+    }
+    function put(shr) {
+      setBusy(true);
+      guidePost('put', { k: 'parking', img: shr.img }).then(function (d) { setBusy(false); GUIDE = d || {}; paint(); toast('주차 안내 그림을 올렸어요. 게스트 페이지 [오시는 길]에 보여요.'); },
+        function (err) { setBusy(false); fail(err, '올리지 못했어요. 잠시 뒤 다시 해 주세요.'); });
+    }
+    function pick(file) {
+      setBusy(true);
+      guideShrink(file).then(function (shr) {
+        setBusy(false);
+        ask({ title: '이 그림을 올릴까요?', text: '게스트 페이지 [오시는 길]에 보여요. 게스트 페이지는 누구나 열 수 있으니 이름·연락처·차 번호가 보이는 그림은 올리지 마세요.',
+          body: h('div', { class: 'gguide__img' }, h('img', { src: shr.url, alt: '올릴 그림 미리보기' })), ok: '올리기' }).then(function (yes) { if (yes) put(shr); });
+      }, function (err) { setBusy(false); toast((err && err.message) || '그림을 읽지 못했어요.'); });
+    }
+    function paint() {
+      box.textContent = '';
+      box.appendChild(h('h3', { class: 'grsub', text: '게스트 페이지 · 주차 안내 그림' }));
+      if (gameBase() === null) { box.appendChild(h('p', { class: 'fine', text: '이 주소에서는 그림을 올릴 수 없어요. 참석신청 앱 주소로 열어 주세요.' })); return; }
+      if (!GUIDE) { box.appendChild(h('p', { class: 'fine', text: '불러오는 중이에요…' })); return; }
+      if (GUIDE.err) {
+        box.appendChild(h('p', { class: 'fine' }, '그림 정보를 불러오지 못했어요. ', h('button', { class: 'linkbtn', type: 'button', style: 'padding:0;font-size:13px', text: '다시 시도', onclick: function () { GUIDE = null; paint(); load(); } })));
+        return;
+      }
+      var g = GUIDE.parking;
+      var picker = h('input', { type: 'file', accept: 'image/*', style: 'display:none', 'aria-hidden': 'true', onchange: function () { var f = picker.files && picker.files[0]; picker.value = ''; if (f) pick(f); } });
+      box.appendChild(picker);
+      if (g) {
+        box.appendChild(h('a', { class: 'gguide__img', href: guideSrc(g), target: '_blank', rel: 'noopener noreferrer', title: '크게 보기' }, h('img', { src: guideSrc(g), alt: '올려 둔 주차 안내 그림', loading: 'lazy', width: g.w, height: g.h })));
+        box.appendChild(h('p', { class: 'fine', text: guideWhen(g.at) + ' ' + g.by + ' 올림 · 게스트 페이지 [오시는 길]에 보여요' }));
+        box.appendChild(h('div', { class: 'dep__act' },
+          h('button', { class: 'btn btn--ghost', type: 'button', text: '그림 바꾸기', onclick: function () { picker.click(); } }),
+          h('button', { class: 'btn btn--ghost', type: 'button', text: '지우기', onclick: function () {
+            ask({ title: '주차 안내 그림을 지울까요?', text: '게스트 페이지 [오시는 길]에서 그림이 사라져요.', ok: '지우기', danger: true }).then(function (yes) {
+              if (!yes) return;
+              setBusy(true);
+              guidePost('del', { k: 'parking' }).then(function (d) { setBusy(false); GUIDE = d || {}; paint(); toast('그림을 지웠어요.'); }, function (err) { setBusy(false); fail(err, '지우지 못했어요. 잠시 뒤 다시 해 주세요.'); });
+            });
+          } })));
+      } else {
+        box.appendChild(h('p', { class: 'fine', text: '지도에 주차할 곳을 표시한 그림을 올리면 게스트 페이지 [오시는 길]에 보여요.' }));
+        box.appendChild(h('button', { class: 'btn btn--ghost', type: 'button', text: '그림 올리기', onclick: function () { picker.click(); } }));
+      }
+    }
+    GUIDE_PAINT = paint;                                      // 화면을 다시 그리면 새 칸의 것으로 바뀐다(목록을 받아 온 뒤 지금 보이는 칸을 채운다)
+    paint();
+    if (!GUIDE) load();
+    return box;
+  }
   /** 게스트 방에 올릴 안내문(링크 사용법). 시각·금액은 지금 설정 그대로 */
   function guestGuide(r) {
     var f = fastUrl(), link = f ? f + '/g' : 'https://gtb-team.github.io/guest.html';
@@ -4124,6 +4219,7 @@
       box.appendChild(h('h3', { class: 'grsub', text: '주인을 못 찾은 게스트비 입금 ' + r.deps.length + '건' }));
       r.deps.forEach(function (x) { box.appendChild(h('div', { class: 'dep' }, h('div', { class: 'dep__top' }, h('span', { class: 'dep__who', text: x.name }), h('span', { class: 'dep__amt', text: won(x.amount) })), h('p', { class: 'dep__sub', text: guestWhen(x.at) + ' 입금 · 맞는 신청의 [입금 확인]을 누르면 고를 수 있어요' }))); });
     }
+    box.appendChild(guideBox());
     box.appendChild(h('button', { class: 'btn btn--ghost', type: 'button', style: 'margin-top:12px', text: '새로고침', onclick: function () { guestSend('guestAdmin', {}, '새로 불러왔어요'); } }));
     return box;
   }

@@ -3609,12 +3609,10 @@
       return h('button', { class: 'atile' + (need ? ' is-todo' : ''), type: 'button', onclick: function () { openAdm(k); } }, h('b', { text: ADM[k].t }), h('span', { text: need || ADM[k].s }));
     }
     function row(k, note) { return h('button', { class: 'arow', type: 'button', onclick: function () { openAdm(k); } }, ADM[k].t, note ? h('small', { text: note }) : null); }
-    var sheets = h('nav', { class: 'asheets', 'aria-label': '운영진 시트 바로가기' }, h('span', { text: '시트' }), [
-      ['참석관리', 'https://docs.google.com/spreadsheets/d/1EkbnAh2DTWCyX_BWEkJVzTjaoozUQOAZL1ixnQxKkEw/edit?usp=sharing'],
-      ['회원현황', 'https://docs.google.com/spreadsheets/d/1x_nYaCb0oebXcVQH2E8iZdZ2CT6nLSTJfRGewEjdkjM/edit?usp=sharing'],
-      ['가입신청', 'https://docs.google.com/spreadsheets/d/1r9xidcRqDNlPwkfBJsWbzZSm048gcApNig4aRe7F4L4/edit?usp=sharing']].map(function (l) {
-        return h('a', { href: l[1], target: '_blank', rel: 'noopener noreferrer', text: l[0] });
-      }));
+    var links = (st.sheets || []).filter(function (l) { return /^https:\/\/docs\.google\.com\//.test(l[1]); });      // 주소는 서버가 운영진에게만 보낸다(이 화면 파일은 누구나 볼 수 있다)
+    var sheets = !links.length ? null : h('nav', { class: 'asheets', 'aria-label': '운영진 시트 바로가기' }, h('span', { text: '시트' }), links.map(function (l) {
+      return h('a', { href: l[1], target: '_blank', rel: 'noopener noreferrer', text: l[0] });
+    }));
     var more = h('details', { class: 'amore' }, h('summary', { text: '더 보기 (신청 기록 · 게스트 · 입금 자동확인 등)' }),
       row('log'), row('gprof', '팀 나누기용'), row('guest'), row('dep'), row('fill'), past ? row('past', past + '개') : null, row('help'));
     if (S.admMore) more.open = true;
